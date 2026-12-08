@@ -10,7 +10,7 @@ import { OnboardingEmailPreviewButton } from "@/components/admin/OnboardingEmail
 import { ImportAnnouncementPanel } from "@/components/admin/ImportAnnouncementPanel";
 import { IMPORT_ANNOUNCEMENT_RECIPIENTS } from "@/lib/announcement-email";
 import { DEMO_ACCOUNT_EMAIL } from "@/lib/demo";
-import { FUNNEL_EVENTS } from "@/lib/funnel";
+import { FUNNEL_EVENTS, VisitSource } from "@/lib/funnel";
 import { SITE_LOCALES, localeHref } from "@/lib/landing-content";
 
 // The landing page's sample-menu account is not a customer.
@@ -91,10 +91,31 @@ const REFERRER_RANGES = [
   { key: "30d", label: "Last month", days: 30 },
 ] as const;
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ ref?: string }> }) {
+// Visit-origin filter for the "Landing funnel" card (?src=facebook|instagram|google|other).
+const FUNNEL_SOURCE_FILTERS: { key: "all" | VisitSource; label: string }[] = [
+  { key: "all", label: "All" },
+  { key: "facebook", label: "Facebook" },
+  { key: "instagram", label: "Instagram" },
+  { key: "google", label: "Google" },
+  { key: "other", label: "Others" },
+];
+// First day the origin was recorded; older events have none.
+const SOURCE_TRACKED_SINCE = "Dec 7, 2026";
+
+function adminHref(params: { ref: string; src: string }) {
+  const q = new URLSearchParams();
+  if (params.ref !== "30d") q.set("ref", params.ref);
+  if (params.src !== "all") q.set("src", params.src);
+  const s = q.toString();
+  return s ? `/admin?${s}` : "/admin";
+}
+
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ ref?: string; src?: string }> }) {
   const since = new Date(Date.now() - SITE_EVENTS_WINDOW_DAYS * 24 * 60 * 60 * 1000);
-  const { ref } = await searchParams;
+  const { ref, src } = await searchParams;
   const referrerRange = REFERRER_RANGES.find((r) => r.key === ref) ?? REFERRER_RANGES[2];
+  const funnelSource = FUNNEL_SOURCE_FILTERS.find((f) => f.key === src) ?? FUNNEL_SOURCE_FILTERS[0];
+  const sourceWhere = funnelSource.key === "all" ? {} : { source: funnelSource.key };
   const referrerSince = new Date(since.getTime() + (SITE_EVENTS_WINDOW_DAYS - referrerRange.days) * 24 * 60 * 60 * 1000);
 
   const [
@@ -157,11 +178,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   // Landing funnel (last 30 days): landing visits, then each funnel event.
   const [landingVisits, funnelCounts] = await Promise.all([
     prisma.siteEvent.count({
-      where: { type: "pageview", createdAt: { gte: since }, path: { in: SITE_LOCALES.map(localeHref) } },
+      where: { type: "pageview", createdAt: { gte: since }, path: { in: SITE_LOCALES.map(localeHref) }, ...sourceWhere },
     }),
     prisma.siteEvent.groupBy({
       by: ["metricName"],
-      where: { type: "event", createdAt: { gte: since } },
+      where: { type: "event", createdAt: { gte: since }, ...sourceWhere },
       _count: { _all: true },
     }),
   ]);
@@ -386,7 +407,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 {REFERRER_RANGES.map((r) => (
                   <Link
                     key={r.key}
-                    href={`/admin?ref=${r.key}`}
+                    href={adminHref({ ref: r.key, src: funnelSource.key })}
                     scroll={false}
                     prefetch={false}
                     className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${
@@ -410,6 +431,27 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <p className="text-xs text-ink-soft">
               Last {SITE_EVENTS_WINDOW_DAYS} days, all languages. Anonymous, counts every visitor (also without cookie consent).
             </p>
+            <div className="mt-3 flex flex-wrap gap-1">
+              {FUNNEL_SOURCE_FILTERS.map((f) => (
+                <Link
+                  key={f.key}
+                  href={adminHref({ ref: referrerRange.key, src: f.key })}
+                  scroll={false}
+                  prefetch={false}
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${
+                    f.key === funnelSource.key ? "bg-navy text-paper" : "bg-paper text-ink-soft hover:text-amber"
+                  }`}
+                >
+                  {f.label}
+                </Link>
+              ))}
+            </div>
+            {funnelSource.key !== "all" && (
+              <p className="mt-2 text-[11px] text-ink-soft">
+                Origin recorded since {SOURCE_TRACKED_SINCE}; earlier visits only appear under All.
+                {funnelSource.key === "other" && " Others includes direct visits."}
+              </p>
+            )}
             <div className="mt-4">
               <HorizontalBarChart ariaLabel="Landing funnel" data={funnel} />
             </div>

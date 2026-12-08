@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { onCLS, onFCP, onINP, onLCP, onTTFB, type Metric } from "web-vitals";
+import { visitSource } from "@/lib/funnel";
 
 const EXCLUDED_PREFIXES = ["/dashboard", "/admin"];
 
@@ -49,7 +50,7 @@ export function SiteAnalyticsTracker() {
 
   useEffect(() => {
     if (!pathname || isExcluded(pathname)) return;
-    send({ type: "pageview", path: pathname, referrerHost: referrerHost() });
+    send({ type: "pageview", path: pathname, referrerHost: referrerHost(), source: visitSource() });
   }, [pathname]);
 
   useEffect(() => {

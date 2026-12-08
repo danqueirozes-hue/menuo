@@ -199,6 +199,8 @@ model SiteEvent {
   referrerHost String?
   countryCode  String?
   countryName  String?
+  /// Visit origin: facebook | instagram | google | other (null before 2026-12-07).
+  source       String?
   createdAt    DateTime @default(now())
 
   @@index([type, createdAt])

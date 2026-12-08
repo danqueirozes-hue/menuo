@@ -40,9 +40,60 @@ export function trackFunnel(name: FunnelEvent, detail?: string) {
   w.dataLayer.push({ event: name, ...(detail ? { position: detail } : {}) });
 
   if (navigator.webdriver || LAB_UA.test(navigator.userAgent)) return;
-  const body = JSON.stringify({ type: "event", path: location.pathname, metricName: name, linkLabel: detail });
+  const body = JSON.stringify({
+    type: "event",
+    path: location.pathname,
+    metricName: name,
+    linkLabel: detail,
+    source: visitSource(),
+  });
   if (navigator.sendBeacon) navigator.sendBeacon("/api/track", new Blob([body], { type: "application/json" }));
   else fetch("/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {});
+}
+
+/** Where the visit came from, for the admin funnel filters. */
+export type VisitSource = "facebook" | "instagram" | "google" | "other";
+export const VISIT_SOURCES: VisitSource[] = ["facebook", "instagram", "google", "other"];
+const SOURCE_STORAGE = "menuo_source";
+
+/** Reads the current page: utm_source wins, then the referring site, then the
+ * ad click ids. Null when the page itself says nothing (internal navigation,
+ * direct visit). */
+function sourceFromPage(): VisitSource | null {
+  const q = new URLSearchParams(location.search);
+  const utm = (q.get("utm_source") ?? "").toLowerCase();
+  if (utm) {
+    if (/insta|^ig$/.test(utm)) return "instagram";
+    if (/facebook|^fb$|meta/.test(utm)) return "facebook";
+    if (/google|adwords/.test(utm)) return "google";
+    return "other";
+  }
+  let host = "";
+  try {
+    const ref = document.referrer ? new URL(document.referrer) : null;
+    if (ref && ref.hostname !== location.hostname) host = ref.hostname.toLowerCase();
+  } catch {}
+  // Instagram's in-app browser also adds fbclid, so its referrer goes first.
+  if (/(^|\.)instagram\.com$/.test(host)) return "instagram";
+  if (q.has("fbclid") || /(^|\.)(facebook\.com|fb\.com|fb\.me)$/.test(host)) return "facebook";
+  if (q.has("gclid") || q.has("gbraid") || q.has("wbraid") || /(^|\.)google\.[a-z.]+$/.test(host)) return "google";
+  return host ? "other" : null;
+}
+
+/** The visit's origin, kept for the whole tab session so the signup page
+ * (reached internally) still credits the ad or post that brought the visitor.
+ * Direct visits count as "other". */
+export function visitSource(): VisitSource {
+  const fresh = sourceFromPage();
+  try {
+    if (fresh) {
+      sessionStorage.setItem(SOURCE_STORAGE, fresh);
+      return fresh;
+    }
+    const kept = sessionStorage.getItem(SOURCE_STORAGE) as VisitSource | null;
+    if (kept && VISIT_SOURCES.includes(kept)) return kept;
+  } catch {}
+  return "other";
 }
 
 /** Campaign parameters carried from the landing page to signup. */

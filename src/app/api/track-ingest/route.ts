@@ -19,6 +19,7 @@ const schema = z.object({
   referrerHost: z.string().max(200).optional(),
   countryCode: z.string().max(10).optional(),
   countryName: z.string().max(100).optional(),
+  source: z.enum(["facebook", "instagram", "google", "other"]).optional(),
 });
 
 export async function POST(req: Request) {
