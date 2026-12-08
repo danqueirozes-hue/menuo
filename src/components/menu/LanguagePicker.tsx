@@ -8,17 +8,20 @@ import { Flag } from "@/components/ui/Flag";
 
 export function LanguagePicker({
   slug,
+  basePath,
   restaurantName,
   logoUrl,
 }: {
   slug: string;
+  /** Where language links point; defaults to the public /m/<slug>. */
+  basePath?: string;
   restaurantName: string;
   logoUrl: string | null;
 }) {
   const router = useRouter();
 
   function choose(code: string) {
-    router.push(`/m/${slug}?lang=${code}`);
+    router.push(`${basePath ?? `/m/${slug}`}?lang=${code}`);
   }
 
   return (

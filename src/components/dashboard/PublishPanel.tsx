@@ -2,17 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { Button } from "@/components/ui/Button";
-import { Check, Copy, Download, RefreshCw, Printer, Lock, Languages } from "lucide-react";
+import { Check, Copy, Download, RefreshCw, Printer, Languages, Gift } from "lucide-react";
 import type { DashboardDict } from "@/lib/dashboard-content";
 import { drawQrCard, canvasToPngBlob } from "@/lib/qr-card";
 import { TranslationProgress } from "@/components/dashboard/TranslationProgress";
+import { useTranslationRunner } from "@/components/dashboard/useTranslationRunner";
 
 export function PublishPanel({
   menuId,
   isPublished,
   canPublish,
+  eligibleForTrial,
+  billingHref,
+  autopublish,
   publicUrl,
   qrDataUrl,
   restaurantName,
@@ -23,6 +26,12 @@ export function PublishPanel({
   menuId: string;
   isPublished: boolean;
   canPublish: boolean;
+  /** First-time customer: Stripe adds the 14-day free trial. */
+  eligibleForTrial: boolean;
+  /** Plan picker, coming back here with ?autopublish=1 after checkout. */
+  billingHref: string;
+  /** Back from checkout: publish as soon as the subscription shows up. */
+  autopublish: boolean;
   publicUrl: string;
   qrDataUrl: string | null;
   restaurantName: string;
@@ -33,15 +42,15 @@ export function PublishPanel({
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [needsSubscription, setNeedsSubscription] = useState(false);
   const [copied, setCopied] = useState(false);
   const [refreshed, setRefreshed] = useState(false);
   const [pdfLang, setPdfLang] = useState(defaultLanguage);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [pdfError, setPdfError] = useState<string | null>(null);
-  const [translating, setTranslating] = useState(false);
-  const [translationsRemaining, setTranslationsRemaining] = useState<number | null>(null);
-  const [translationTotal, setTranslationTotal] = useState<number | null>(null);
+  const { translating, percent, snag, run: runTranslationBatches } = useTranslationRunner(menuId);
+  const [gaveUp, setGaveUp] = useState(false);
+  const confirming = autopublish && !isPublished && !canPublish && !gaveUp;
+  const autoStarted = useRef(false);
   const cardCanvasRef = useRef<HTMLCanvasElement>(null);
   const [cardReady, setCardReady] = useState(false);
 
@@ -68,50 +77,9 @@ export function PublishPanel({
     URL.revokeObjectURL(url);
   }
 
-  // Publishing itself is instant. Translating into 20 languages is separate
-  // work, done in small bounded batches (see /api/publish/translate) so a
-  // single request never has to carry a whole menu's worth of translation
-  // calls — that's what used to make big menus time out or look stuck.
-  async function runTranslationBatches(initialTotal?: number) {
-    setTranslating(true);
-    setTranslationTotal(initialTotal ?? null);
-    let consecutiveFailures = 0;
-    try {
-      while (true) {
-        const res = await fetch("/api/publish/translate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ menuId }),
-        });
-        if (!res.ok) {
-          consecutiveFailures++;
-          if (consecutiveFailures >= 3) {
-            setError(dict.translateSnag);
-            break;
-          }
-          continue;
-        }
-        consecutiveFailures = 0;
-        const data = await res.json();
-        setTranslationsRemaining(data.remaining);
-        // First response of a run started without a known total (e.g.
-        // clicking "Update translations" directly) — back into the total
-        // from what's left plus what this batch just attempted.
-        setTranslationTotal((prev) => prev ?? data.remaining + data.translatedInBatch);
-        if (data.done) break;
-      }
-    } finally {
-      setTranslating(false);
-      setTranslationsRemaining(null);
-      setTranslationTotal(null);
-      router.refresh();
-    }
-  }
-
   async function togglePublish(publish: boolean) {
     setLoading(true);
     setError(null);
-    setNeedsSubscription(false);
     try {
       const res = await fetch("/api/publish", {
         method: "POST",
@@ -120,9 +88,11 @@ export function PublishPanel({
       });
       const data = await res.json();
       if (!res.ok) {
-        if (data.code === "SUBSCRIPTION_REQUIRED") setNeedsSubscription(true);
-        // API errors are English-only; the subscription case has its own
-        // localized notice above the button.
+        if (data.code === "SUBSCRIPTION_REQUIRED") {
+          goToBilling();
+          return;
+        }
+        // API errors are English-only.
         setError(dict.genericError);
         return;
       }
@@ -131,16 +101,46 @@ export function PublishPanel({
         setTimeout(() => setRefreshed(false), 3000);
       }
       router.refresh();
-      if (publish && data.pendingTranslations > 0) {
-        setTranslationsRemaining(data.pendingTranslations);
-        runTranslationBatches(data.pendingTranslations);
-      }
+      if (publish && data.pendingTranslations > 0) runTranslationBatches(data.pendingTranslations);
     } catch {
       setError(dict.genericError);
     } finally {
       setLoading(false);
     }
   }
+
+  // Always through the plan page, so the 14-day free trial reminder shows.
+  function goToBilling() {
+    router.push(billingHref);
+  }
+
+  // Back from Stripe: the webhook may take a few seconds to activate the
+  // plan, so refresh until it does, then publish once.
+  useEffect(() => {
+    if (!autopublish || isPublished || autoStarted.current) return;
+    if (canPublish) {
+      // Deferred out of the effect body; the ref guards a second run.
+      const start = setTimeout(() => {
+        if (autoStarted.current) return;
+        autoStarted.current = true;
+        void togglePublish(true);
+      }, 0);
+      return () => clearTimeout(start);
+    }
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries++;
+      if (tries > 12) {
+        clearInterval(timer);
+        setGaveUp(true);
+        return;
+      }
+      router.refresh();
+    }, 2500);
+    return () => clearInterval(timer);
+    // togglePublish is recreated every render; the ref guards repeats.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autopublish, canPublish, isPublished]);
 
   async function copyLink() {
     await navigator.clipboard.writeText(publicUrl);
@@ -174,30 +174,33 @@ export function PublishPanel({
     <div className="max-w-xl">
       {!isPublished ? (
         <div className="rounded-xl border border-border bg-panel p-6">
-          {!canPublish && (
-            <div className="mb-4 flex items-start gap-3 rounded-lg bg-amber/10 p-4 text-sm text-navy">
-              <Lock size={16} className="mt-0.5 shrink-0" />
+          {confirming ? (
+            <p className="text-sm text-ink-soft">{dict.confirming}</p>
+          ) : !canPublish ? (
+            // Payment only happens here, at publish time.
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber text-navy">
+                <Gift size={20} />
+              </span>
               <div>
-                {dict.paidPlan}{" "}
-                <Link href="/dashboard/billing" className="font-medium text-amber hover:underline">
-                  {dict.subscribe}
-                </Link>
-                .
+                <p className="font-display text-lg text-ink">{dict.trialTitle}</p>
+                <p className="mt-1 text-sm leading-relaxed text-ink-soft">
+                  {eligibleForTrial ? dict.trialBody : dict.noTrialBody}
+                </p>
+                <Button variant="amber" className="mt-5" onClick={goToBilling}>
+                  {eligibleForTrial ? dict.trialCta : dict.publishCta}
+                </Button>
               </div>
             </div>
+          ) : (
+            <>
+              <p className="text-sm text-ink-soft">{dict.draftNote}</p>
+              <Button variant="amber" className="mt-5" onClick={() => togglePublish(true)} disabled={loading}>
+                {loading ? dict.publishing : dict.publishCta}
+              </Button>
+            </>
           )}
-          <p className="text-sm text-ink-soft">
-            {dict.draftNote}
-          </p>
-          {error && !needsSubscription && <p className="mt-3 text-sm text-red-600">{error}</p>}
-          <Button
-            variant="amber"
-            className="mt-5"
-            onClick={() => togglePublish(true)}
-            disabled={loading}
-          >
-            {loading ? dict.publishing : dict.publishCta}
-          </Button>
+          {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
         </div>
       ) : (
         <div className="space-y-6">
@@ -249,11 +252,8 @@ export function PublishPanel({
               {dict.translationsHint}
             </p>
             <div className="mt-4">
-              {translating && translationTotal && translationsRemaining !== null ? (
-                <TranslationProgress
-                  percent={Math.round(((translationTotal - translationsRemaining) / translationTotal) * 100)}
-                  label={dict.progress}
-                />
+              {percent !== null ? (
+                <TranslationProgress percent={percent} label={dict.progress} />
               ) : (
                 <Button variant="outline" onClick={() => togglePublish(true)} disabled={loading || translating}>
                   <RefreshCw size={16} /> {loading ? dict.updating : dict.updateTranslations}
@@ -261,6 +261,7 @@ export function PublishPanel({
               )}
             </div>
             {refreshed && !translating && <p className="mt-2 text-sm text-green">{dict.translationsUpdated}</p>}
+            {snag && <p className="mt-2 text-sm text-red-600">{dict.translateSnag}</p>}
           </div>
 
           <div className="rounded-xl border border-border bg-panel p-5">

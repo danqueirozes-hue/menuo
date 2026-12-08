@@ -93,7 +93,7 @@ export const es: LandingDict = {
     items: [
       {
         q: "¿Necesito tarjeta para la prueba?",
-        a: "Sí, te la pedimos al empezar, pero durante 14 días no cobramos nada. Si cancelas antes de que termine la prueba, no pagas nada.",
+        a: "Solo cuando publicas. Puedes subir, traducir y previsualizar tu carta sin tarjeta; al publicar empieza la prueba gratuita de 14 días y no cobramos nada. Si cancelas antes de que termine, no pagas nada.",
       },
       {
         q: "¿Recibo factura?",

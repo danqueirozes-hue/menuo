@@ -5,12 +5,11 @@ import { hasEmailProvider, sendEmail } from "@/lib/email";
 import { buildOnboardingEmail, buildTrialNudgeEmail } from "@/lib/onboarding-email";
 import { buildReengageEmail, reengageLocale } from "@/lib/reengage-email";
 import { isCronRequest } from "@/lib/cron-auth";
-import { isCardRequiredAccount } from "@/lib/billing-gate";
 
 // Called hourly by the netlify/functions/onboarding-email scheduled function.
 // 1. Accounts created 3 h – 14 days ago with no live menu and no plan get
-//    one onboarding email (User.onboardingEmailSentAt) — "choose your plan"
-//    for card-required accounts, "build your menu" for older ones.
+//    one onboarding email (User.onboardingEmailSentAt) — "build your menu"
+//    (no card is asked before publishing).
 // 2. Accounts 48 h+ into a free trial with no dishes yet get one nudge
 //    (User.trialNudgeSentAt).
 // 3. Accounts with no plan whose last sign-in (or signup) was 24 h+ ago get
@@ -94,7 +93,6 @@ export async function POST(req: Request) {
       name: user.name,
       restaurant: restaurant.name,
       dishCount: await dishCountFor(user.id),
-      cardRequired: isCardRequiredAccount(user),
       dashboardUrl: `${siteUrl}/dashboard`,
       billingUrl: `${siteUrl}/dashboard/billing`,
     });
@@ -158,7 +156,7 @@ export async function POST(req: Request) {
       locale: reengageLocale(user.signupLocale, restaurant.menus[0]?.defaultLanguage),
       name: user.name,
       restaurant: restaurant.name,
-      billingUrl: `${siteUrl}/dashboard/billing`,
+      dashboardUrl: `${siteUrl}/dashboard`,
     });
     await deliver(user, "reengage", content, "reengageEmailSentAt");
   }

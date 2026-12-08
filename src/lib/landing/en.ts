@@ -91,7 +91,7 @@ export const en: LandingDict = {
     items: [
       {
         q: "Do I need a card for the trial?",
-        a: "Yes, we ask for it when you start, but nothing is charged for 14 days. Cancel before the trial ends and you pay nothing.",
+        a: "Only when you publish. You can upload, translate and preview your menu without a card; when you publish, the 14-day free trial starts and nothing is charged. Cancel before it ends and you pay nothing.",
       },
       {
         q: "Do I get an invoice?",

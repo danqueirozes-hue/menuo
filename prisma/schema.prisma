@@ -101,6 +101,8 @@ model Menu {
   // Guests see dish names exactly as written (only descriptions are
   // translated) — "carbonara stays carbonara". Owners can turn it off.
   keepOriginalNames Boolean     @default(true)
+  // Last time the owner opened the temporary preview (onboarding step 4).
+  previewedAt     DateTime?
   sections        MenuSection[]
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt

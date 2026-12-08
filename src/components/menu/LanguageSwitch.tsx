@@ -17,7 +17,18 @@ const LANGUAGE_WORD: Record<string, string> = {
 /** Guest-facing language switcher: a clearly labeled button (big in the
  * header, compact in the sticky nav) that opens a sheet with all languages,
  * right on top of the menu — no trip back to the language screen. */
-export function LanguageSwitch({ slug, lang, variant }: { slug: string; lang: string; variant: "hero" | "compact" }) {
+export function LanguageSwitch({
+  slug,
+  basePath,
+  lang,
+  variant,
+}: {
+  slug: string;
+  /** Where language links point; defaults to the public /m/<slug>. */
+  basePath?: string;
+  lang: string;
+  variant: "hero" | "compact";
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const current = getLanguage(lang);
@@ -36,7 +47,7 @@ export function LanguageSwitch({ slug, lang, variant }: { slug: string; lang: st
 
   function choose(code: string) {
     setOpen(false);
-    if (code !== lang) router.replace(`/m/${slug}?lang=${code}`, { scroll: false });
+    if (code !== lang) router.replace(`${basePath ?? `/m/${slug}`}?lang=${code}`, { scroll: false });
   }
 
   return (

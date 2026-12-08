@@ -8,6 +8,7 @@ import { requireOwnedRestaurant } from "@/lib/session";
 import { MenuBuilder } from "@/components/dashboard/MenuBuilder";
 import { MenuSettingsBar } from "@/components/dashboard/MenuSettingsBar";
 import { getBuilderContent } from "@/lib/builder-content";
+import { MenuStepsHeader } from "@/components/dashboard/MenuSteps";
 
 export default async function MenuBuilderPage({
   params,
@@ -76,6 +77,7 @@ export default async function MenuBuilderPage({
 
   return (
     <div>
+      <MenuStepsHeader menu={menu} dict={dashboardText.onboarding} active="review" />
       <MenuSettingsBar
         menuId={menu.id}
         name={menu.name}
@@ -106,13 +108,25 @@ export default async function MenuBuilderPage({
               {dashboardText.translations.link}
             </Link>
           )}
-          <Link
-            href={`/dashboard/r/${restaurantId}/menus/${menu.id}/publish`}
-            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-navy px-5 py-2.5 text-sm font-medium text-paper hover:bg-navy-soft"
-          >
-            <QrCode size={16} />
-            {menu.isPublished ? dict.republishCta : dict.publishCta}
-          </Link>
+          {menu.isPublished ? (
+            <Link
+              href={`/dashboard/r/${restaurantId}/menus/${menu.id}/publish`}
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-navy px-5 py-2.5 text-sm font-medium text-paper hover:bg-navy-soft"
+            >
+              <QrCode size={16} />
+              {dict.republishCta}
+            </Link>
+          ) : (
+            // Still onboarding: the next step after reviewing is translating.
+            <Link
+              href={`/dashboard/r/${restaurantId}/menus/${menu.id}/translate`}
+              prefetch={false}
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-navy px-5 py-2.5 text-sm font-medium text-paper hover:bg-navy-soft"
+            >
+              <Languages size={16} />
+              {dashboardText.onboarding.steps.translate.cta}
+            </Link>
+          )}
         </div>
       </div>
 

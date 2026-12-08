@@ -61,6 +61,8 @@ type Restaurant = {
   /** Dish names shown exactly as written; only descriptions are translated. */
   keepOriginalNames: boolean;
   slug: string;
+  /** Where language links point; defaults to the public /m/<slug>. */
+  basePath?: string;
   sections: Section[];
 };
 
@@ -202,7 +204,7 @@ export function MenuView({
             Powered by <Logo variant="negative" className="h-3.5" />
           </p>
         ) : (
-          <LanguageSwitch slug={restaurant.slug} lang={lang} variant="hero" />
+          <LanguageSwitch slug={restaurant.slug} basePath={restaurant.basePath} lang={lang} variant="hero" />
         )}
       </header>
 
@@ -216,7 +218,7 @@ export function MenuView({
           onSelect={scrollToSection}
           leading={
             <>
-              <LanguageSwitch slug={restaurant.slug} lang={lang} variant="compact" />
+              <LanguageSwitch slug={restaurant.slug} basePath={restaurant.basePath} lang={lang} variant="compact" />
               <FilterTrigger
                 lang={lang}
                 activeCount={activeFilterCount}

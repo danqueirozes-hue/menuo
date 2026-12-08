@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { requireOwnedRestaurant } from "@/lib/session";
+import { requireOwnedRestaurant, requireOwnedMenu } from "@/lib/session";
+import { MenuStepsHeader } from "@/components/dashboard/MenuSteps";
 import { isNetlifyRuntime } from "@/lib/runtime";
 import { allergenLabels } from "@/lib/allergens";
 import { getDashboardContent } from "@/lib/dashboard-content";
@@ -25,11 +26,14 @@ export default async function MenuImportPage({
   const menu = restaurant?.menus.find((m) => m.id === menuId);
   if (!restaurant || !menu || !user) notFound();
 
-  const t = getDashboardContent(menu.defaultLanguage).menuImport;
+  const dashboardText = getDashboardContent(menu.defaultLanguage);
+  const t = dashboardText.menuImport;
+  const stepsMenu = await requireOwnedMenu(menuId, session.user.id);
   const builderHref = `/dashboard/r/${restaurantId}/menus/${menuId}`;
 
   return (
     <div>
+      {stepsMenu && <MenuStepsHeader menu={stepsMenu} dict={dashboardText.onboarding} active="import" />}
       <Link href={builderHref} prefetch={false} className="text-sm text-ink-soft hover:text-amber">
         {t.back}
       </Link>

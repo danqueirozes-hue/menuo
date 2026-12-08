@@ -100,7 +100,7 @@ export const fr: LandingDict = {
     items: [
       {
         q: "Faut-il une carte bancaire pour l'essai ?",
-        a: "Oui, nous la demandons au démarrage, mais rien n'est prélevé pendant 14 jours. Si vous résiliez avant la fin de l'essai, vous ne payez rien.",
+        a: "Seulement quand vous publiez. Vous pouvez importer, traduire et prévisualiser votre menu sans carte ; à la publication, l'essai gratuit de 14 jours commence et rien n'est prélevé. Si vous résiliez avant la fin, vous ne payez rien.",
       },
       {
         q: "Est-ce que je reçois une facture ?",

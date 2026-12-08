@@ -97,7 +97,7 @@ export const de: LandingDict = {
     items: [
       {
         q: "Brauche ich für den Test eine Kreditkarte?",
-        a: "Ja, wir fragen beim Start danach, aber 14 Tage lang wird nichts abgebucht. Wenn Sie vor Ende des Tests kündigen, zahlen Sie nichts.",
+        a: "Erst beim Veröffentlichen. Hochladen, Übersetzen und die Vorschau gehen ohne Karte; beim Veröffentlichen startet der 14-tägige kostenlose Test und es wird nichts abgebucht. Wenn Sie vorher kündigen, zahlen Sie nichts.",
       },
       {
         q: "Bekomme ich eine Rechnung?",

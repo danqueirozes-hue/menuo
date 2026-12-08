@@ -33,7 +33,7 @@ export async function POST() {
   for (const lang of ["it", "pt", "en"]) {
     const common = { menuLanguage: lang, name: admin.name, restaurant: sampleRestaurant[lang], dashboardUrl };
     const emails = [
-      { label: "1 plano", ...buildOnboardingEmail({ ...common, dishCount: 0, cardRequired: true, billingUrl: `${siteUrl}/dashboard/billing` }) },
+      { label: "1 menu vazio", ...buildOnboardingEmail({ ...common, dishCount: 0, billingUrl: `${siteUrl}/dashboard/billing` }) },
       { label: "2 boas-vindas", ...buildTrialWelcomeEmail({ ...common, trialEnd: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000) }) },
       { label: "3 lembrete", ...buildTrialNudgeEmail({ ...common, trialEnd }) },
     ];
@@ -55,7 +55,7 @@ export async function POST() {
       locale,
       name: admin.name,
       restaurant: sampleRestaurant[locale] ?? sampleRestaurant.en,
-      billingUrl: `${siteUrl}/dashboard/billing`,
+      dashboardUrl,
     });
     await sendEmail({
       to: admin.email,

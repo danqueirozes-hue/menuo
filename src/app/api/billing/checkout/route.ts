@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { z } from "zod";
+import { PUBLISH_RETURN_PATH } from "@/lib/publish-return";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getPlan, PLAN_ORDER } from "@/lib/plans";
@@ -28,6 +29,12 @@ const TRIAL_PERIOD_DAYS = 14;
 const schema = z.object({
   plan: z.enum(PLAN_ORDER as [string, ...string[]]),
   interval: z.enum(["monthly", "annual"]).default("monthly"),
+  // Dashboard path to land on after checkout — the publish page, which then
+  // publishes on its own. Only our own publish pages are accepted.
+  next: z
+    .string()
+    .regex(PUBLISH_RETURN_PATH)
+    .optional(),
 });
 
 export async function POST(req: Request) {
@@ -41,7 +48,7 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Invalid plan" }, { status: 400 });
   const plan = getPlan(parsed.data.plan);
   if (!plan) return NextResponse.json({ error: "Invalid plan" }, { status: 400 });
-  const { interval } = parsed.data;
+  const { interval, next } = parsed.data;
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const stripe = getStripe();
@@ -57,7 +64,7 @@ export async function POST(req: Request) {
       create: { userId, plan: plan.key, interval, status: "active" },
       update: { plan: plan.key, interval, status: "active" },
     });
-    return NextResponse.json({ devMode: true, url: `${siteUrl}/dashboard/billing?activated=1` });
+    return NextResponse.json({ devMode: true, url: next ? `${siteUrl}${next}` : `${siteUrl}/dashboard/billing?activated=1` });
   }
 
   const existing = await prisma.subscription.findUnique({ where: { userId } });
@@ -71,7 +78,7 @@ export async function POST(req: Request) {
     line_items: [{ price: priceId, quantity: 1 }],
     adaptive_pricing: { enabled: true },
     // Dedicated confirmation page so Google Ads can count a conversion by URL.
-    success_url: `${siteUrl}/dashboard/billing/confirmado`,
+    success_url: `${siteUrl}/dashboard/billing/confirmado${next ? `?next=${encodeURIComponent(next)}` : ""}`,
     cancel_url: `${siteUrl}/dashboard/billing?canceled=1`,
     client_reference_id: userId,
     metadata: { userId, plan: plan.key, interval },

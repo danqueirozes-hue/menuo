@@ -25,7 +25,7 @@ const COPY: Record<SiteLocale, Copy> = {
     subject: "Você está perto de atrair mais turistas para o seu restaurante com o MENUO",
     greeting: "Olá {name},",
     intro:
-      "A conta do <strong>{restaurant}</strong> já está criada. Falta apenas um passo para o seu menu falar a língua de cada cliente que entra pela porta.",
+      "A conta do <strong>{restaurant}</strong> já está criada. Em poucos minutos o seu menu pode falar a língua de cada cliente que entra pela porta.",
     listTitle: "Tudo o que tem à sua espera:",
     bullets: [
       "<strong>Só paga se gostar do MENUO ;D</strong> — Use a plataforma 14 dias grátis e cancele quando quiser antes do fim.",
@@ -35,7 +35,7 @@ const COPY: Record<SiteLocale, Copy> = {
       "<strong>Indique todos os alergénios</strong> em cada prato.",
     ],
     closing: "São muitos benefícios por muito pouco: menos de 35 cêntimos por dia no plano Essential.",
-    cta: "Começar os 14 dias grátis",
+    cta: "Continuar o meu menu",
     questions: "Tem dúvidas? Basta responder a este e-mail: responde-lhe uma pessoa real.",
     signoff: "Até breve,",
     team: "A equipa MENUO",
@@ -44,7 +44,7 @@ const COPY: Record<SiteLocale, Copy> = {
     subject: "Sei vicino ad attirare più turisti nel tuo ristorante con MENUO",
     greeting: "Ciao {name},",
     intro:
-      "L'account di <strong>{restaurant}</strong> è già pronto. Manca solo un passo perché il tuo menu parli la lingua di ogni cliente che entra dalla porta.",
+      "L'account di <strong>{restaurant}</strong> è già pronto. In pochi minuti il tuo menu può parlare la lingua di ogni cliente che entra dalla porta.",
     listTitle: "Ecco cosa ti aspetta:",
     bullets: [
       "<strong>Paghi solo se MENUO ti piace ;D</strong> — Usa la piattaforma gratis per 14 giorni e disdici quando vuoi prima della fine.",
@@ -54,7 +54,7 @@ const COPY: Record<SiteLocale, Copy> = {
       "<strong>Indica tutti gli allergeni</strong> di ogni piatto.",
     ],
     closing: "Tanti vantaggi per pochissimo: meno di due caffè a settimana con il piano Essential.",
-    cta: "Inizia i 14 giorni gratis",
+    cta: "Continua il tuo menu",
     questions: "Hai domande? Rispondi pure a questa e-mail: ti risponde una persona vera.",
     signoff: "A presto,",
     team: "Il team MENUO",
@@ -63,7 +63,7 @@ const COPY: Record<SiteLocale, Copy> = {
     subject: "You're close to attracting more tourists to your restaurant with MENUO",
     greeting: "Hi {name},",
     intro:
-      "Your <strong>{restaurant}</strong> account is ready. Just one step left before your menu speaks the language of every guest who walks in.",
+      "Your <strong>{restaurant}</strong> account is ready. In a few minutes your menu can speak the language of every guest who walks in.",
     listTitle: "Here's what's waiting for you:",
     bullets: [
       "<strong>You only pay if you like MENUO ;D</strong> — Use the platform free for 14 days and cancel anytime before it ends.",
@@ -73,7 +73,7 @@ const COPY: Record<SiteLocale, Copy> = {
       "<strong>Show every allergen</strong> on each dish.",
     ],
     closing: "That's a lot of benefits for very little: less than a coffee a week on the Essential plan.",
-    cta: "Start my 14 free days",
+    cta: "Continue my menu",
     questions: "Any questions? Just reply to this email — a real person will answer.",
     signoff: "See you soon,",
     team: "The MENUO team",
@@ -82,7 +82,7 @@ const COPY: Record<SiteLocale, Copy> = {
     subject: "Estás cerca de atraer más turistas a tu restaurante con MENUO",
     greeting: "Hola {name}:",
     intro:
-      "La cuenta de <strong>{restaurant}</strong> ya está creada. Solo falta un paso para que tu carta hable el idioma de cada cliente que entra por la puerta.",
+      "La cuenta de <strong>{restaurant}</strong> ya está creada. En pocos minutos tu carta puede hablar el idioma de cada cliente que entra por la puerta.",
     listTitle: "Esto es lo que te espera:",
     bullets: [
       "<strong>Solo pagas si MENUO te gusta ;D</strong> — Usa la plataforma gratis durante 14 días y cancela cuando quieras antes de que termine.",
@@ -92,7 +92,7 @@ const COPY: Record<SiteLocale, Copy> = {
       "<strong>Indica todos los alérgenos</strong> de cada plato.",
     ],
     closing: "Muchas ventajas por muy poco: menos que dos cafés a la semana con el plan Essential.",
-    cta: "Empezar mis 14 días gratis",
+    cta: "Continuar mi carta",
     questions: "¿Tienes dudas? Responde a este correo: te contestará una persona de verdad.",
     signoff: "¡Hasta pronto!",
     team: "El equipo de MENUO",
@@ -101,7 +101,7 @@ const COPY: Record<SiteLocale, Copy> = {
     subject: "Vous êtes tout près d'attirer plus de touristes dans votre restaurant avec MENUO",
     greeting: "Bonjour {name},",
     intro:
-      "Le compte de <strong>{restaurant}</strong> est déjà créé. Il ne reste qu'une étape pour que votre menu parle la langue de chaque client qui franchit votre porte.",
+      "Le compte de <strong>{restaurant}</strong> est déjà créé. En quelques minutes, votre menu peut parler la langue de chaque client qui franchit votre porte.",
     listTitle: "Voici ce qui vous attend :",
     bullets: [
       "<strong>Vous ne payez que si MENUO vous plaît ;D</strong> — Utilisez la plateforme gratuitement pendant 14 jours et résiliez quand vous voulez avant la fin.",
@@ -111,7 +111,7 @@ const COPY: Record<SiteLocale, Copy> = {
       "<strong>Indiquez tous les allergènes</strong> de chaque plat.",
     ],
     closing: "Beaucoup d'avantages pour très peu : moins de deux cafés par semaine avec la formule Essential.",
-    cta: "Commencer mes 14 jours gratuits",
+    cta: "Continuer mon menu",
     questions: "Une question ? Répondez simplement à cet e-mail : une vraie personne vous répondra.",
     signoff: "À bientôt,",
     team: "L'équipe MENUO",
@@ -120,7 +120,7 @@ const COPY: Record<SiteLocale, Copy> = {
     subject: "Sie sind nah dran, mit MENUO mehr Touristen in Ihr Restaurant zu holen",
     greeting: "Hallo {name},",
     intro:
-      "Das Konto für <strong>{restaurant}</strong> ist bereits angelegt. Nur noch ein Schritt, und Ihre Speisekarte spricht die Sprache jedes Gastes, der zur Tür hereinkommt.",
+      "Das Konto für <strong>{restaurant}</strong> ist bereits angelegt. In wenigen Minuten spricht Ihre Speisekarte die Sprache jedes Gastes, der zur Tür hereinkommt.",
     listTitle: "Das erwartet Sie:",
     bullets: [
       "<strong>Sie zahlen nur, wenn Ihnen MENUO gefällt ;D</strong> — Nutzen Sie die Plattform 14 Tage kostenlos und kündigen Sie jederzeit vor Ablauf.",
@@ -130,7 +130,7 @@ const COPY: Record<SiteLocale, Copy> = {
       "<strong>Geben Sie alle Allergene an</strong>, bei jedem Gericht.",
     ],
     closing: "Viele Vorteile für sehr wenig Geld: weniger als ein Kaffee pro Woche im Essential-Tarif.",
-    cta: "Meine 14 Gratis-Tage starten",
+    cta: "Meine Speisekarte fortsetzen",
     questions: "Fragen? Antworten Sie einfach auf diese E-Mail – ein echter Mensch antwortet Ihnen.",
     signoff: "Bis bald,",
     team: "Ihr MENUO-Team",
@@ -150,12 +150,13 @@ export function buildReengageEmail({
   locale,
   name,
   restaurant,
-  billingUrl,
+  dashboardUrl,
 }: {
   locale: SiteLocale;
   name: string;
   restaurant: string;
-  billingUrl: string;
+  /** The account's dashboard: building is free, the card comes at publish. */
+  dashboardUrl: string;
 }): { subject: string; html: string } {
   const t = COPY[locale];
   const html = `
@@ -169,7 +170,7 @@ export function buildReengageEmail({
       </ul>
       <p ${P}>${t.closing}</p>
       <p style="margin: 28px 0;">
-        <a href="${billingUrl}" style="display:inline-block;background:#ffb020;color:#0b2d5b;padding:12px 28px;border-radius:999px;text-decoration:none;font-weight:600;">
+        <a href="${dashboardUrl}" style="display:inline-block;background:#ffb020;color:#0b2d5b;padding:12px 28px;border-radius:999px;text-decoration:none;font-weight:600;">
           ${t.cta}
         </a>
       </p>

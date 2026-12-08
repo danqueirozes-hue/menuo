@@ -93,7 +93,7 @@ export const pt: LandingDict = {
     items: [
       {
         q: "Preciso de cartão de crédito para o teste?",
-        a: "Sim, pedimos o cartão na ativação, mas durante 14 dias não cobramos nada. Se cancelar antes do fim do teste, não paga nada.",
+        a: "Só quando publicar. Pode carregar, traduzir e pré-visualizar o menu sem cartão; ao publicar, começa o teste grátis de 14 dias e não cobramos nada. Se cancelar antes do fim, não paga nada.",
       },
       {
         q: "Recebo fatura?",

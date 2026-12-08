@@ -6,7 +6,7 @@ import { BuilderLocale, builderLocale, localizedLanguageOptions } from "@/lib/bu
  * language uses English.
  * Plain strings only (with {placeholders}) because parts of this dict cross
  * the server → client component boundary. */
-export type OnboardingStep = "section" | "dish" | "trial" | "publish";
+export type OnboardingStep = "import" | "review" | "translate" | "preview" | "publish";
 
 export type DashboardDict = {
   nav: {
@@ -60,15 +60,52 @@ export type DashboardDict = {
     cancel: string;
     error: string;
   };
-  /** First-run checklist on the menus page. "{done}" = completed steps. */
+  /** The 5 onboarding steps shown until the menu is live. "{done}" = completed steps. */
   onboarding: {
     title: string;
     subtitle: string;
     progress: string;
     done: string;
+    stepLabel: string;
     steps: Record<OnboardingStep, { title: string; hint: string; cta: string }>;
   };
+  /** Step 3 screen. */
+  translateStep: {
+    title: string;
+    intro: string;
+    /** "{count}" = texts still to translate. */
+    pending: string;
+    start: string;
+    resume: string;
+    doneTitle: string;
+    doneBody: string;
+    review: string;
+    next: string;
+    empty: string;
+    emptyCta: string;
+    snag: string;
+  };
+  /** Step 4 screen and the temporary preview page. "{time}" = expiry time. */
+  previewStep: {
+    title: string;
+    intro: string;
+    open: string;
+    copy: string;
+    copied: string;
+    expires: string;
+    note: string;
+    refresh: string;
+    next: string;
+    empty: string;
+    banner: string;
+  };
   publish: {
+    /** Step 5 before payment: the free-trial reminder. */
+    trialTitle: string;
+    trialBody: string;
+    noTrialBody: string;
+    trialCta: string;
+    confirming: string;
     title: string;
     chooseMenu: string;
     noMenu: string;
@@ -270,18 +307,52 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       error: "Could not create the menu.",
     },
     onboarding: {
-      title: "Get your menu live in 4 steps",
-      subtitle: "It takes about 5 minutes — the translations into 20 languages are automatic.",
-      progress: "{done} of 4",
+      title: "Your MENUO in 5 steps",
+      subtitle: "About 10 minutes. You only add your card when you publish — and the first 14 days are free.",
+      progress: "{done} of 5",
       done: "Done",
+      stepLabel: "Step",
       steps: {
-        section: { title: "Create your first section", hint: "e.g. Starters, Pizzas, Drinks", cta: "Create section" },
-        dish: { title: "Add your dishes", hint: "Name, description, price, photo and the 14 EU allergens.", cta: "Add dishes" },
-        trial: { title: "Start your 14-day free trial", hint: "Nothing is charged for 14 days. Cancel anytime.", cta: "Start free trial" },
-        publish: { title: "Publish and print your QR code", hint: "Guests scan it and read the menu in their own language.", cta: "Publish menu" },
+        import: { title: "Upload your menu", hint: "Send a PDF or a photo of your current menu and MENUO fills it in for you.", cta: "Upload PDF or photo" },
+        review: { title: "Review and add dish photos", hint: "Check names, prices and allergens, and add a photo to your best dishes.", cta: "Review menu" },
+        translate: { title: "Translate into 20 languages", hint: "One click: MENUO translates every dish. You can edit any translation.", cta: "Translate menu" },
+        preview: { title: "Preview your MENUO", hint: "See your menu exactly as guests will, on your phone.", cta: "Open preview" },
+        publish: { title: "Publish", hint: "Start your 14-day free trial and get the QR code for your tables.", cta: "Publish menu" },
       },
     },
+    translateStep: {
+      title: "Translate into 20 languages",
+      intro: "MENUO translates every section and dish of “{name}” into 20 languages. Dish names stay as you wrote them; descriptions are translated.",
+      pending: "{count} texts to translate.",
+      start: "Translate into 20 languages",
+      resume: "Continue translating",
+      doneTitle: "Your menu is translated into 20 languages",
+      doneBody: "You can review and edit any translation. Next, see how guests will read it.",
+      review: "Review translations",
+      next: "Next: preview",
+      empty: "Add some dishes first (step 1), then come back to translate them.",
+      emptyCta: "Upload my menu",
+      snag: "Translating stopped for a moment. Click “Continue translating” to pick up where it left off.",
+    },
+    previewStep: {
+      title: "Preview your MENUO",
+      intro: "This is how guests will see “{name}”. Open it on your phone, switch languages and check every dish.",
+      open: "Open in a new tab",
+      copy: "Copy link",
+      copied: "Copied",
+      expires: "This temporary link expires at {time} and stops working after that.",
+      note: "It's only for you to check the menu — it can't be used on the tables. The permanent link and QR code are created when you publish.",
+      refresh: "New link",
+      next: "Next: publish",
+      empty: "Your menu has no dishes yet. Upload it first (step 1).",
+      banner: "Preview — not published · link expires at {time}",
+    },
     publish: {
+      trialTitle: "One step left: publish",
+      trialBody: "Publishing starts your 14-day free trial: nothing is charged today and you can cancel anytime before it ends. Pick your plan on the next screen.",
+      noTrialBody: "Choose a plan on the next screen to publish your menu.",
+      trialCta: "Publish — 14 days free",
+      confirming: "Confirming your payment…",
       title: "Publish & QR code",
       chooseMenu: "Choose which menu to publish and get its QR code.",
       noMenu: "You don't have a menu yet.",
@@ -395,7 +466,7 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       tooLong: "This menu is too long to import in one go. Try one page at a time.",
     },
     contact: { email: "Email us", instagram: "MENUO on Instagram", help: "Help", supportSubject: "MENUO Support" },
-    translations: {"link":"Review translations","title":"Translations","intro":"Check and correct how your menu reads in each language. Your edits are kept until you change the dish itself.","back":"Back to the menu","language":"Language","keepNames":"Keep dish names in the original language","keepNamesHint":"Guests see “Carbonara” as you wrote it, with the description translated underneath. Turn off to translate the names too.","sections":"Sections","original":"Original","name":"Name","description":"Description","nameHint":"Shown only for dishes without a description (or when names are translated).","empty":"No translations yet. Publish the menu first and MENUO will translate it into every language.","save":"Save translations","saving":"Saving…","saved":"Saved. Your guests see the new text right away.","error":"Could not save. Please try again.","resetHint":"Leave a field empty to let MENUO translate it again at the next publish."},
+    translations: {"link":"Review translations","title":"Translations","intro":"Check and correct how your menu reads in each language. Your edits are kept until you change the dish itself.","back":"Back to the menu","language":"Language","keepNames":"Keep dish names in the original language","keepNamesHint":"Guests see “Carbonara” as you wrote it, with the description translated underneath. Turn off to translate the names too.","sections":"Sections","original":"Original","name":"Name","description":"Description","nameHint":"Shown only for dishes without a description (or when names are translated).","empty":"No translations yet. Use “Translate into 20 languages” (step 3) and MENUO will translate the menu into every language.","save":"Save translations","saving":"Saving…","saved":"Saved. Your guests see the new text right away.","error":"Could not save. Please try again.","resetHint":"Leave a field empty to let MENUO translate it again at the next publish."},
   },
   pt: {
     nav: {
@@ -446,18 +517,52 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       error: "Não foi possível criar o menu.",
     },
     onboarding: {
-      title: "Coloque o seu menu online em 4 passos",
-      subtitle: "Demora cerca de 5 minutos — as traduções para 20 idiomas são automáticas.",
-      progress: "{done} de 4",
+      title: "O seu MENUO em 5 passos",
+      subtitle: "Cerca de 10 minutos. Só adiciona o cartão quando publicar — e os primeiros 14 dias são grátis.",
+      progress: "{done} de 5",
       done: "Concluído",
+      stepLabel: "Passo",
       steps: {
-        section: { title: "Crie a primeira secção", hint: "ex.: Entradas, Pratos principais, Bebidas", cta: "Criar secção" },
-        dish: { title: "Adicione os seus pratos", hint: "Nome, descrição, preço, fotografia e os 14 alergénios da UE.", cta: "Adicionar pratos" },
-        trial: { title: "Comece o teste grátis de 14 dias", hint: "Nada é cobrado durante 14 dias. Cancele quando quiser.", cta: "Começar teste grátis" },
-        publish: { title: "Publique e imprima o seu código QR", hint: "Os clientes leem o código e veem o menu no próprio idioma.", cta: "Publicar menu" },
+        import: { title: "Carregue o seu menu", hint: "Envie um PDF ou uma fotografia do menu atual e o MENUO preenche tudo por si.", cta: "Enviar PDF ou foto" },
+        review: { title: "Reveja e adicione as fotos dos pratos", hint: "Confira nomes, preços e alergénios e coloque uma fotografia nos seus melhores pratos.", cta: "Rever menu" },
+        translate: { title: "Traduza para 20 idiomas", hint: "Um clique: o MENUO traduz todos os pratos. Pode editar qualquer tradução.", cta: "Traduzir menu" },
+        preview: { title: "Veja a pré-visualização do seu MENUO", hint: "Veja o menu exatamente como os clientes o vão ver, no seu telemóvel.", cta: "Abrir pré-visualização" },
+        publish: { title: "Publique", hint: "Comece os 14 dias grátis e receba o código QR para as mesas.", cta: "Publicar menu" },
       },
     },
+    translateStep: {
+      title: "Traduza para 20 idiomas",
+      intro: "O MENUO traduz todas as secções e pratos de “{name}” para 20 idiomas. Os nomes dos pratos ficam como os escreveu; as descrições são traduzidas.",
+      pending: "{count} textos por traduzir.",
+      start: "Traduzir para 20 idiomas",
+      resume: "Continuar a traduzir",
+      doneTitle: "O seu menu está traduzido em 20 idiomas",
+      doneBody: "Pode rever e editar qualquer tradução. A seguir, veja como os clientes o vão ler.",
+      review: "Rever traduções",
+      next: "Seguinte: pré-visualização",
+      empty: "Adicione primeiro alguns pratos (passo 1) e depois volte para os traduzir.",
+      emptyCta: "Carregar o meu menu",
+      snag: "A tradução parou por um momento. Clique em “Continuar a traduzir” para retomar de onde parou.",
+    },
+    previewStep: {
+      title: "Veja a pré-visualização do seu MENUO",
+      intro: "É assim que os clientes vão ver “{name}”. Abra no telemóvel, mude de idioma e confira cada prato.",
+      open: "Abrir num novo separador",
+      copy: "Copiar link",
+      copied: "Copiado",
+      expires: "Este link provisório expira às {time} e deixa de funcionar a seguir.",
+      note: "Serve apenas para conferir o menu — não pode ser usado nas mesas. O link definitivo e o código QR são criados quando publicar.",
+      refresh: "Novo link",
+      next: "Seguinte: publicar",
+      empty: "O seu menu ainda não tem pratos. Carregue-o primeiro (passo 1).",
+      banner: "Pré-visualização — não publicado · o link expira às {time}",
+    },
     publish: {
+      trialTitle: "Falta só um passo: publicar",
+      trialBody: "Ao publicar, começa o seu teste grátis de 14 dias: hoje não paga nada e pode cancelar quando quiser antes do fim. Escolha o plano no ecrã seguinte.",
+      noTrialBody: "Escolha um plano no ecrã seguinte para publicar o seu menu.",
+      trialCta: "Publicar — 14 dias grátis",
+      confirming: "A confirmar o pagamento…",
       title: "Publicar e código QR",
       chooseMenu: "Escolha o menu a publicar e obtenha o respetivo código QR.",
       noMenu: "Ainda não tem nenhum menu.",
@@ -571,7 +676,7 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       tooLong: "Este menu é demasiado longo para importar de uma vez. Tente uma página de cada vez.",
     },
     contact: { email: "Enviar e-mail", instagram: "MENUO no Instagram", help: "Ajuda", supportSubject: "Suporte MENUO" },
-    translations: {"link":"Rever traduções","title":"Traduções","intro":"Confira e corrija como o seu menu aparece em cada idioma. As suas alterações ficam guardadas até mudar o próprio prato.","back":"Voltar ao menu","language":"Idioma","keepNames":"Manter o nome dos pratos no idioma original","keepNamesHint":"O cliente vê «Bacalhau à Brás» como escreveu, com a descrição traduzida por baixo. Desative para traduzir também os nomes.","sections":"Secções","original":"Original","name":"Nome","description":"Descrição","nameHint":"Aparece só nos pratos sem descrição (ou quando os nomes são traduzidos).","empty":"Ainda não há traduções. Publique o menu primeiro e o MENUO traduz para todos os idiomas.","save":"Guardar traduções","saving":"A guardar…","saved":"Guardado. Os clientes já veem o novo texto.","error":"Não foi possível guardar. Tente novamente.","resetHint":"Deixe um campo vazio para o MENUO voltar a traduzi-lo na próxima publicação."},
+    translations: {"link":"Rever traduções","title":"Traduções","intro":"Confira e corrija como o seu menu aparece em cada idioma. As suas alterações ficam guardadas até mudar o próprio prato.","back":"Voltar ao menu","language":"Idioma","keepNames":"Manter o nome dos pratos no idioma original","keepNamesHint":"O cliente vê «Bacalhau à Brás» como escreveu, com a descrição traduzida por baixo. Desative para traduzir também os nomes.","sections":"Secções","original":"Original","name":"Nome","description":"Descrição","nameHint":"Aparece só nos pratos sem descrição (ou quando os nomes são traduzidos).","empty":"Ainda não há traduções. Use “Traduzir para 20 idiomas” (passo 3) e o MENUO traduz o menu para todos os idiomas.","save":"Guardar traduções","saving":"A guardar…","saved":"Guardado. Os clientes já veem o novo texto.","error":"Não foi possível guardar. Tente novamente.","resetHint":"Deixe um campo vazio para o MENUO voltar a traduzi-lo na próxima publicação."},
   },
   it: {
     nav: {
@@ -622,18 +727,52 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       error: "Impossibile creare il menu.",
     },
     onboarding: {
-      title: "Metti online il tuo menu in 4 passi",
-      subtitle: "Ci vogliono circa 5 minuti: le traduzioni in 20 lingue sono automatiche.",
-      progress: "{done} di 4",
+      title: "Il tuo MENUO in 5 passi",
+      subtitle: "Circa 10 minuti. Aggiungi la carta solo quando pubblichi, e i primi 14 giorni sono gratis.",
+      progress: "{done} di 5",
       done: "Fatto",
+      stepLabel: "Passo",
       steps: {
-        section: { title: "Crea la prima sezione", hint: "es.: Antipasti, Pizze, Bevande", cta: "Crea sezione" },
-        dish: { title: "Aggiungi i tuoi piatti", hint: "Nome, descrizione, prezzo, foto e i 14 allergeni UE.", cta: "Aggiungi piatti" },
-        trial: { title: "Inizia la prova gratuita di 14 giorni", hint: "Nessun addebito per 14 giorni. Disdici quando vuoi.", cta: "Inizia la prova gratuita" },
-        publish: { title: "Pubblica e stampa il tuo codice QR", hint: "I clienti lo inquadrano e leggono il menu nella loro lingua.", cta: "Pubblica menu" },
+        import: { title: "Carica il tuo menu", hint: "Invia un PDF o una foto del menu attuale e MENUO lo compila per te.", cta: "Carica PDF o foto" },
+        review: { title: "Rivedi e aggiungi le foto dei piatti", hint: "Controlla nomi, prezzi e allergeni e aggiungi una foto ai piatti migliori.", cta: "Rivedi il menu" },
+        translate: { title: "Traduci in 20 lingue", hint: "Un clic: MENUO traduce tutti i piatti. Puoi modificare ogni traduzione.", cta: "Traduci il menu" },
+        preview: { title: "Guarda l'anteprima del tuo MENUO", hint: "Vedi il menu esattamente come lo vedranno i clienti, sul tuo telefono.", cta: "Apri l'anteprima" },
+        publish: { title: "Pubblica", hint: "Inizia i 14 giorni gratis e ricevi il codice QR per i tavoli.", cta: "Pubblica il menu" },
       },
     },
+    translateStep: {
+      title: "Traduci in 20 lingue",
+      intro: "MENUO traduce tutte le sezioni e i piatti di “{name}” in 20 lingue. I nomi dei piatti restano come li hai scritti; le descrizioni vengono tradotte.",
+      pending: "{count} testi da tradurre.",
+      start: "Traduci in 20 lingue",
+      resume: "Continua a tradurre",
+      doneTitle: "Il tuo menu è tradotto in 20 lingue",
+      doneBody: "Puoi rivedere e modificare ogni traduzione. Ora guarda come lo leggeranno i clienti.",
+      review: "Rivedi le traduzioni",
+      next: "Avanti: anteprima",
+      empty: "Aggiungi prima qualche piatto (passo 1), poi torna qui per tradurlo.",
+      emptyCta: "Carica il mio menu",
+      snag: "La traduzione si è fermata un attimo. Clicca su “Continua a tradurre” per riprendere da dove si era interrotta.",
+    },
+    previewStep: {
+      title: "Guarda l'anteprima del tuo MENUO",
+      intro: "Ecco come i clienti vedranno “{name}”. Aprilo sul telefono, cambia lingua e controlla ogni piatto.",
+      open: "Apri in una nuova scheda",
+      copy: "Copia link",
+      copied: "Copiato",
+      expires: "Questo link provvisorio scade alle {time} e poi non funziona più.",
+      note: "Serve solo a te per controllare il menu: non si può usare ai tavoli. Il link definitivo e il codice QR vengono creati quando pubblichi.",
+      refresh: "Nuovo link",
+      next: "Avanti: pubblica",
+      empty: "Il tuo menu non ha ancora piatti. Caricalo prima (passo 1).",
+      banner: "Anteprima — non pubblicato · il link scade alle {time}",
+    },
     publish: {
+      trialTitle: "Manca un solo passo: pubblicare",
+      trialBody: "Pubblicando inizia la tua prova gratuita di 14 giorni: oggi non paghi nulla e puoi disdire quando vuoi prima della fine. Scegli il piano nella schermata successiva.",
+      noTrialBody: "Scegli un piano nella schermata successiva per pubblicare il tuo menu.",
+      trialCta: "Pubblica — 14 giorni gratis",
+      confirming: "Conferma del pagamento in corso…",
       title: "Pubblica e codice QR",
       chooseMenu: "Scegli quale menu pubblicare e ottieni il suo codice QR.",
       noMenu: "Non hai ancora nessun menu.",
@@ -747,7 +886,7 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       tooLong: "Questo menu è troppo lungo da importare in una volta. Prova una pagina alla volta.",
     },
     contact: { email: "Scrivici", instagram: "MENUO su Instagram", help: "Aiuto", supportSubject: "Assistenza MENUO" },
-    translations: {"link":"Rivedi le traduzioni","title":"Traduzioni","intro":"Controlla e correggi come si legge il tuo menu in ogni lingua. Le tue modifiche restano finché non cambi il piatto.","back":"Torna al menu","language":"Lingua","keepNames":"Mantieni i nomi dei piatti in lingua originale","keepNamesHint":"Il cliente vede “Carbonara” come l’hai scritto, con la descrizione tradotta sotto. Disattiva per tradurre anche i nomi.","sections":"Sezioni","original":"Originale","name":"Nome","description":"Descrizione","nameHint":"Compare solo per i piatti senza descrizione (o se i nomi vengono tradotti).","empty":"Ancora nessuna traduzione. Pubblica prima il menu e MENUO lo tradurrà in tutte le lingue.","save":"Salva le traduzioni","saving":"Salvataggio…","saved":"Salvato. I tuoi clienti vedono subito il nuovo testo.","error":"Impossibile salvare. Riprova.","resetHint":"Lascia un campo vuoto perché MENUO lo traduca di nuovo alla prossima pubblicazione."},
+    translations: {"link":"Rivedi le traduzioni","title":"Traduzioni","intro":"Controlla e correggi come si legge il tuo menu in ogni lingua. Le tue modifiche restano finché non cambi il piatto.","back":"Torna al menu","language":"Lingua","keepNames":"Mantieni i nomi dei piatti in lingua originale","keepNamesHint":"Il cliente vede “Carbonara” come l’hai scritto, con la descrizione tradotta sotto. Disattiva per tradurre anche i nomi.","sections":"Sezioni","original":"Originale","name":"Nome","description":"Descrizione","nameHint":"Compare solo per i piatti senza descrizione (o se i nomi vengono tradotti).","empty":"Ancora nessuna traduzione. Usa “Traduci in 20 lingue” (passo 3) e MENUO tradurrà il menu in tutte le lingue.","save":"Salva le traduzioni","saving":"Salvataggio…","saved":"Salvato. I tuoi clienti vedono subito il nuovo testo.","error":"Impossibile salvare. Riprova.","resetHint":"Lascia un campo vuoto perché MENUO lo traduca di nuovo alla prossima pubblicazione."},
   },
 };
 

@@ -4,12 +4,19 @@ import { Logo } from "@/components/ui/Logo";
 import { CheckoutConversion } from "@/components/dashboard/CheckoutConversion";
 import { getBillingContent } from "@/lib/billing-content";
 import { getRequestLocale } from "@/lib/request-locale";
+import { PUBLISH_RETURN_PATH } from "@/lib/publish-return";
 
 // Stripe Checkout's success_url. Only reachable by completing checkout (card
 // added / trial started), so Google Ads can count a conversion on this URL.
 // Auth is enforced by the dashboard layout.
-export default async function BillingConfirmedPage() {
+// Same rule as the checkout route: only our own publish pages.
+const NEXT_PATH = PUBLISH_RETURN_PATH;
+
+export default async function BillingConfirmedPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { confirmed } = getBillingContent(await getRequestLocale());
+  const { next } = await searchParams;
+  // Came from "Publish": the main button finishes publishing the menu.
+  const publishHref = next && NEXT_PATH.test(next) ? next : null;
 
   return (
     <div className="mx-auto max-w-lg px-6 py-12">
@@ -23,10 +30,10 @@ export default async function BillingConfirmedPage() {
         <p className="mt-3 text-ink-soft">{confirmed.body}</p>
         <div className="mt-8 flex flex-col gap-3">
           <Link
-            href="/dashboard"
+            href={publishHref ?? "/dashboard"}
             className="rounded-full bg-amber px-5 py-3 text-sm font-medium text-navy hover:bg-amber-soft"
           >
-            {confirmed.primary}
+            {publishHref ? confirmed.publishNow : confirmed.primary}
           </Link>
           <Link href="/dashboard/billing" className="text-sm text-ink-soft hover:text-amber">
             {confirmed.secondary}

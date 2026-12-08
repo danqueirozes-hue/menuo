@@ -1,14 +1,9 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import {
-  requireOwnedRestaurant,
-  getSubscription,
-  getEffectiveLimits,
-  isSubscriptionActive,
-} from "@/lib/session";
-import { prisma } from "@/lib/prisma";
-import { GettingStarted } from "@/components/dashboard/GettingStarted";
+import { requireOwnedRestaurant, requireOwnedMenu, getSubscription, getEffectiveLimits } from "@/lib/session";
+import { getMenuSteps } from "@/lib/menu-steps";
+import { MenuStepsCard } from "@/components/dashboard/MenuSteps";
 import { NewMenuForm } from "@/components/dashboard/NewMenuForm";
 import { DuplicateMenuButton } from "@/components/dashboard/DuplicateMenuButton";
 import { DeleteMenuButton } from "@/components/dashboard/DeleteMenuButton";
@@ -34,16 +29,11 @@ export default async function MenusListPage({
   const t = dict.menus;
   const max = limits.maxMenusPerEstablishment;
 
-  // First-run checklist: only until this establishment has a live menu.
+  // The 5 steps: only until this establishment has a live menu.
   const firstMenu = restaurant.menus[0];
   const showGuide = firstMenu && !restaurant.menus.some((m) => m.isPublished);
-  const [sectionCount, itemCount] = showGuide
-    ? await Promise.all([
-        prisma.menuSection.count({ where: { menuId: firstMenu.id } }),
-        prisma.menuItem.count({ where: { section: { menuId: firstMenu.id } } }),
-      ])
-    : [0, 0];
-  const builderHref = firstMenu ? `/dashboard/r/${restaurantId}/menus/${firstMenu.id}` : "";
+  const guideMenu = showGuide ? await requireOwnedMenu(firstMenu.id, session.user.id) : null;
+  const steps = guideMenu ? await getMenuSteps(guideMenu) : null;
 
   return (
     <div>
@@ -54,24 +44,9 @@ export default async function MenusListPage({
           .replace("{max}", String(max))}
       </p>
 
-      {showGuide && (
+      {steps && (
         <div className="mt-8">
-          <GettingStarted
-            dict={dict.onboarding}
-            done={{
-              section: sectionCount > 0,
-              dish: itemCount > 0,
-              trial: isSubscriptionActive(subscription),
-              publish: false,
-            }}
-            hrefs={{
-              section: builderHref,
-              dish: builderHref,
-              trial: "/dashboard/billing",
-              publish: `${builderHref}/publish`,
-            }}
-            importLink={{ href: `${builderHref}/import`, label: dict.menuImport.entry }}
-          />
+          <MenuStepsCard dict={dict.onboarding} done={steps.done} hrefs={steps.hrefs} />
         </div>
       )}
 
@@ -101,7 +76,8 @@ export default async function MenusListPage({
       <div className="mt-8">
         {canAddMenu ? (
           <NewMenuForm restaurantId={restaurantId} dict={dict.newMenu} />
-        ) : (
+        ) : steps ? null : (
+          // Hidden during the 5 steps: an upsell there only distracts.
           <div className="rounded-xl border border-dashed border-border p-6 text-sm text-ink-soft">
             {t.limitReached}{" "}
             <Link href="/dashboard/billing" className="text-amber hover:underline">

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { onCLS, onFCP, onINP, onLCP, onTTFB, type Metric } from "web-vitals";
 import { visitSource } from "@/lib/funnel";
 
-const EXCLUDED_PREFIXES = ["/dashboard", "/admin"];
+const EXCLUDED_PREFIXES = ["/dashboard", "/admin", "/preview"];
 
 // Lab tools (PageSpeed Insights / Lighthouse, WebPageTest, headless or
 // automated browsers) load pages on throttled, simulated devices; counting

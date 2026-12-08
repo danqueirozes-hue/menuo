@@ -27,8 +27,6 @@ function signupLocale(param: string | null): SiteLocale {
 function SignupForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const plan = searchParams.get("plan");
-  const interval = searchParams.get("interval") === "annual" ? "annual" : "monthly";
   const [locale] = useState(() => signupLocale(searchParams.get("lang")));
   const t = SIGNUP_CONTENT[locale];
   const [languageNames] = useState(() => new Intl.DisplayNames([locale], { type: "language" }));
@@ -74,9 +72,8 @@ function SignupForm() {
       return;
     }
 
-    // Every new account picks a plan and adds a card (14-day free trial)
-    // right after signup — see src/lib/billing-gate.ts.
-    router.push(plan ? `/dashboard/billing?plan=${plan}&interval=${interval}&welcome=1` : "/dashboard/billing?welcome=1");
+    // Build first, pay at publish: straight to the 5 steps.
+    router.push("/dashboard");
   }
 
   return (

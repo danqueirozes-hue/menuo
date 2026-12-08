@@ -93,7 +93,7 @@ export const it: LandingDict = {
     items: [
       {
         q: "Serve la carta di credito per la prova?",
-        a: "Sì, la chiediamo all'attivazione, ma per 14 giorni non addebitiamo nulla. Se disdici prima della fine della prova, non paghi niente.",
+        a: "Solo quando pubblichi. Puoi caricare, tradurre e vedere l'anteprima del menu senza carta; quando pubblichi inizia la prova gratuita di 14 giorni e non addebitiamo nulla. Se disdici prima della fine, non paghi niente.",
       },
       {
         q: "Ricevo la fattura?",

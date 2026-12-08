@@ -71,7 +71,8 @@ export function BillingPlans({
     const res = await fetch("/api/billing/checkout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ plan, interval: intervalOverride ?? interval }),
+      // "next": where to land after checkout (the publish page, to go live).
+      body: JSON.stringify({ plan, interval: intervalOverride ?? interval, next: searchParams.get("next") ?? undefined }),
     });
     const data = await res.json();
     setLoadingPlan(null);
