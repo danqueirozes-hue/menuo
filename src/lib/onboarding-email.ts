@@ -163,11 +163,11 @@ const TEXT: Record<
   },
 };
 
-function escapeHtml(s: string): string {
+export function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
-function firstName(name: string): string {
+export function firstName(name: string): string {
   let first = name.trim().split(/\s+/)[0] || name;
   // Signups typed in all caps ("SARTANELLA") read as shouting in a greeting.
   if (first.length > 1 && first === first.toUpperCase()) first = first[0] + first.slice(1).toLowerCase();

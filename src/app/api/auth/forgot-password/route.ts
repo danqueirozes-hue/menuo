@@ -29,6 +29,7 @@ export async function POST(req: Request) {
         to: user.email,
         toName: user.name,
         subject: "Reset your MENUO password",
+        copyToTeam: false,
         html: `
           <div style="font-family: -apple-system, Segoe UI, sans-serif; max-width: 480px; margin: 0 auto; padding: 8px;">
             <h2 style="color:#0b2d5b; margin-bottom: 4px;">Reset your password</h2>

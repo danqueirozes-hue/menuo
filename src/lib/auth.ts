@@ -23,6 +23,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const valid = await bcrypt.compare(password, user.passwordHash);
         if (!valid) return null;
 
+        // Drives the 24 h inactivity email (api/cron/onboarding-email).
+        await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } }).catch(() => {});
+
         return { id: user.id, email: user.email, name: user.name };
       },
     }),

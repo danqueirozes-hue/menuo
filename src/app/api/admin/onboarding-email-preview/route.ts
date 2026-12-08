@@ -3,6 +3,8 @@ import { requireAdminUserId } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { hasEmailProvider, sendEmail } from "@/lib/email";
 import { buildOnboardingEmail, buildTrialNudgeEmail, buildTrialWelcomeEmail } from "@/lib/onboarding-email";
+import { buildReengageEmail } from "@/lib/reengage-email";
+import { SITE_LOCALES } from "@/lib/landing-content";
 
 // Sends the onboarding emails of the card-required flow ("choose your plan",
 // "trial started", "trial running, menu empty") in en/pt/it to the signed-in
@@ -41,9 +43,28 @@ export async function POST() {
         toName: admin.name,
         subject: `[Teste ${lang.toUpperCase()} · ${e.label}] ${e.subject}`,
         html: e.html,
+        copyToTeam: false,
       });
       sent++;
     }
+  }
+
+  // The 24 h inactivity email, in every landing language.
+  for (const locale of SITE_LOCALES) {
+    const e = buildReengageEmail({
+      locale,
+      name: admin.name,
+      restaurant: sampleRestaurant[locale] ?? sampleRestaurant.en,
+      billingUrl: `${siteUrl}/dashboard/billing`,
+    });
+    await sendEmail({
+      to: admin.email,
+      toName: admin.name,
+      subject: `[Teste ${locale.toUpperCase()} · 4 inatividade 24 h] ${e.subject}`,
+      html: e.html,
+      copyToTeam: false,
+    });
+    sent++;
   }
 
   return NextResponse.json({ sent, to: admin.email });

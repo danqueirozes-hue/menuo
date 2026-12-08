@@ -55,7 +55,7 @@ function SignupForm() {
     const res = await fetch("/api/auth/signup", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, restaurantName, email, password, defaultLanguage: menuLanguage }),
+      body: JSON.stringify({ name, restaurantName, email, password, defaultLanguage: menuLanguage, locale }),
     });
 
     if (!res.ok) {

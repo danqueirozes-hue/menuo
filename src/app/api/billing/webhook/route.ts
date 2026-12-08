@@ -27,6 +27,7 @@ async function notifyNewSubscriber(userId: string, plan: string, interval: strin
 
     await sendEmail({
       to: NOTIFY_EMAIL,
+      copyToTeam: false,
       subject: `Nova assinatura MENUO: ${user.name} — ${planName}`,
       html: `
         <p>Nova adesão no MENUO${trialNote}:</p>

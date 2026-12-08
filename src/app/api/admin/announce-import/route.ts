@@ -34,7 +34,7 @@ export async function POST(req: Request) {
     const admin = await prisma.user.findUnique({ where: { id: adminUserId }, select: { email: true, name: true } });
     if (!admin) return NextResponse.json({ error: "Not found" }, { status: 404 });
     const { subject, html } = buildImportAnnouncementEmail(admin.name.split(/\s+/)[0] || admin.name, siteUrl);
-    await sendEmail({ to: admin.email, toName: admin.name, subject: `[Teste] ${subject}`, html });
+    await sendEmail({ to: admin.email, toName: admin.name, subject: `[Teste] ${subject}`, html, copyToTeam: false });
     return NextResponse.json({ sent: 1, to: [admin.email] });
   }
 

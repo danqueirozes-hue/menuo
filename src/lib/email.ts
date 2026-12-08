@@ -16,11 +16,16 @@ export async function sendEmail({
   toName,
   subject,
   html,
+  copyToTeam = true,
 }: {
   to: string;
   toName?: string;
   subject: string;
   html: string;
+  /** Blind-copies the team mailbox, so every customer email shows up in
+   * contato@ (ZeptoMail sends via API: nothing lands in "Sent" otherwise).
+   * Off for password resets (a live reset link) and admin test sends. */
+  copyToTeam?: boolean;
 }): Promise<void> {
   const apiToken = process.env.ZEPTOMAIL_API_TOKEN;
   if (!apiToken) {
@@ -37,6 +42,9 @@ export async function sendEmail({
     body: JSON.stringify({
       from: { address: FROM_ADDRESS, name: FROM_NAME },
       to: [{ email_address: { address: to, name: toName || to } }],
+      ...(copyToTeam && to.toLowerCase() !== FROM_ADDRESS
+        ? { bcc: [{ email_address: { address: FROM_ADDRESS, name: FROM_NAME } }] }
+        : {}),
       subject,
       htmlbody: html,
     }),

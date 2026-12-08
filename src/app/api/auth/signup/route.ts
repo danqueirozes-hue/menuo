@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { slugify, withRandomSuffix } from "@/lib/slug";
 import { isValidLanguage } from "@/lib/languages";
+import { SITE_LOCALES } from "@/lib/landing-content";
 
 const schema = z.object({
   name: z.string().min(2),
@@ -11,6 +12,7 @@ const schema = z.object({
   password: z.string().min(8),
   restaurantName: z.string().min(2),
   defaultLanguage: z.string().refine(isValidLanguage, "Unsupported language"),
+  locale: z.enum(SITE_LOCALES).optional(),
 });
 
 export async function POST(req: Request) {
@@ -19,7 +21,7 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
-  const { name, email, password, restaurantName, defaultLanguage } = parsed.data;
+  const { name, email, password, restaurantName, defaultLanguage, locale } = parsed.data;
 
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) {
@@ -37,6 +39,7 @@ export async function POST(req: Request) {
       name,
       email,
       passwordHash,
+      signupLocale: locale,
       restaurants: {
         create: {
           name: restaurantName,

@@ -22,6 +22,14 @@ model User {
   onboardingEmailSentAt DateTime?
   // Same idea for the "trial running, menu still empty" nudge.
   trialNudgeSentAt      DateTime?
+  // Same idea for the "you are close to more tourists" email, sent 24 h after
+  // the last sign-in to accounts that still have no plan.
+  reengageEmailSentAt   DateTime?
+  // Updated on every sign-in; drives the inactivity email above.
+  lastLoginAt           DateTime?
+  // Landing language the visitor signed up from (/it, /pt...): the language
+  // of marketing emails. Null for accounts created before 2026-12-08.
+  signupLocale          String?
   // AI menu imports (PDF/photo → draft) started by this account; capped
   // per account to keep the per-call AI cost predictable.
   menuImportCount       Int       @default(0)
