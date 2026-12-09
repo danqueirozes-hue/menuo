@@ -35,6 +35,10 @@ type BillingPageDict = {
   welcomeBody: string;
   /** Same banner for returning customers, who get no new free trial. */
   welcomeNoTrial: string;
+  /** Highlight above the plans for first-time customers (who get the free trial). */
+  trialHighlight: string;
+  /** Smaller line under the highlight. */
+  trialCancelNote: string;
   usage: (establishments: number, maxEstablishments: number, menus: number, maxMenus: number) => string;
 };
 
@@ -52,8 +56,10 @@ const BILLING_TEXT: Record<SiteLocale, BillingText> = {
       title: "Billing",
       back: "← Back to dashboard",
       welcomeTitle: "One step left to publish your menu",
-      welcomeBody: "Pick a plan and add your card to start your 14-day free trial: nothing is charged today, and you can cancel anytime before the trial ends. Right after, your menu goes live.",
+      welcomeBody: "Pick a plan and add your card to start your 14-day free trial. Right after, your menu goes live.",
       welcomeNoTrial: "Pick a plan to publish your menu.",
+      trialHighlight: "You're only charged after your 14-day free trial",
+      trialCancelNote: "Cancel anytime.",
       usage: (e, maxE, m, maxM) =>
         `${e} of ${maxE} establishment${maxE === 1 ? "" : "s"} · ${m} of ${maxM} menus used.`,
     },
@@ -88,8 +94,10 @@ const BILLING_TEXT: Record<SiteLocale, BillingText> = {
       title: "Suscripción",
       back: "← Volver al panel",
       welcomeTitle: "Solo falta un paso para publicar tu carta",
-      welcomeBody: "Elige un plan y añade tu tarjeta para empezar la prueba gratuita de 14 días: hoy no se cobra nada y puedes cancelar cuando quieras antes de que termine. Justo después, tu carta se publica.",
+      welcomeBody: "Elige un plan y añade tu tarjeta para empezar la prueba gratuita de 14 días. Justo después, tu carta se publica.",
       welcomeNoTrial: "Elige un plan para publicar tu carta.",
+      trialHighlight: "Solo se cobra cuando terminan los 14 días de prueba gratuita",
+      trialCancelNote: "Puedes cancelar cuando quieras.",
       usage: (e, maxE, m, maxM) =>
         `${e} de ${maxE} establecimiento${maxE === 1 ? "" : "s"} · ${m} de ${maxM} menús usados.`,
     },
@@ -124,8 +132,10 @@ const BILLING_TEXT: Record<SiteLocale, BillingText> = {
       title: "Subscrição",
       back: "← Voltar ao painel",
       welcomeTitle: "Falta só um passo para publicar o seu menu",
-      welcomeBody: "Escolha um plano e adicione o seu cartão para começar o teste grátis de 14 dias: hoje não é cobrado nada e pode cancelar a qualquer momento antes do fim do teste. Logo a seguir, o seu menu fica online.",
+      welcomeBody: "Escolha um plano e adicione o seu cartão para começar o teste grátis de 14 dias. Logo a seguir, o seu menu fica online.",
       welcomeNoTrial: "Escolha um plano para publicar o seu menu.",
+      trialHighlight: "A cobrança só começa depois dos 14 dias de teste grátis",
+      trialCancelNote: "Pode cancelar a qualquer momento.",
       usage: (e, maxE, m, maxM) =>
         `${e} de ${maxE} estabelecimento${maxE === 1 ? "" : "s"} · ${m} de ${maxM} menus utilizados.`,
     },
@@ -160,8 +170,10 @@ const BILLING_TEXT: Record<SiteLocale, BillingText> = {
       title: "Abbonamento",
       back: "← Torna alla dashboard",
       welcomeTitle: "Manca un solo passo per pubblicare il tuo menu",
-      welcomeBody: "Scegli un piano e aggiungi la tua carta per iniziare la prova gratuita di 14 giorni: oggi non paghi nulla e puoi disdire in qualsiasi momento prima della fine della prova. Subito dopo, il tuo menu va online.",
+      welcomeBody: "Scegli un piano e aggiungi la tua carta per iniziare la prova gratuita di 14 giorni. Subito dopo, il tuo menu va online.",
       welcomeNoTrial: "Scegli un piano per pubblicare il tuo menu.",
+      trialHighlight: "L'addebito parte solo dopo i 14 giorni di prova gratuita",
+      trialCancelNote: "Puoi disdire in qualsiasi momento.",
       usage: (e, maxE, m, maxM) => `${e} di ${maxE} local${maxE === 1 ? "e" : "i"} · ${m} di ${maxM} menu utilizzati.`,
     },
     confirmed: {
@@ -195,8 +207,10 @@ const BILLING_TEXT: Record<SiteLocale, BillingText> = {
       title: "Abonnement",
       back: "← Zurück zum Dashboard",
       welcomeTitle: "Nur noch ein Schritt bis zur Veröffentlichung Ihrer Speisekarte",
-      welcomeBody: "Wählen Sie einen Plan und hinterlegen Sie Ihre Karte, um die 14-tägige kostenlose Testphase zu starten – heute wird nichts berechnet, und Sie können jederzeit vor Ende der Testphase kündigen. Direkt danach geht Ihre Speisekarte online.",
+      welcomeBody: "Wählen Sie einen Plan und hinterlegen Sie Ihre Karte, um die 14-tägige kostenlose Testphase zu starten. Direkt danach geht Ihre Speisekarte online.",
       welcomeNoTrial: "Wählen Sie einen Plan, um Ihre Speisekarte zu veröffentlichen.",
+      trialHighlight: "Abgerechnet wird erst nach der 14-tägigen kostenlosen Testphase",
+      trialCancelNote: "Jederzeit kündbar.",
       usage: (e, maxE, m, maxM) => `${e} von ${maxE} Betrieb${maxE === 1 ? "" : "en"} · ${m} von ${maxM} Speisekarten genutzt.`,
     },
     confirmed: {
@@ -230,8 +244,10 @@ const BILLING_TEXT: Record<SiteLocale, BillingText> = {
       title: "Abonnement",
       back: "← Retour au tableau de bord",
       welcomeTitle: "Plus qu'une étape pour publier votre menu",
-      welcomeBody: "Choisissez une formule et ajoutez votre carte pour démarrer l'essai gratuit de 14 jours : rien n'est débité aujourd'hui et vous pouvez annuler à tout moment avant la fin de l'essai. Juste après, votre menu est en ligne.",
+      welcomeBody: "Choisissez une formule et ajoutez votre carte pour démarrer l'essai gratuit de 14 jours. Juste après, votre menu est en ligne.",
       welcomeNoTrial: "Choisissez une formule pour publier votre menu.",
+      trialHighlight: "Vous n'êtes débité qu'après les 14 jours d'essai gratuit",
+      trialCancelNote: "Résiliable à tout moment.",
       usage: (e, maxE, m, maxM) =>
         `${e} sur ${maxE} établissement${maxE === 1 ? "" : "s"} · ${m} sur ${maxM} menus utilisés.`,
     },

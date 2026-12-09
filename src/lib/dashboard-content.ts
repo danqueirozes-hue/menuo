@@ -349,7 +349,7 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
     },
     publish: {
       trialTitle: "One step left: publish",
-      trialBody: "Publishing starts your 14-day free trial: nothing is charged today and you can cancel anytime before it ends. Pick your plan on the next screen.",
+      trialBody: "Publishing starts your 14-day free trial: nothing is charged today and you can cancel anytime before it ends. On the next screen, choose a plan to continue with your free period and publish your menu.",
       noTrialBody: "Choose a plan on the next screen to publish your menu.",
       trialCta: "Publish — 14 days free",
       confirming: "Confirming your payment…",
@@ -559,7 +559,7 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
     },
     publish: {
       trialTitle: "Falta só um passo: publicar",
-      trialBody: "Ao publicar, começa o seu teste grátis de 14 dias: hoje não paga nada e pode cancelar quando quiser antes do fim. Escolha o plano no ecrã seguinte.",
+      trialBody: "Ao publicar, começa o seu teste grátis de 14 dias: hoje não paga nada e pode cancelar quando quiser antes do fim. Na próxima tela, escolha um plano para seguir com o seu período gratuito e publicar o seu cardápio.",
       noTrialBody: "Escolha um plano no ecrã seguinte para publicar o seu menu.",
       trialCta: "Publicar — 14 dias grátis",
       confirming: "A confirmar o pagamento…",
@@ -769,7 +769,7 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
     },
     publish: {
       trialTitle: "Manca un solo passo: pubblicare",
-      trialBody: "Pubblicando inizia la tua prova gratuita di 14 giorni: oggi non paghi nulla e puoi disdire quando vuoi prima della fine. Scegli il piano nella schermata successiva.",
+      trialBody: "Pubblicando inizia la tua prova gratuita di 14 giorni: oggi non paghi nulla e puoi disdire quando vuoi prima della fine. Nella prossima schermata, scegli un piano per proseguire con il tuo periodo gratuito e pubblicare il tuo menu.",
       noTrialBody: "Scegli un piano nella schermata successiva per pubblicare il tuo menu.",
       trialCta: "Pubblica — 14 giorni gratis",
       confirming: "Conferma del pagamento in corso…",

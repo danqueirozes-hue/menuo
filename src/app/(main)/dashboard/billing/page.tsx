@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { CalendarCheck } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { getSubscription, getEffectiveLimits, getUserRestaurants, isSubscriptionActive } from "@/lib/session";
 import { Logo } from "@/components/ui/Logo";
@@ -21,6 +22,8 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   // Sent here by "Publish": remind them of the free trial before the plans.
   const fromPublish = from === "publish" && !isSubscriptionActive(subscription);
   const eligibleForTrial = !subscription?.stripeCustomerId;
+  // Only first-time customers: returning ones are charged at checkout.
+  const showTrialHighlight = eligibleForTrial && !isSubscriptionActive(subscription);
   const limits = getEffectiveLimits(subscription);
   const menuCount = restaurants.reduce((n, r) => n + r.menus.length, 0);
   const text = getBillingContent(locale);
@@ -56,6 +59,18 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
           limits.maxEstablishments * limits.maxMenusPerEstablishment
         )}
       </p>
+
+      {showTrialHighlight && (
+        <div className="mt-8 flex items-start gap-4 rounded-2xl bg-navy p-5 text-paper">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber text-navy">
+            <CalendarCheck size={20} />
+          </span>
+          <div>
+            <p className="font-display text-xl leading-snug">{text.page.trialHighlight}</p>
+            <p className="mt-1 text-sm text-paper/70">{text.page.trialCancelNote}</p>
+          </div>
+        </div>
+      )}
 
       <div className="mt-10">
         <Suspense>
