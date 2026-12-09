@@ -13,7 +13,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy, arrayMove } from "@dnd-kit/sortable";
 import { SortableItem } from "./SortableItem";
-import { ClientSection, ClientItem } from "./types";
+import { ClientSection, ClientItem, AiPhotoControls } from "./types";
 import type { BuilderDict } from "@/lib/builder-content";
 
 export function SectionEditor({
@@ -27,6 +27,7 @@ export function SectionEditor({
   onAddItem,
   onEditItem,
   onDeleteItem,
+  aiPhoto,
 }: {
   section: ClientSection;
   currency: string;
@@ -38,6 +39,7 @@ export function SectionEditor({
   onAddItem: () => void;
   onEditItem: (item: ClientItem) => void;
   onDeleteItem: (item: ClientItem) => void;
+  aiPhoto?: AiPhotoControls;
 }) {
   const [editingName, setEditingName] = useState(false);
   const [name, setName] = useState(section.name);
@@ -122,6 +124,7 @@ export function SectionEditor({
                 dict={dict}
                 onEdit={() => onEditItem(item)}
                 onDelete={() => onDeleteItem(item)}
+                aiPhoto={aiPhoto}
               />
             ))}
           </SortableContext>

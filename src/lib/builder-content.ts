@@ -66,6 +66,20 @@ export type BuilderDict = {
     errorSave: string;
     errorUpload: string;
   };
+  /** AI illustrative dish photos. "{count}", "{done}", "{total}" are replaced. */
+  aiPhotos: {
+    title: string;
+    body: string;
+    cta: string;
+    generating: string;
+    done: string;
+    failed: string;
+    limit: string;
+    error: string;
+    badge: string;
+    generateOne: string;
+    regenerate: string;
+  };
 };
 
 export type BuilderLocale = "en" | "pt" | "it";
@@ -127,6 +141,19 @@ const TEXT: Record<BuilderLocale, Omit<BuilderDict, "languageOptions" | "dietary
       errorSave: "Could not save the dish.",
       errorUpload: "Upload failed",
     },
+    aiPhotos: {
+      title: "No photos of your dishes?",
+      body: "Generate illustrative photos with AI from each dish's name and ingredients. On the menu they're labelled “Illustrative photo”, and you can swap them for real photos anytime.",
+      cta: "Generate photos for {count} dishes",
+      generating: "Generating photos… {done} of {total}",
+      done: "Photos ready. Check each one: tap ↻ to generate another, or edit the dish to upload a real photo.",
+      failed: "{count} photos couldn't be generated. You can try again.",
+      limit: "You've reached the AI photo limit for this account.",
+      error: "Couldn't generate photos right now. Please try again in a moment.",
+      badge: "AI",
+      generateOne: "Generate an AI photo",
+      regenerate: "Generate another photo",
+    },
   },
   pt: {
     intro:
@@ -179,6 +206,19 @@ const TEXT: Record<BuilderLocale, Omit<BuilderDict, "languageOptions" | "dietary
       errorSave: "Não foi possível guardar o prato.",
       errorUpload: "Falha no carregamento",
     },
+    aiPhotos: {
+      title: "Não tem fotos dos pratos?",
+      body: "Gere fotos ilustrativas com IA a partir do nome e dos ingredientes de cada prato. No menu aparecem com a indicação “Foto ilustrativa”, e pode trocá-las por fotos reais quando quiser.",
+      cta: "Gerar fotos para {count} pratos",
+      generating: "A gerar fotos… {done} de {total}",
+      done: "Fotos prontas. Veja cada uma: toque em ↻ para gerar outra, ou edite o prato para carregar uma foto real.",
+      failed: "Não foi possível gerar {count} fotos. Pode tentar de novo.",
+      limit: "Atingiu o limite de fotos com IA desta conta.",
+      error: "Não foi possível gerar as fotos agora. Tente de novo dentro de momentos.",
+      badge: "IA",
+      generateOne: "Gerar foto com IA",
+      regenerate: "Gerar outra foto",
+    },
   },
   it: {
     intro:
@@ -230,6 +270,19 @@ const TEXT: Record<BuilderLocale, Omit<BuilderDict, "languageOptions" | "dietary
       errorPrice: "Inserisci un prezzo valido.",
       errorSave: "Impossibile salvare il piatto.",
       errorUpload: "Caricamento non riuscito",
+    },
+    aiPhotos: {
+      title: "Niente foto dei piatti?",
+      body: "Genera foto illustrative con l'IA a partire dal nome e dagli ingredienti di ogni piatto. Nel menu compaiono con la dicitura “Foto illustrativa” e puoi sostituirle con foto reali quando vuoi.",
+      cta: "Genera le foto di {count} piatti",
+      generating: "Generazione delle foto… {done} di {total}",
+      done: "Foto pronte. Controllale una per una: tocca ↻ per generarne un'altra, oppure modifica il piatto per caricare una foto reale.",
+      failed: "Non è stato possibile generare {count} foto. Puoi riprovare.",
+      limit: "Hai raggiunto il limite di foto con IA per questo account.",
+      error: "Al momento non è possibile generare le foto. Riprova tra poco.",
+      badge: "IA",
+      generateOne: "Genera una foto con l'IA",
+      regenerate: "Genera un'altra foto",
     },
   },
 };

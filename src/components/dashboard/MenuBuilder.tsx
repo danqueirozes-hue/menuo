@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Plus } from "lucide-react";
 import {
   DndContext,
@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { SortableSection } from "./SortableSection";
 import { ItemEditor } from "./ItemEditor";
+import { AiPhotosPanel, useAiPhotos } from "./AiPhotos";
 import { ClientSection, ClientItem } from "./types";
 import { DietaryFlags } from "@/lib/dietary-tags";
 import type { BuilderDict } from "@/lib/builder-content";
@@ -34,17 +35,34 @@ export function MenuBuilder({
   initialSections,
   currency,
   dict,
+  aiPhotosEnabled = false,
 }: {
   menuId: string;
   initialSections: ClientSection[];
   currency: string;
   dict: BuilderDict;
+  /** Cloudflare is configured: offer AI illustrative photos. */
+  aiPhotosEnabled?: boolean;
 }) {
   const [sections, setSections] = useState<ClientSection[]>(initialSections);
   const [newSectionName, setNewSectionName] = useState("");
   const [itemEditor, setItemEditor] = useState<{ sectionId: string; item?: ClientItem } | null>(
     null
   );
+
+  const putAiPhoto = useCallback((itemId: string, url: string) => {
+    setSections((prev) =>
+      prev.map((s) => ({
+        ...s,
+        items: s.items.map((i) => (i.id === itemId ? { ...i, photoUrl: url, photoAi: true } : i)),
+      }))
+    );
+  }, []);
+  const ai = useAiPhotos(menuId, putAiPhoto);
+  const missingPhotos = sections.reduce((n, s) => n + s.items.filter((i) => !i.photoUrl).length, 0);
+  const aiPhoto = aiPhotosEnabled
+    ? { generating: ai.generating, busy: ai.busy, onGenerate: (item: ClientItem) => ai.start([item.id]) }
+    : undefined;
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -155,6 +173,7 @@ export function MenuBuilder({
 
   return (
     <div className="space-y-8">
+      {aiPhotosEnabled && <AiPhotosPanel missing={missingPhotos} ai={ai} dict={dict.aiPhotos} />}
       <DndContext
         id="sections-dnd"
         sensors={sensors}
@@ -174,6 +193,7 @@ export function MenuBuilder({
               onAddItem={() => setItemEditor({ sectionId: section.id })}
               onEditItem={(item) => setItemEditor({ sectionId: section.id, item })}
               onDeleteItem={(item) => deleteItem(section.id, item)}
+              aiPhoto={aiPhoto}
             />
           ))}
         </SortableContext>

@@ -9,6 +9,7 @@ import { MenuBuilder } from "@/components/dashboard/MenuBuilder";
 import { MenuSettingsBar } from "@/components/dashboard/MenuSettingsBar";
 import { getBuilderContent } from "@/lib/builder-content";
 import { MenuStepsHeader } from "@/components/dashboard/MenuSteps";
+import { aiPhotosConfigured } from "@/lib/ai-photos";
 
 export default async function MenuBuilderPage({
   params,
@@ -57,6 +58,7 @@ export default async function MenuBuilderPage({
         position: v.position,
       })),
       photoUrl: i.photoUrl,
+      photoAi: i.photoAi,
       position: i.position,
       isAvailable: i.isAvailable,
       isVegetarian: i.isVegetarian,
@@ -152,7 +154,13 @@ export default async function MenuBuilderPage({
 
       {menuIsEmpty && <h2 className="font-display mb-4 text-xl text-ink">{importText.manualTitle}</h2>}
 
-      <MenuBuilder menuId={menu.id} initialSections={sections} currency={restaurant.currency} dict={dict} />
+      <MenuBuilder
+        menuId={menu.id}
+        initialSections={sections}
+        currency={restaurant.currency}
+        dict={dict}
+        aiPhotosEnabled={aiPhotosConfigured()}
+      />
     </div>
   );
 }

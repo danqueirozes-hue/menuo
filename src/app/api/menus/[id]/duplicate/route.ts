@@ -56,6 +56,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
               description: item.description,
               priceCents: item.priceCents,
               photoUrl: item.photoUrl,
+              photoAi: item.photoAi,
               position: item.position,
               isAvailable: item.isAvailable,
               isVegetarian: item.isVegetarian,

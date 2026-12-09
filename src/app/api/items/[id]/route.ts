@@ -55,6 +55,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const { price, variants, ...rest } = parsed.data;
   const data: Record<string, unknown> = { ...rest };
   if (rest.allergens) data.allergens = normalizeAllergens(rest.allergens);
+  // A different photo (uploaded or removed) is no longer the AI one.
+  if (rest.photoUrl !== undefined && rest.photoUrl !== owned.photoUrl) data.photoAi = false;
 
   if (rest.hasVariants && variants) {
     data.priceCents = Math.min(...variants.map((v) => Math.round(v.price * 100)));

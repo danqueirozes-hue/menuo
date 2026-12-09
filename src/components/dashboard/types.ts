@@ -13,6 +13,8 @@ export type ClientItem = {
   hasVariants: boolean;
   variants: ClientItemVariant[];
   photoUrl: string | null;
+  /** photoUrl is an AI-generated illustrative photo. */
+  photoAi: boolean;
   position: number;
   isAvailable: boolean;
   isVegetarian: boolean;
@@ -23,6 +25,13 @@ export type ClientItem = {
   isNew: boolean;
   allergens: string[];
   allergensConfirmed: boolean;
+};
+
+/** Per-dish AI photo action, when AI photos are available. */
+export type AiPhotoControls = {
+  generating: Set<string>;
+  busy: boolean;
+  onGenerate: (item: ClientItem) => void;
 };
 
 export type ClientSection = {

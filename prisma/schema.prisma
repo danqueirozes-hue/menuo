@@ -33,6 +33,8 @@ model User {
   // AI menu imports (PDF/photo → draft) started by this account; capped
   // per account to keep the per-call AI cost predictable.
   menuImportCount       Int       @default(0)
+  // AI dish photos generated so far (limit in src/lib/ai-photos.ts).
+  aiPhotoCount          Int       @default(0)
   createdAt    DateTime      @default(now())
 }
 
@@ -127,6 +129,9 @@ model MenuItem {
   description  String?
   priceCents   Int
   photoUrl     String?
+  // True while photoUrl is an AI-generated illustrative photo (shown with a
+  // label on the public menu); cleared when the owner uploads a real one.
+  photoAi      Boolean            @default(false)
   position     Int                @default(0)
   isAvailable  Boolean            @default(true)
   isVegetarian Boolean            @default(false)

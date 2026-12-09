@@ -3,7 +3,7 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { SectionEditor } from "./SectionEditor";
-import { ClientSection, ClientItem } from "./types";
+import { ClientSection, ClientItem, AiPhotoControls } from "./types";
 import type { BuilderDict } from "@/lib/builder-content";
 
 export function SortableSection({
@@ -19,6 +19,7 @@ export function SortableSection({
   onAddItem: () => void;
   onEditItem: (item: ClientItem) => void;
   onDeleteItem: (item: ClientItem) => void;
+  aiPhoto?: AiPhotoControls;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: section.id,
