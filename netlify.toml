@@ -1,5 +1,5 @@
 [build]
-  command = "prisma migrate deploy && npm run build"
+  command = "bash scripts/migrate-deploy.sh && npm run build"
 
 [build.environment]
   NEXT_TELEMETRY_DISABLED = "1"

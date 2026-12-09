@@ -32,11 +32,11 @@ export function aiPhotosConfigured(): boolean {
   return Boolean(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN);
 }
 
-// FLUX.2 klein follows dish descriptions best but costs ~1,500 Cloudflare
-// "neurons" per photo (the free daily allowance is 10,000); FLUX.1 schnell
-// ("@cf/black-forest-labs/flux-1-schnell") costs a few dozen and is less
-// precise. Switchable without a code change.
-const MODEL = process.env.AI_PHOTO_MODEL || "@cf/black-forest-labs/flux-2-klein-9b";
+// FLUX.1 schnell fits Cloudflare's free daily allowance (10,000 "neurons",
+// a few dozen per photo). FLUX.2 klein ("@cf/black-forest-labs/flux-2-klein-9b")
+// follows dish descriptions better but costs ~1,500 neurons per photo, so it
+// needs the paid Workers plan. Switchable without a code change.
+const MODEL = process.env.AI_PHOTO_MODEL || "@cf/black-forest-labs/flux-1-schnell";
 
 const STYLE =
   "Professional food photography for a restaurant menu: the dish alone on a simple white plate, " +
@@ -55,7 +55,7 @@ export function describedPrompt(description: string): string {
   return `${description.trim()} ${STYLE}`;
 }
 
-/** Generates one 1024×1024 JPEG (FLUX.2 klein: roughly 7–11 s). */
+/** Generates one 1024×1024 JPEG (FLUX.1 schnell: 2–4 s; FLUX.2 klein: 7–11 s). */
 export async function generateDishImage(prompt: string): Promise<ArrayBuffer> {
   // FLUX.2 models only take multipart input; FLUX.1 takes JSON.
   const headers: Record<string, string> = { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` };
