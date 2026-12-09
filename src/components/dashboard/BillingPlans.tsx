@@ -141,23 +141,23 @@ export function BillingPlans({
           const plan = PLANS[key];
           const text = dict.plans[key];
           const isCurrent = currentPlan === key && isActive;
-          // Highlighted plan (the one the landing page features too), unless
+          // Same "Most popular" highlight as the landing page pricing, unless
           // the owner is already on a plan.
-          const isRecommended = key === "business" && !isActive;
+          const isMostPopular = key === "business" && !isActive;
           return (
             <div
               key={key}
               className={`relative rounded-xl border p-6 ${
                 isCurrent
                   ? "border-amber bg-amber/5"
-                  : isRecommended
-                    ? "border-2 border-amber bg-white shadow-md"
+                  : isMostPopular
+                    ? "border-amber bg-white shadow-md"
                     : "border-border bg-panel"
               }`}
             >
-              {isRecommended && (
-                <span className="absolute -top-3 left-6 whitespace-nowrap rounded-full bg-amber px-3 py-1 text-[11px] font-semibold text-navy">
-                  {dict.recommended}
+              {isMostPopular && (
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-amber px-3 py-1 text-[11px] font-medium text-navy">
+                  {dict.mostPopular}
                 </span>
               )}
               <p className="font-display text-xl text-ink">{plan.name}</p>

@@ -9,8 +9,6 @@ export type PricingShared = {
   annualNote: string;
   trialNote: string;
   mostPopular: string;
-  /** Badge on the highlighted plan in the in-app billing screen. */
-  recommended: string;
   price: PriceLabels;
   plans: Record<PlanKey, { tagline: string; features: string[] }>;
 };
@@ -22,7 +20,6 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
     annualNote: "2 months free",
     trialNote: "14-day free trial",
     mostPopular: "Most popular",
-    recommended: "Recommended",
     price: {
       from: "From",
       perMonth: "/mo",
@@ -77,7 +74,6 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
     annualNote: "2 meses gratis",
     trialNote: "Prueba gratis de 14 días",
     mostPopular: "Más popular",
-    recommended: "Recomendado",
     price: {
       locale: "es-ES",
       from: "Desde",
@@ -133,7 +129,6 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
     annualNote: "2 meses grátis",
     trialNote: "Teste grátis de 14 dias",
     mostPopular: "Mais popular",
-    recommended: "Recomendado",
     price: {
       locale: "pt-PT",
       from: "A partir de",
@@ -189,7 +184,6 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
     annualNote: "2 mesi gratis",
     trialNote: "Prova gratuita di 14 giorni",
     mostPopular: "Il più scelto",
-    recommended: "Consigliato",
     price: {
       locale: "it-IT",
       from: "Da",
@@ -245,7 +239,6 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
     annualNote: "2 Monate gratis",
     trialNote: "14 Tage kostenlos testen",
     mostPopular: "Am beliebtesten",
-    recommended: "Empfohlen",
     price: {
       locale: "de-DE",
       from: "Ab",
@@ -301,7 +294,6 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
     annualNote: "2 mois offerts",
     trialNote: "Essai gratuit de 14 jours",
     mostPopular: "Le plus populaire",
-    recommended: "Recommandé",
     price: {
       locale: "fr-FR",
       from: "À partir de",

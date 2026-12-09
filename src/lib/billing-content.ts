@@ -5,7 +5,7 @@ import { LANDING_CONTENT, LandingDict, SiteLocale } from "@/lib/landing-content"
  * landing page's pricing section so both screens always say the same thing. */
 export type BillingPlansDict = Pick<
   LandingDict["pricing"],
-  "monthly" | "annual" | "annualNote" | "trialNote" | "recommended" | "price" | "plans"
+  "monthly" | "annual" | "annualNote" | "trialNote" | "mostPopular" | "price" | "plans"
 > & {
   /** BCP 47 locale for the "plan ends on" date. */
   dateLocale: string;
@@ -285,6 +285,6 @@ export function getBillingContent(locale: SiteLocale): {
   confirmed: BillingConfirmedDict;
 } {
   const { page, confirmed, ...text } = BILLING_TEXT[locale];
-  const { monthly, annual, annualNote, trialNote, recommended, price, plans } = LANDING_CONTENT[locale].pricing;
-  return { page, confirmed, plans: { monthly, annual, annualNote, trialNote, recommended, price, plans, ...text } };
+  const { monthly, annual, annualNote, trialNote, mostPopular, price, plans } = LANDING_CONTENT[locale].pricing;
+  return { page, confirmed, plans: { monthly, annual, annualNote, trialNote, mostPopular, price, plans, ...text } };
 }
