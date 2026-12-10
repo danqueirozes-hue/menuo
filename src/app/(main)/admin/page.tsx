@@ -12,6 +12,8 @@ import { IMPORT_ANNOUNCEMENT_RECIPIENTS } from "@/lib/announcement-email";
 import { DEMO_ACCOUNT_EMAIL } from "@/lib/demo";
 import { FUNNEL_EVENTS, VisitSource } from "@/lib/funnel";
 import { SITE_LOCALES, localeHref } from "@/lib/landing-content";
+import { EmailMarketingPanel } from "@/components/admin/EmailMarketingPanel";
+import { outscraperConfigured } from "@/lib/outscraper";
 
 // The landing page's sample-menu account is not a customer.
 const NOT_DEMO_USER = { email: { not: DEMO_ACCOUNT_EMAIL } };
@@ -240,6 +242,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     mrrCents += interval === "annual" ? Math.round(cents / 12) : cents;
   }
 
+  const leadSearches = await prisma.marketingLeadSearch.findMany({ orderBy: { createdAt: "desc" }, take: 8 });
+
   const rows: AdminAccountRow[] = users.map((user) => {
     const sub = user.subscription;
     const plan = sub ? getPlan(sub.plan) : null;
@@ -262,8 +266,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <p className="mt-2 text-ink-soft">
         Accounts created and estimated recurring revenue.
       </p>
-      <div className="mt-4">
+      <div className="mt-4 flex flex-wrap items-center gap-3">
         <OnboardingEmailPreviewButton />
+        <a href="#email-marketing" className="text-sm text-amber hover:underline">
+          Email Marketing ↓
+        </a>
       </div>
       <div className="mt-4 max-w-2xl">
         <ImportAnnouncementPanel recipients={IMPORT_ANNOUNCEMENT_RECIPIENTS.map((r) => r.email)} />
@@ -456,6 +463,29 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <HorizontalBarChart ariaLabel="Landing funnel" data={funnel} />
             </div>
           </div>
+        </div>
+      </div>
+
+      <div id="email-marketing" className="mt-10 scroll-mt-6">
+        <h2 className="font-display text-xl text-ink">Email Marketing</h2>
+        <p className="mt-1 text-sm text-ink-soft">Restaurant leads from Google Maps (via Outscraper), by country, region and city.</p>
+        <div className="mt-4">
+          <EmailMarketingPanel
+            configured={outscraperConfigured()}
+            initialSearches={leadSearches.map((s) => ({
+              id: s.id,
+              countryCode: s.countryCode,
+              region: s.region,
+              cities: s.cities,
+              term: s.term,
+              limit: s.limit,
+              status: s.status,
+              placesFound: s.placesFound,
+              leadsAdded: s.leadsAdded,
+              error: s.error,
+              createdAt: s.createdAt.toISOString(),
+            }))}
+          />
         </div>
       </div>
 

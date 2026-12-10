@@ -220,3 +220,53 @@ model SiteEvent {
 
   @@index([type, createdAt])
 }
+
+// Email marketing (admin only) — step 1: lead capture from Google Maps via
+// Outscraper. One search = one Outscraper request (one query per city); its
+// places with an email become MarketingLeads (one per email address).
+model MarketingLeadSearch {
+  id          String          @id @default(cuid())
+  countryCode String
+  region      String?
+  /// Cities searched, separated by newlines (empty = the whole region/country).
+  cities      String          @default("")
+  term        String
+  limit       Int
+  requestId   String?
+  /// pending | done | failed
+  status      String          @default("pending")
+  placesFound Int             @default(0)
+  leadsAdded  Int             @default(0)
+  error       String?
+  createdAt   DateTime        @default(now())
+  finishedAt  DateTime?
+  leads       MarketingLead[]
+
+  @@index([createdAt])
+}
+
+model MarketingLead {
+  id          String               @id @default(cuid())
+  email       String               @unique
+  /// Other emails found for the same place, comma-separated.
+  otherEmails String?
+  name        String
+  countryCode String
+  region      String?
+  city        String?
+  address     String?
+  website     String?
+  phone       String?
+  category    String?
+  rating      Float?
+  reviews     Int?
+  placeId     String?
+  /// new | sent | replied | unsubscribed | invalid
+  status      String               @default("new")
+  searchId    String?
+  search      MarketingLeadSearch? @relation(fields: [searchId], references: [id], onDelete: SetNull)
+  createdAt   DateTime             @default(now())
+
+  @@index([countryCode, region])
+  @@index([status])
+}
