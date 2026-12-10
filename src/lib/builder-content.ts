@@ -143,7 +143,7 @@ const TEXT: Record<BuilderLocale, Omit<BuilderDict, "languageOptions" | "dietary
     },
     aiPhotos: {
       title: "No photos of your dishes?",
-      body: "Generate illustrative photos with AI from each dish's name and ingredients. On the menu they're labelled “Illustrative photo”, and you can swap them for real photos anytime.",
+      body: "Generate illustrative photos with AI from each dish's name and ingredients. You can swap them for real photos anytime.",
       cta: "Generate photos for {count} dishes",
       generating: "Generating photos… {done} of {total}",
       done: "Photos ready. Check each one: tap ↻ to generate another, or edit the dish to upload a real photo.",
@@ -208,7 +208,7 @@ const TEXT: Record<BuilderLocale, Omit<BuilderDict, "languageOptions" | "dietary
     },
     aiPhotos: {
       title: "Não tem fotos dos pratos?",
-      body: "Gere fotos ilustrativas com IA a partir do nome e dos ingredientes de cada prato. No menu aparecem com a indicação “Foto ilustrativa”, e pode trocá-las por fotos reais quando quiser.",
+      body: "Gere fotos ilustrativas com IA a partir do nome e dos ingredientes de cada prato. Pode trocá-las por fotos reais quando quiser.",
       cta: "Gerar fotos para {count} pratos",
       generating: "A gerar fotos… {done} de {total}",
       done: "Fotos prontas. Veja cada uma: toque em ↻ para gerar outra, ou edite o prato para carregar uma foto real.",
@@ -273,7 +273,7 @@ const TEXT: Record<BuilderLocale, Omit<BuilderDict, "languageOptions" | "dietary
     },
     aiPhotos: {
       title: "Niente foto dei piatti?",
-      body: "Genera foto illustrative con l'IA a partire dal nome e dagli ingredienti di ogni piatto. Nel menu compaiono con la dicitura “Foto illustrativa” e puoi sostituirle con foto reali quando vuoi.",
+      body: "Genera foto illustrative con l'IA a partire dal nome e dagli ingredienti di ogni piatto. Puoi sostituirle con foto reali quando vuoi.",
       cta: "Genera le foto di {count} piatti",
       generating: "Generazione delle foto… {done} di {total}",
       done: "Foto pronte. Controllale una per una: tocca ↻ per generarne un'altra, oppure modifica il piatto per caricare una foto reale.",

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import { X, TriangleAlert, Sparkles } from "lucide-react";
+import { X, TriangleAlert } from "lucide-react";
 import { formatPrice } from "@/lib/currency";
 import { getLanguage } from "@/lib/languages";
 import { Logo } from "@/components/ui/Logo";
@@ -32,8 +32,6 @@ type Item = {
   hasVariants: boolean;
   variants: ItemVariant[];
   photoUrl: string | null;
-  /** AI-generated illustrative photo: labelled as such. */
-  photoAi?: boolean;
   isVegetarian: boolean;
   isVegan: boolean;
   isGlutenFree: boolean;
@@ -162,7 +160,7 @@ export function MenuView({
     sectionRefs.current.get(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  const [lightbox, setLightbox] = useState<{ url: string; alt: string; ai: boolean } | null>(null);
+  const [lightbox, setLightbox] = useState<{ url: string; alt: string } | null>(null);
 
   useEffect(() => {
     if (!lightbox) return;
@@ -287,9 +285,9 @@ export function MenuView({
                       ) : (
                         <button
                           type="button"
-                          onClick={() => setLightbox({ url: item.photoUrl!, alt: text.name, ai: !!item.photoAi })}
+                          onClick={() => setLightbox({ url: item.photoUrl!, alt: text.name })}
                           aria-label={`View larger photo of ${text.name}`}
-                          className="relative shrink-0"
+                          className="shrink-0"
                         >
                           <Image
                             src={item.photoUrl}
@@ -298,15 +296,6 @@ export function MenuView({
                             height={72}
                             className="h-18 w-18 rounded-md object-cover transition-opacity hover:opacity-80"
                           />
-                          {item.photoAi && (
-                            <span
-                              className="absolute bottom-1 left-1 flex h-4 w-4 items-center justify-center rounded-full bg-navy/75 text-paper"
-                              title={menuString("aiPhoto", lang)}
-                              aria-label={menuString("aiPhoto", lang)}
-                            >
-                              <Sparkles size={9} />
-                            </span>
-                          )}
                         </button>
                       )
                     )}
@@ -420,11 +409,6 @@ export function MenuView({
               height={800}
               className="max-h-[80vh] w-auto rounded-lg object-contain shadow-2xl"
             />
-            {lightbox.ai && (
-              <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-sm text-paper/90">
-                <Sparkles size={14} /> {menuString("aiPhoto", lang)}
-              </p>
-            )}
           </div>
         </div>
       )}

@@ -129,8 +129,8 @@ model MenuItem {
   description  String?
   priceCents   Int
   photoUrl     String?
-  // True while photoUrl is an AI-generated illustrative photo (shown with a
-  // label on the public menu); cleared when the owner uploads a real one.
+  // True while photoUrl is an AI-generated illustrative photo (marked "AI"
+  // in the dashboard only); cleared when the owner uploads a real one.
   photoAi      Boolean            @default(false)
   position     Int                @default(0)
   isAvailable  Boolean            @default(true)
