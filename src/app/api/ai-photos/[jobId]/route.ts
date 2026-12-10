@@ -30,8 +30,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ jobId: 
       if (!stored && !expired) return { id: dish.id, status: "pending" };
       const result: AiPhotoResult = stored ?? { status: "failed" };
 
-      const marker = `${jobId}/applied-${dish.id}`;
-      if (!(await store.get(marker))) {
+      // Claim the result before acting on it: only the request that creates
+      // the marker applies the photo or gives the allowance back, so two
+      // overlapping polls (e.g. two open tabs) can't refund twice.
+      const { modified: claimed } = await store.set(`${jobId}/applied-${dish.id}`, "1", { onlyIfNew: true });
+      if (claimed) {
         if (result.status === "done") {
           // updateMany scoped to the job's menu: a dish deleted meanwhile is simply skipped.
           await prisma.menuItem.updateMany({
@@ -39,9 +42,12 @@ export async function GET(_req: Request, { params }: { params: Promise<{ jobId: 
             data: { photoUrl: result.url, photoAi: true },
           });
         } else {
-          await prisma.user.update({ where: { id: userId }, data: { aiPhotoCount: { decrement: 1 } } });
+          // Never below zero, whatever happened before.
+          await prisma.user.updateMany({
+            where: { id: userId, aiPhotoCount: { gt: 0 } },
+            data: { aiPhotoCount: { decrement: 1 } },
+          });
         }
-        await store.set(marker, "1");
       }
       return result.status === "done" ? { id: dish.id, status: "done", url: result.url } : { id: dish.id, status: "failed" };
     })
