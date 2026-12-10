@@ -1,58 +1,54 @@
 import { NextResponse } from "next/server";
 import { requireAdminUserId } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
-import { getRequestResult, placeEmails, placeFields } from "@/lib/outscraper";
+import type { LeadSearchProgress, LeadSearchResult } from "@/lib/lead-search";
+import { leadSearchStore } from "@/lib/lead-search-store";
 
-/** Admin-only: checks a search. While Outscraper is still running it answers
- * "pending"; once done, it imports the places that have an email as leads
- * (one per address, existing addresses skipped) and marks the search done. */
+// Background functions stop after 15 minutes; past this, a search without a
+// result is considered lost.
+const STALE_MS = 17 * 60 * 1000;
+
+/** Admin-only: checks a running search. While it runs, answers with its
+ * progress; once the result is in, saves the leads (one per email address,
+ * existing addresses skipped) and marks the search done. */
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!(await requireAdminUserId())) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const { id } = await params;
   const search = await prisma.marketingLeadSearch.findUnique({ where: { id } });
   if (!search) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (search.status !== "pending" || !search.requestId) return NextResponse.json(search);
+  if (search.status !== "pending") return NextResponse.json({ search });
 
-  const result = await getRequestResult(search.requestId);
-  if (result.status === "pending") return NextResponse.json(search);
-  if (result.status === "failed") {
-    const failed = await prisma.marketingLeadSearch.update({
+  const store = await leadSearchStore();
+  const result = await store.get<LeadSearchResult>(`${id}/result`);
+  const progress = await store.get<LeadSearchProgress>(`${id}/progress`);
+
+  if (!result) {
+    const failed = progress?.stage === "failed" || Date.now() - search.createdAt.getTime() > STALE_MS;
+    if (!failed) return NextResponse.json({ search, progress });
+    const updated = await prisma.marketingLeadSearch.update({
       where: { id },
-      data: { status: "failed", error: result.error, finishedAt: new Date() },
+      data: { status: "failed", error: progress?.error ?? "The search did not finish", finishedAt: new Date() },
     });
-    return NextResponse.json(failed);
+    return NextResponse.json({ search: updated, progress });
   }
 
-  const rows = [];
-  const seen = new Set<string>();
-  for (const place of result.places) {
-    const f = placeFields(place);
-    // A query can spill over a border; keep only the country searched.
-    if (f.countryCode && f.countryCode !== search.countryCode) continue;
-    const emails = placeEmails(place).filter((e) => !seen.has(e));
-    if (!emails.length) continue;
-    emails.forEach((e) => seen.add(e));
-    rows.push({
-      email: emails[0],
-      otherEmails: emails.length > 1 ? emails.slice(1).join(", ") : null,
-      name: f.name,
-      countryCode: search.countryCode,
-      region: f.region ?? search.region,
-      city: f.city,
-      address: f.address,
-      website: f.website,
-      phone: f.phone,
-      category: f.category,
-      rating: f.rating,
-      reviews: f.reviews,
-      placeId: f.placeId,
-      searchId: search.id,
-    });
+  // Claim the result once: a concurrent poll finds the search no longer pending.
+  const { count: claimed } = await prisma.marketingLeadSearch.updateMany({ where: { id, status: "pending" }, data: { status: "saving" } });
+  if (!claimed) return NextResponse.json({ search: await prisma.marketingLeadSearch.findUnique({ where: { id } }) });
+
+  const rows = result.leads.map((l) => ({ ...l, countryCode: search.countryCode, searchId: id }));
+  let count = 0;
+  try {
+    if (rows.length) count = (await prisma.marketingLead.createMany({ data: rows, skipDuplicates: true })).count;
+  } catch (err) {
+    // Back to pending so the next poll retries the save.
+    await prisma.marketingLeadSearch.update({ where: { id }, data: { status: "pending" } });
+    throw err;
   }
-  const { count } = rows.length ? await prisma.marketingLead.createMany({ data: rows, skipDuplicates: true }) : { count: 0 };
+  const missing = result.missingAreas.length ? `Not found: ${result.missingAreas.join(", ")}` : null;
   const done = await prisma.marketingLeadSearch.update({
     where: { id },
-    data: { status: "done", placesFound: result.places.length, leadsAdded: count, finishedAt: new Date() },
+    data: { status: "done", placesFound: result.placesFound, sitesChecked: result.sitesChecked, leadsAdded: count, error: missing, finishedAt: new Date() },
   });
-  return NextResponse.json(done);
+  return NextResponse.json({ search: done });
 }

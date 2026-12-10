@@ -9,14 +9,14 @@ datasource db {
 }
 
 model User {
-  id           String        @id @default(cuid())
-  email        String        @unique
-  passwordHash String
-  name         String
-  isAdmin      Boolean       @default(false)
-  restaurants  Restaurant[]
-  subscription Subscription?
-  resetTokens  PasswordResetToken[]
+  id                    String               @id @default(cuid())
+  email                 String               @unique
+  passwordHash          String
+  name                  String
+  isAdmin               Boolean              @default(false)
+  restaurants           Restaurant[]
+  subscription          Subscription?
+  resetTokens           PasswordResetToken[]
   // Set once the "finish setting up your menu" nudge has gone out, so the
   // hourly job never emails the same account twice.
   onboardingEmailSentAt DateTime?
@@ -32,10 +32,10 @@ model User {
   signupLocale          String?
   // AI menu imports (PDF/photo → draft) started by this account; capped
   // per account to keep the per-call AI cost predictable.
-  menuImportCount       Int       @default(0)
+  menuImportCount       Int                  @default(0)
   // AI dish photos generated so far (limit in src/lib/ai-photos.ts).
-  aiPhotoCount          Int       @default(0)
-  createdAt    DateTime      @default(now())
+  aiPhotoCount          Int                  @default(0)
+  createdAt             DateTime             @default(now())
 }
 
 // The raw token goes out in the email link; only its SHA-256 hash is ever
@@ -92,22 +92,22 @@ model Restaurant {
 }
 
 model Menu {
-  id              String        @id @default(cuid())
-  restaurantId    String
-  restaurant      Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-  name            String        @default("Main Menu")
-  slug            String        @unique
-  defaultLanguage String        @default("en")
-  isPublished     Boolean       @default(false)
-  publishedAt     DateTime?
+  id                String        @id @default(cuid())
+  restaurantId      String
+  restaurant        Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  name              String        @default("Main Menu")
+  slug              String        @unique
+  defaultLanguage   String        @default("en")
+  isPublished       Boolean       @default(false)
+  publishedAt       DateTime?
   // Guests see dish names exactly as written (only descriptions are
   // translated) — "carbonara stays carbonara". Owners can turn it off.
-  keepOriginalNames Boolean     @default(true)
+  keepOriginalNames Boolean       @default(true)
   // Last time the owner opened the temporary preview (onboarding step 4).
-  previewedAt     DateTime?
-  sections        MenuSection[]
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  previewedAt       DateTime?
+  sections          MenuSection[]
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
 }
 
 model MenuSection {
@@ -122,34 +122,34 @@ model MenuSection {
 }
 
 model MenuItem {
-  id           String             @id @default(cuid())
-  sectionId    String
-  section      MenuSection        @relation(fields: [sectionId], references: [id], onDelete: Cascade)
-  name         String
-  description  String?
-  priceCents   Int
-  photoUrl     String?
+  id                 String            @id @default(cuid())
+  sectionId          String
+  section            MenuSection       @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  name               String
+  description        String?
+  priceCents         Int
+  photoUrl           String?
   // True while photoUrl is an AI-generated illustrative photo (marked "AI"
   // in the dashboard only); cleared when the owner uploads a real one.
-  photoAi      Boolean            @default(false)
-  position     Int                @default(0)
-  isAvailable  Boolean            @default(true)
-  isVegetarian Boolean            @default(false)
-  isVegan      Boolean            @default(false)
-  isGlutenFree Boolean            @default(false)
-  hasSeafood   Boolean            @default(false)
-  isSpecialty  Boolean            @default(false)
-  isNew        Boolean            @default(false)
+  photoAi            Boolean           @default(false)
+  position           Int               @default(0)
+  isAvailable        Boolean           @default(true)
+  isVegetarian       Boolean           @default(false)
+  isVegan            Boolean           @default(false)
+  isGlutenFree       Boolean           @default(false)
+  hasSeafood         Boolean           @default(false)
+  isSpecialty        Boolean           @default(false)
+  isNew              Boolean           @default(false)
   // EU Regulation 1169/2011 Annex II allergen keys (see src/lib/allergens.ts).
   // allergensConfirmed = the owner confirmed the dish contains no allergen
   // beyond those listed, so an empty list really means "none".
-  allergens          String[]     @default([])
-  allergensConfirmed Boolean      @default(false)
-  hasVariants  Boolean            @default(false)
-  variants     MenuItemVariant[]
-  translations ItemTranslation[]
-  createdAt    DateTime           @default(now())
-  updatedAt    DateTime           @updatedAt
+  allergens          String[]          @default([])
+  allergensConfirmed Boolean           @default(false)
+  hasVariants        Boolean           @default(false)
+  variants           MenuItemVariant[]
+  translations       ItemTranslation[]
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
 }
 
 // A dish with hasVariants=true is priced by option (e.g. Small/Medium/Large,
@@ -157,14 +157,14 @@ model MenuItem {
 // sync to the cheapest variant so surfaces that only know a single price
 // (PDF fallback, sorting) still show something sensible "from".
 model MenuItemVariant {
-  id           String                        @id @default(cuid())
+  id           String                       @id @default(cuid())
   menuItemId   String
-  menuItem     MenuItem                      @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  menuItem     MenuItem                     @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
   label        String
   priceCents   Int
-  position     Int                           @default(0)
+  position     Int                          @default(0)
   translations MenuItemVariantTranslation[]
-  createdAt    DateTime                      @default(now())
+  createdAt    DateTime                     @default(now())
 }
 
 model MenuItemVariantTranslation {
@@ -221,26 +221,29 @@ model SiteEvent {
   @@index([type, createdAt])
 }
 
-// Email marketing (admin only) — step 1: lead capture from Google Maps via
-// Outscraper. One search = one Outscraper request (one query per city); its
-// places with an email become MarketingLeads (one per email address).
+// Email marketing (admin only) — step 1: lead capture. A search finds places
+// in OpenStreetMap (one area per city, or the region/country) and looks for
+// an email on each place's website; places with an email become
+// MarketingLeads (one per email address).
 model MarketingLeadSearch {
-  id          String          @id @default(cuid())
-  countryCode String
-  region      String?
+  id           String          @id @default(cuid())
+  countryCode  String
+  region       String?
   /// Cities searched, separated by newlines (empty = the whole region/country).
-  cities      String          @default("")
-  term        String
-  limit       Int
-  requestId   String?
-  /// pending | done | failed
-  status      String          @default("pending")
-  placesFound Int             @default(0)
-  leadsAdded  Int             @default(0)
-  error       String?
-  createdAt   DateTime        @default(now())
-  finishedAt  DateTime?
-  leads       MarketingLead[]
+  cities       String          @default("")
+  /// OSM amenity values searched, comma-separated (restaurant,cafe,…).
+  placeTypes   String
+  limit        Int
+  /// pending | saving | done | failed
+  status       String          @default("pending")
+  placesFound  Int             @default(0)
+  /// Places whose website was visited looking for an email.
+  sitesChecked Int             @default(0)
+  leadsAdded   Int             @default(0)
+  error        String?
+  createdAt    DateTime        @default(now())
+  finishedAt   DateTime?
+  leads        MarketingLead[]
 
   @@index([createdAt])
 }
@@ -260,7 +263,8 @@ model MarketingLead {
   category    String?
   rating      Float?
   reviews     Int?
-  placeId     String?
+  /// OpenStreetMap element, e.g. "node/123".
+  osmId       String?
   /// new | sent | replied | unsubscribed | invalid
   status      String               @default("new")
   searchId    String?

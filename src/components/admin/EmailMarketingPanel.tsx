@@ -3,20 +3,28 @@
 import { useCallback, useEffect, useState } from "react";
 import { Download, Loader2, Mail, Search, Trash2 } from "lucide-react";
 import { LEAD_STATUSES, MARKETING_COUNTRIES, marketingCountry } from "@/lib/marketing-countries";
+import { LEAD_SEARCH_MAX_PER_AREA, PLACE_TYPES, type LeadSearchProgress } from "@/lib/lead-search";
 
 export type LeadSearchRow = {
   id: string;
   countryCode: string;
   region: string | null;
   cities: string;
-  term: string;
+  placeTypes: string;
   limit: number;
   status: string;
   placesFound: number;
+  sitesChecked: number;
   leadsAdded: number;
   error: string | null;
   createdAt: string;
 };
+
+function progressText(p: LeadSearchProgress | undefined): string {
+  if (!p || p.stage === "areas") return "Finding the areas…";
+  if (p.stage === "places") return `Listing places… ${p.placesFound}`;
+  return `Looking for emails on websites: ${p.sitesChecked} / ${p.sitesTotal} (${p.placesFound} places)`;
+}
 
 type Lead = {
   id: string;
@@ -49,9 +57,9 @@ function ColdEmailNote({ code }: { code: string }) {
 }
 
 /** Admin "Email Marketing" section. Tab 1: capture restaurant leads (with
- * email) from Google Maps via Outscraper, filtered by country/region/city.
+ * email) from OpenStreetMap + their websites, by country/region/city.
  * Tab 2 (campaigns) comes next. */
-export function EmailMarketingPanel({ configured, initialSearches }: { configured: boolean; initialSearches: LeadSearchRow[] }) {
+export function EmailMarketingPanel({ initialSearches }: { initialSearches: LeadSearchRow[] }) {
   const [tab, setTab] = useState<"capture" | "campaigns">("capture");
 
   return (
@@ -68,7 +76,7 @@ export function EmailMarketingPanel({ configured, initialSearches }: { configure
         ))}
       </div>
       {tab === "capture" ? (
-        <LeadCapture configured={configured} initialSearches={initialSearches} />
+        <LeadCapture initialSearches={initialSearches} />
       ) : (
         <p className="mt-6 text-sm text-ink-soft">Campaigns (selecting leads by country and sending) come in the next step.</p>
       )}
@@ -76,34 +84,37 @@ export function EmailMarketingPanel({ configured, initialSearches }: { configure
   );
 }
 
-function LeadCapture({ configured, initialSearches }: { configured: boolean; initialSearches: LeadSearchRow[] }) {
+function LeadCapture({ initialSearches }: { initialSearches: LeadSearchRow[] }) {
   const [countryCode, setCountryCode] = useState("PT");
   const [region, setRegion] = useState("");
   const [cities, setCities] = useState("");
-  const [term, setTerm] = useState(marketingCountry("PT")!.term);
-  const [limit, setLimit] = useState(100);
+  const [placeTypes, setPlaceTypes] = useState<string[]>(["restaurant"]);
+  const [limit, setLimit] = useState(200);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [searches, setSearches] = useState(initialSearches);
+  const [progress, setProgress] = useState<Record<string, LeadSearchProgress>>({});
   const [refreshKey, setRefreshKey] = useState(0);
 
   const cityList = cities.split("\n").map((c) => c.trim()).filter(Boolean);
-  const maxPlaces = Math.max(1, cityList.length) * limit;
+  const maxPlaces = Math.min(1500, Math.max(1, cityList.length) * limit);
 
-  function pickCountry(code: string) {
-    setCountryCode(code);
-    setTerm(marketingCountry(code)?.term ?? "restaurant");
+  function toggleType(key: string) {
+    setPlaceTypes((t) => (t.includes(key) ? t.filter((x) => x !== key) : [...t, key]));
   }
 
   async function start(e: React.FormEvent) {
     e.preventDefault();
-    if (!confirm(`Start an Outscraper search for up to ${maxPlaces} places? It uses your Outscraper credits.`)) return;
+    if (!placeTypes.length) {
+      setFormError("Pick at least one type of place.");
+      return;
+    }
     setBusy(true);
     setFormError(null);
     const res = await fetch("/api/admin/marketing/searches", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ countryCode, region, cities: cityList, term, limit }),
+      body: JSON.stringify({ countryCode, region, cities: cityList, placeTypes, limit }),
     });
     const data = await res.json().catch(() => ({}));
     setBusy(false);
@@ -112,41 +123,44 @@ function LeadCapture({ configured, initialSearches }: { configured: boolean; ini
       return;
     }
     setSearches((s) => [
-      { id: data.id, countryCode, region: region || null, cities: cityList.join("\n"), term, limit, status: "pending", placesFound: 0, leadsAdded: 0, error: null, createdAt: new Date().toISOString() },
+      {
+        id: data.id, countryCode, region: region || null, cities: cityList.join("\n"), placeTypes: placeTypes.join(","), limit,
+        status: "pending", placesFound: 0, sitesChecked: 0, leadsAdded: 0, error: null, createdAt: new Date().toISOString(),
+      },
       ...s,
     ]);
   }
 
-  // Poll pending searches every 5 s; the server imports the leads when done.
-  const pendingIds = searches.filter((s) => s.status === "pending").map((s) => s.id).join(",");
+  // Poll running searches every 4 s; the server saves the leads when done.
+  const pendingIds = searches.filter((s) => s.status === "pending" || s.status === "saving").map((s) => s.id).join(",");
   useEffect(() => {
     if (!pendingIds) return;
     const timer = setInterval(async () => {
       for (const id of pendingIds.split(",")) {
         const res = await fetch(`/api/admin/marketing/searches/${id}`);
         if (!res.ok) continue;
-        const s = await res.json();
-        if (s.status !== "pending") {
-          setSearches((all) => all.map((x) => (x.id === id ? { ...x, ...s, createdAt: x.createdAt } : x)));
+        const { search, progress: p } = await res.json();
+        if (p) setProgress((all) => ({ ...all, [id]: p }));
+        if (search && search.status !== "pending" && search.status !== "saving") {
+          setSearches((all) => all.map((x) => (x.id === id ? { ...x, ...search, createdAt: x.createdAt } : x)));
           setRefreshKey((k) => k + 1);
         }
       }
-    }, 5000);
+    }, 4000);
     return () => clearInterval(timer);
   }, [pendingIds]);
 
   return (
     <div className="mt-6 space-y-8">
-      {!configured && (
-        <p className="rounded-lg bg-amber/10 px-4 py-3 text-sm text-ink">
-          Set <code>OUTSCRAPER_API_KEY</code> (Outscraper → Profile → API key) to search. Captured leads below still work.
-        </p>
-      )}
+      <p className="rounded-lg bg-paper px-4 py-3 text-xs leading-relaxed text-ink-soft">
+        Free sources: places come from OpenStreetMap and the email is read from the place&apos;s website (home and contact
+        pages). Coverage is good in big and touristic cities and thinner in small towns. A search takes a few minutes.
+      </p>
 
       <form onSubmit={start} className="grid gap-4 md:grid-cols-2">
         <div>
           <label className="text-xs font-medium text-ink-soft">Country</label>
-          <select value={countryCode} onChange={(e) => pickCountry(e.target.value)} className={inputCls}>
+          <select value={countryCode} onChange={(e) => setCountryCode(e.target.value)} className={inputCls}>
             {MARKETING_COUNTRIES.map((c) => (
               <option key={c.code} value={c.code}>
                 {c.name}
@@ -170,24 +184,42 @@ function LeadCapture({ configured, initialSearches }: { configured: boolean; ini
             placeholder={"Faro\nLagos\nAlbufeira"}
             className={inputCls}
           />
-          <p className="mt-1 text-[11px] text-ink-soft">Empty = one search for the whole region (or country). Google Maps returns at most 500 places per search, so list cities for wider coverage.</p>
+          <p className="mt-1 text-[11px] text-ink-soft">
+            Empty = the whole region (or the whole country, if no region). Cities are looked up inside the region when one is given.
+          </p>
         </div>
         <div className="space-y-4">
           <div>
-            <label className="text-xs font-medium text-ink-soft">Search term</label>
-            <input value={term} onChange={(e) => setTerm(e.target.value)} className={inputCls} required minLength={2} />
+            <label className="text-xs font-medium text-ink-soft">Type of place</label>
+            <div className="mt-1 flex flex-wrap gap-2">
+              {PLACE_TYPES.map((t) => (
+                <label key={t.key} className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-sm text-ink">
+                  <input type="checkbox" checked={placeTypes.includes(t.key)} onChange={() => toggleType(t.key)} className="accent-amber" />
+                  {t.label}
+                </label>
+              ))}
+            </div>
           </div>
           <div>
-            <label className="text-xs font-medium text-ink-soft">Places per city (max 500)</label>
-            <input type="number" min={1} max={500} value={limit} onChange={(e) => setLimit(Math.min(500, Math.max(1, Number(e.target.value) || 1)))} className={inputCls} />
-            <p className="mt-1 text-[11px] text-ink-soft">Up to {maxPlaces} places in this search. Only places with an email on their website become leads.</p>
+            <label className="text-xs font-medium text-ink-soft">Places per city (max {LEAD_SEARCH_MAX_PER_AREA})</label>
+            <input
+              type="number"
+              min={1}
+              max={LEAD_SEARCH_MAX_PER_AREA}
+              value={limit}
+              onChange={(e) => setLimit(Math.min(LEAD_SEARCH_MAX_PER_AREA, Math.max(1, Number(e.target.value) || 1)))}
+              className={inputCls}
+            />
+            <p className="mt-1 text-[11px] text-ink-soft">
+              Up to {maxPlaces} places with a website or email (max 1500 per search). Only those where an email is found become leads.
+            </p>
           </div>
           <button
             type="submit"
-            disabled={busy || !configured}
+            disabled={busy}
             className="inline-flex items-center gap-2 rounded-full bg-navy px-5 py-2 text-sm font-medium text-paper hover:bg-navy-soft disabled:opacity-50"
           >
-            {busy ? <Loader2 size={15} className="animate-spin" /> : <Search size={15} />} Search on Outscraper
+            {busy ? <Loader2 size={15} className="animate-spin" /> : <Search size={15} />} Find leads
           </button>
           {formError && <p className="text-sm text-red-600">{formError}</p>}
         </div>
@@ -200,18 +232,21 @@ function LeadCapture({ configured, initialSearches }: { configured: boolean; ini
             {searches.slice(0, 8).map((s) => (
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-sm">
                 <span className="text-ink">
-                  {s.term} · {[s.cities.split("\n").filter(Boolean).join(", "), s.region, marketingCountry(s.countryCode)?.name ?? s.countryCode].filter(Boolean).join(" · ")}
-                  <span className="ml-2 text-xs text-ink-soft">{new Date(s.createdAt).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" })}</span>
+                  {[s.cities.split("\n").filter(Boolean).join(", "), s.region, marketingCountry(s.countryCode)?.name ?? s.countryCode].filter(Boolean).join(" · ")}
+                  <span className="ml-2 text-xs text-ink-soft">
+                    {s.placeTypes.split(",").join(", ")} · {new Date(s.createdAt).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" })}
+                  </span>
                 </span>
-                {s.status === "pending" ? (
+                {s.status === "pending" || s.status === "saving" ? (
                   <span className="inline-flex items-center gap-1.5 text-xs text-amber">
-                    <Loader2 size={13} className="animate-spin" /> Running on Outscraper (1–3 min or more)
+                    <Loader2 size={13} className="animate-spin" /> {progressText(progress[s.id])}
                   </span>
                 ) : s.status === "failed" ? (
                   <span className="text-xs text-red-600">Failed: {s.error}</span>
                 ) : (
-                  <span className="text-xs text-green">
-                    {s.placesFound} places · {s.leadsAdded} new leads with email
+                  <span className="text-right text-xs text-green">
+                    {s.placesFound} places · {s.sitesChecked} websites checked · {s.leadsAdded} new leads
+                    {s.error && <span className="block text-amber">{s.error}</span>}
                   </span>
                 )}
               </li>

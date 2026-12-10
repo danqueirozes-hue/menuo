@@ -13,7 +13,6 @@ import { DEMO_ACCOUNT_EMAIL } from "@/lib/demo";
 import { FUNNEL_EVENTS, VisitSource } from "@/lib/funnel";
 import { SITE_LOCALES, localeHref } from "@/lib/landing-content";
 import { EmailMarketingPanel } from "@/components/admin/EmailMarketingPanel";
-import { outscraperConfigured } from "@/lib/outscraper";
 
 // The landing page's sample-menu account is not a customer.
 const NOT_DEMO_USER = { email: { not: DEMO_ACCOUNT_EMAIL } };
@@ -468,19 +467,19 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
       <div id="email-marketing" className="mt-10 scroll-mt-6">
         <h2 className="font-display text-xl text-ink">Email Marketing</h2>
-        <p className="mt-1 text-sm text-ink-soft">Restaurant leads from Google Maps (via Outscraper), by country, region and city.</p>
+        <p className="mt-1 text-sm text-ink-soft">Restaurant leads with email (OpenStreetMap + their websites), by country, region and city.</p>
         <div className="mt-4">
           <EmailMarketingPanel
-            configured={outscraperConfigured()}
             initialSearches={leadSearches.map((s) => ({
               id: s.id,
               countryCode: s.countryCode,
               region: s.region,
               cities: s.cities,
-              term: s.term,
+              placeTypes: s.placeTypes,
               limit: s.limit,
               status: s.status,
               placesFound: s.placesFound,
+              sitesChecked: s.sitesChecked,
               leadsAdded: s.leadsAdded,
               error: s.error,
               createdAt: s.createdAt.toISOString(),
