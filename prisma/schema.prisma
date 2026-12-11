@@ -226,24 +226,28 @@ model SiteEvent {
 // an email on each place's website; places with an email become
 // MarketingLeads (one per email address).
 model MarketingLeadSearch {
-  id           String          @id @default(cuid())
-  countryCode  String
-  region       String?
+  id              String          @id @default(cuid())
+  countryCode     String
+  region          String?
   /// Cities searched, separated by newlines (empty = the whole region/country).
-  cities       String          @default("")
+  cities          String          @default("")
   /// OSM amenity values searched, comma-separated (restaurant,cafe,…).
-  placeTypes   String
-  limit        Int
+  placeTypes      String
+  limit           Int
   /// pending | saving | done | failed
-  status       String          @default("pending")
-  placesFound  Int             @default(0)
+  status          String          @default("pending")
+  placesFound     Int             @default(0)
   /// Places whose website was visited looking for an email.
-  sitesChecked Int             @default(0)
-  leadsAdded   Int             @default(0)
-  error        String?
-  createdAt    DateTime        @default(now())
-  finishedAt   DateTime?
-  leads        MarketingLead[]
+  sitesChecked    Int             @default(0)
+  /// Places skipped because an earlier search already checked them.
+  alreadyCaptured Int             @default(0)
+  /// Unchecked places left in the searched areas (0 = all checked).
+  remaining       Int             @default(0)
+  leadsAdded      Int             @default(0)
+  error           String?
+  createdAt       DateTime        @default(now())
+  finishedAt      DateTime?
+  leads           MarketingLead[]
 
   @@index([createdAt])
 }
@@ -273,4 +277,14 @@ model MarketingLead {
 
   @@index([countryCode, region])
   @@index([status])
+}
+
+/// Places already checked by a lead search (email found or not), so the next
+/// search of the same city takes a new block instead of the same places.
+model MarketingCheckedPlace {
+  osmId       String   @id
+  countryCode String
+  checkedAt   DateTime @default(now())
+
+  @@index([countryCode])
 }

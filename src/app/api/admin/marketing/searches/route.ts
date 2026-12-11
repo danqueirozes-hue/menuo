@@ -29,7 +29,16 @@ export async function POST(req: Request) {
   const search = await prisma.marketingLeadSearch.create({
     data: { countryCode, region: region || null, cities: cities.join("\n"), placeTypes: placeTypes.join(","), limit },
   });
-  const job: LeadSearchJob = { searchId: search.id, countryCode, countryName: country.name, region, cities, placeTypes, limit };
+  // Places checked by earlier searches in this country are skipped, so the
+  // search takes the next block of places.
+  const [checked, leads] = await Promise.all([
+    prisma.marketingCheckedPlace.findMany({ where: { countryCode }, select: { osmId: true } }),
+    prisma.marketingLead.findMany({ where: { countryCode, osmId: { not: null } }, select: { osmId: true } }),
+  ]);
+  const job: LeadSearchJob = {
+    searchId: search.id, countryCode, countryName: country.name, region, cities, placeTypes, limit,
+    knownOsmIds: [...new Set([...checked.map((c) => c.osmId), ...leads.map((l) => l.osmId!)])],
+  };
   const store = await leadSearchStore();
   await store.set(`${search.id}/job`, job);
 

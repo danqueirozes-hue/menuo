@@ -15,6 +15,8 @@ export type LeadSearchRow = {
   status: string;
   placesFound: number;
   sitesChecked: number;
+  alreadyCaptured: number;
+  remaining: number;
   leadsAdded: number;
   error: string | null;
   createdAt: string;
@@ -125,7 +127,7 @@ function LeadCapture({ initialSearches }: { initialSearches: LeadSearchRow[] }) 
     setSearches((s) => [
       {
         id: data.id, countryCode, region: region || null, cities: cityList.join("\n"), placeTypes: placeTypes.join(","), limit,
-        status: "pending", placesFound: 0, sitesChecked: 0, leadsAdded: 0, error: null, createdAt: new Date().toISOString(),
+        status: "pending", placesFound: 0, sitesChecked: 0, alreadyCaptured: 0, remaining: 0, leadsAdded: 0, error: null, createdAt: new Date().toISOString(),
       },
       ...s,
     ]);
@@ -245,7 +247,11 @@ function LeadCapture({ initialSearches }: { initialSearches: LeadSearchRow[] }) 
                   <span className="text-xs text-red-600">Failed: {s.error}</span>
                 ) : (
                   <span className="text-right text-xs text-green">
-                    {s.placesFound} places · {s.sitesChecked} websites checked · {s.leadsAdded} new leads
+                    {s.placesFound} new places · {s.sitesChecked} websites checked · {s.leadsAdded} new leads
+                    <span className="block text-ink-soft">
+                      {s.alreadyCaptured > 0 && `${s.alreadyCaptured} skipped (checked before) · `}
+                      {s.remaining > 0 ? `${s.remaining} places left: run again for the next block` : "All places in this area checked"}
+                    </span>
                     {s.error && <span className="block text-amber">{s.error}</span>}
                   </span>
                 )}

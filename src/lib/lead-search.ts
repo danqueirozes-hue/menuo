@@ -9,6 +9,9 @@ export const LEAD_SEARCH_STORE = "lead-search";
 /** Places per area (city/region/country) and per search. */
 export const LEAD_SEARCH_MAX_PER_AREA = 500;
 export const LEAD_SEARCH_MAX_TOTAL = 1500;
+/** Places fetched per area to pick the next block from (blocks skip the
+ * places checked by earlier searches). */
+const FETCH_CAP = 10000;
 
 export const PLACE_TYPES = [
   { key: "restaurant", label: "Restaurants" },
@@ -26,6 +29,9 @@ export type LeadSearchJob = {
   cities: string[];
   placeTypes: string[];
   limit: number;
+  /** OSM ids already checked in this country (by earlier searches): skipped,
+   * so each search takes the next block of places. */
+  knownOsmIds?: string[];
 };
 
 export type FoundLead = {
@@ -51,15 +57,37 @@ export type LeadSearchProgress = {
   missingAreas?: string[];
 };
 
-export type LeadSearchResult = { leads: FoundLead[]; placesFound: number; sitesChecked: number; missingAreas: string[] };
+export type LeadSearchResult = {
+  leads: FoundLead[];
+  placesFound: number;
+  sitesChecked: number;
+  /** Places skipped because an earlier search already checked them. */
+  alreadyCaptured: number;
+  /** Not-yet-checked places left in the areas after this block. */
+  remaining: number;
+  /** Places checked in this search (with or without an email found). */
+  checkedOsmIds: string[];
+  missingAreas: string[];
+  /** Areas the OpenStreetMap servers didn't answer for. */
+  failedAreas: string[];
+  /** True when the time limit stopped the website visits before the end. */
+  stoppedEarly: boolean;
+};
 
 // Nominatim's usage policy asks for an identifying User-Agent and ≤ 1 request/s.
 const UA = "MENUO-LeadCapture/1.0 (+https://menuoglobal.com)";
+// The main public instance and its two sibling servers (separate machines,
+// so one being "at capacity" doesn't block the others). Other public mirrors
+// were tried and were down or answering errors (Dec 2026).
 const OVERPASS = [
   process.env.OVERPASS_URL || "https://overpass-api.de/api/interpreter",
-  "https://overpass.private.coffee/api/interpreter",
-  "https://overpass.kumi.systems/api/interpreter",
+  "https://z.overpass-api.de/api/interpreter",
+  "https://lz4.overpass-api.de/api/interpreter",
 ];
+/** Background functions are stopped at 15 minutes: stop listing places after
+ * 8 and visiting websites after 13, and save what was found so far. */
+const PLACES_BUDGET_MS = 8 * 60 * 1000;
+const TOTAL_BUDGET_MS = 13 * 60 * 1000;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 type OsmElement = { type: string; id: number; tags?: Record<string, string> };
@@ -77,21 +105,22 @@ async function findArea(query: string, countryCode: string, kind: "city" | "regi
   return rel ? 3600000000 + rel.osm_id : null;
 }
 
-/** Public Overpass servers are often busy (502 "at capacity"): try the
- * servers in turn, waiting longer after each round (≈ 6 minutes in all). */
-async function overpass(query: string): Promise<OsmElement[]> {
+/** Public Overpass servers are often busy (502 "at capacity"): rotate through
+ * the servers, waiting a little longer after each full round, until
+ * `deadline` (a timestamp). */
+async function overpass(query: string, deadline: number): Promise<OsmElement[]> {
   let lastError = "";
-  const waits = [0, 8000, 20000, 45000, 90000, 180000];
-  for (let attempt = 0; attempt < waits.length; attempt++) {
-    if (waits[attempt]) await sleep(waits[attempt]);
-    // The main server on even attempts, the mirrors in between.
-    const endpoint = attempt % 2 === 0 ? OVERPASS[0] : OVERPASS[1 + (((attempt - 1) / 2) % (OVERPASS.length - 1))];
+  for (let attempt = 0; Date.now() < deadline - 5000; attempt++) {
+    if (attempt > 0 && attempt % OVERPASS.length === 0) {
+      await sleep(Math.min(5000 * 2 ** (attempt / OVERPASS.length), 40000, Math.max(0, deadline - Date.now() - 5000)));
+    }
+    const endpoint = OVERPASS[attempt % OVERPASS.length];
     try {
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams({ data: query }),
-        signal: AbortSignal.timeout(200000),
+        signal: AbortSignal.timeout(Math.max(5000, Math.min(190000, deadline - Date.now()))),
       });
       const text = await res.text();
       if (res.ok && text.trimStart().startsWith("{")) {
@@ -107,16 +136,16 @@ async function overpass(query: string): Promise<OsmElement[]> {
       lastError = e instanceof Error ? e.message : String(e);
     }
   }
-  throw new Error(lastError || "Overpass failed");
+  throw new Error(`OpenStreetMap servers busy, try again later (${lastError || "no answer"})`);
 }
 
 /** Places of the given types in an area that have a website or an email. */
-function placesQuery(area: string, placeTypes: string[], limit: number): string {
+function placesQuery(area: string, placeTypes: string[]): string {
   const types = placeTypes.map((t) => t.replace(/[^a-z_]/g, "")).join("|");
   return `[out:json][timeout:180];
 ${area}->.a;
 nwr["amenity"~"^(${types})$"]["name"][~"^(website|contact:website|url|email|contact:email)$"~"."](area.a);
-out tags ${limit};`;
+out tags ${FETCH_CAP};`;
 }
 
 const EMAIL_RE = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,24}/gi;
@@ -228,6 +257,7 @@ function address(tags: Record<string, string>): string | null {
 
 /** Runs a whole search. `onProgress` is called now and then (throttled by the caller). */
 export async function runLeadSearch(job: LeadSearchJob, onProgress: (p: LeadSearchProgress) => Promise<void> | void): Promise<LeadSearchResult> {
+  const start = Date.now();
   const progress: LeadSearchProgress = { stage: "areas", placesFound: 0, sitesTotal: 0, sitesChecked: 0 };
   await onProgress(progress);
 
@@ -257,16 +287,41 @@ export async function runLeadSearch(job: LeadSearchJob, onProgress: (p: LeadSear
   progress.stage = "places";
   await onProgress(progress);
   const places = new Map<string, { tags: Record<string, string>; city: string | null }>();
+  const known = new Set(job.knownOsmIds ?? []);
+  const failedAreas: string[] = [];
+  let alreadyCaptured = 0;
+  let remaining = 0;
+  let lastError = "";
   for (const a of areas) {
     if (places.size >= LEAD_SEARCH_MAX_TOTAL) break;
-    const elements = await overpass(placesQuery(a.area, job.placeTypes, Math.min(job.limit, LEAD_SEARCH_MAX_PER_AREA)));
+    let elements: OsmElement[];
+    try {
+      elements = await overpass(placesQuery(a.area, job.placeTypes), start + PLACES_BUDGET_MS);
+    } catch (e) {
+      failedAreas.push(a.label);
+      lastError = e instanceof Error ? e.message : String(e);
+      continue;
+    }
+    // The next block: the first `limit` places not checked before.
+    const perArea = Math.min(job.limit, LEAD_SEARCH_MAX_PER_AREA);
+    let taken = 0;
     for (const el of elements) {
-      if (!el.tags || places.size >= LEAD_SEARCH_MAX_TOTAL) continue;
-      places.set(`${el.type}/${el.id}`, { tags: el.tags, city: a.city });
+      if (!el.tags) continue;
+      const id = `${el.type}/${el.id}`;
+      if (known.has(id)) {
+        alreadyCaptured++;
+        continue;
+      }
+      if (places.has(id)) continue;
+      if (taken < perArea && places.size < LEAD_SEARCH_MAX_TOTAL) {
+        places.set(id, { tags: el.tags, city: a.city });
+        taken++;
+      } else remaining++;
     }
     progress.placesFound = places.size;
     await onProgress(progress);
   }
+  if (failedAreas.length && failedAreas.length === areas.length) throw new Error(lastError);
 
   // 3. Emails: from the tags, else from the website (8 sites at a time).
   progress.stage = "websites";
@@ -276,19 +331,29 @@ export async function runLeadSearch(job: LeadSearchJob, onProgress: (p: LeadSear
   await onProgress(progress);
 
   const found = new Map<string, string[]>();
+  const checked = new Set<string>();
   for (const [id, p] of entries) {
     const tagged = cleanEmails([...(p.tags.email ?? "").split(";"), ...(p.tags["contact:email"] ?? "").split(";")]);
-    if (tagged.length) found.set(id, tagged);
+    if (tagged.length) {
+      found.set(id, tagged);
+      checked.add(id);
+    }
   }
   let next = 0;
+  let stoppedEarly = false;
   async function worker() {
     while (next < needSite.length) {
+      if (Date.now() - start > TOTAL_BUDGET_MS) {
+        stoppedEarly = true;
+        return;
+      }
       const [id, p] = needSite[next++];
       const site = normalizeUrl(p.tags.website ?? p.tags["contact:website"] ?? p.tags.url ?? "");
       if (site) {
         const emails = await emailsFromWebsite(site);
         if (emails.length) found.set(id, emails);
       }
+      checked.add(id);
       progress.sitesChecked++;
       if (progress.sitesChecked % 10 === 0) await onProgress(progress);
     }
@@ -315,5 +380,17 @@ export async function runLeadSearch(job: LeadSearchJob, onProgress: (p: LeadSear
       osmId: id,
     });
   }
-  return { leads, placesFound: places.size, sitesChecked: progress.sitesChecked, missingAreas };
+  // Places left unvisited by the time limit go back to the pool.
+  const unvisited = entries.length - checked.size;
+  return {
+    leads,
+    placesFound: places.size,
+    sitesChecked: progress.sitesChecked,
+    alreadyCaptured,
+    remaining: remaining + unvisited,
+    checkedOsmIds: [...checked],
+    missingAreas,
+    failedAreas,
+    stoppedEarly,
+  };
 }

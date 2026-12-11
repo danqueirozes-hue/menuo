@@ -40,15 +40,31 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   let count = 0;
   try {
     if (rows.length) count = (await prisma.marketingLead.createMany({ data: rows, skipDuplicates: true })).count;
+    const checked = (result.checkedOsmIds ?? []).map((osmId) => ({ osmId, countryCode: search.countryCode }));
+    if (checked.length) await prisma.marketingCheckedPlace.createMany({ data: checked, skipDuplicates: true });
   } catch (err) {
     // Back to pending so the next poll retries the save.
     await prisma.marketingLeadSearch.update({ where: { id }, data: { status: "pending" } });
     throw err;
   }
-  const missing = result.missingAreas.length ? `Not found: ${result.missingAreas.join(", ")}` : null;
+  // Warnings shown under the result (the search itself succeeded).
+  const notes = [
+    result.missingAreas.length ? `Not found: ${result.missingAreas.join(", ")}` : "",
+    result.failedAreas?.length ? `OpenStreetMap busy, skipped: ${result.failedAreas.join(", ")}` : "",
+    result.stoppedEarly ? "Time limit reached: the unchecked websites go to the next block" : "",
+  ].filter(Boolean);
   const done = await prisma.marketingLeadSearch.update({
     where: { id },
-    data: { status: "done", placesFound: result.placesFound, sitesChecked: result.sitesChecked, leadsAdded: count, error: missing, finishedAt: new Date() },
+    data: {
+      status: "done",
+      placesFound: result.placesFound,
+      sitesChecked: result.sitesChecked,
+      alreadyCaptured: result.alreadyCaptured ?? 0,
+      remaining: result.remaining ?? 0,
+      leadsAdded: count,
+      error: notes.length ? notes.join(" · ") : null,
+      finishedAt: new Date(),
+    },
   });
   return NextResponse.json({ search: done });
 }

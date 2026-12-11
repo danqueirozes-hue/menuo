@@ -480,6 +480,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               status: s.status,
               placesFound: s.placesFound,
               sitesChecked: s.sitesChecked,
+              alreadyCaptured: s.alreadyCaptured,
+              remaining: s.remaining,
               leadsAdded: s.leadsAdded,
               error: s.error,
               createdAt: s.createdAt.toISOString(),
