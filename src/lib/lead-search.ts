@@ -92,15 +92,62 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 type OsmElement = { type: string; id: number; tags?: Record<string, string> };
 
+/** fetch + body read under a hard time limit. Some sites (bot protection)
+ * hold the connection open and trickle bytes forever; AbortSignal.timeout
+ * didn't stop those reads and its timer doesn't keep Node alive, so a stuck
+ * site froze the search and the background function ended with no result.
+ * Here a normal timer aborts the request and a race guarantees we move on.
+ * `accept` can reject a response from its headers (body not read). */
+async function fetchText(
+  url: string,
+  init: RequestInit,
+  ms: number,
+  opts: { maxBytes?: number; accept?: (res: Response) => boolean } = {}
+): Promise<{ res: Response; text: string | null }> {
+  const ac = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      ac.abort();
+      reject(new Error(`Timed out after ${Math.round(ms / 1000)}s`));
+    }, ms);
+  });
+  const work = (async () => {
+    const res = await fetch(url, { ...init, signal: ac.signal });
+    if (opts.accept && !opts.accept(res)) {
+      await res.body?.cancel().catch(() => {});
+      return { res, text: null };
+    }
+    if (!opts.maxBytes || !res.body) return { res, text: await res.text() };
+    const reader = res.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    while (size < opts.maxBytes) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      size += value.length;
+    }
+    await reader.cancel().catch(() => {});
+    return { res, text: Buffer.concat(chunks).toString("utf8") };
+  })();
+  work.catch(() => {}); // the race may have settled first
+  try {
+    return await Promise.race([work, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** OSM area id (3600000000 + relation id) for a city (settlement) or a
  * region inside a country. */
 async function findArea(query: string, countryCode: string, kind: "city" | "region"): Promise<number | null> {
   const params = new URLSearchParams({ q: query, countrycodes: countryCode.toLowerCase(), format: "jsonv2", limit: "5" });
   if (kind === "city") params.set("featureType", "settlement");
   const url = `https://nominatim.openstreetmap.org/search?${params}`;
-  const res = await fetch(url, { headers: { "User-Agent": UA, "Accept-Language": "en" }, signal: AbortSignal.timeout(20000) });
+  const { res, text } = await fetchText(url, { headers: { "User-Agent": UA, "Accept-Language": "en" } }, 20000);
   if (!res.ok) throw new Error(`Nominatim HTTP ${res.status}`);
-  const results = (await res.json()) as { osm_type: string; osm_id: number }[];
+  const results = JSON.parse(text ?? "[]") as { osm_type: string; osm_id: number }[];
   const rel = results.find((r) => r.osm_type === "relation");
   return rel ? 3600000000 + rel.osm_id : null;
 }
@@ -116,13 +163,16 @@ async function overpass(query: string, deadline: number): Promise<OsmElement[]> 
     }
     const endpoint = OVERPASS[attempt % OVERPASS.length];
     try {
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ data: query }),
-        signal: AbortSignal.timeout(Math.max(5000, Math.min(190000, deadline - Date.now()))),
-      });
-      const text = await res.text();
+      const { res, text: body } = await fetchText(
+        endpoint,
+        {
+          method: "POST",
+          headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({ data: query }),
+        },
+        Math.max(5000, Math.min(190000, deadline - Date.now()))
+      );
+      const text = body ?? "";
       if (res.ok && text.trimStart().startsWith("{")) {
         const data = JSON.parse(text) as { elements?: OsmElement[]; remark?: string };
         // A "remark" with no elements is a server-side timeout/error.
@@ -148,7 +198,6 @@ nwr["amenity"~"^(${types})$"]["name"][~"^(website|contact:website|url|email|cont
 out tags ${FETCH_CAP};`;
 }
 
-const EMAIL_RE = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,24}/gi;
 const VALID_EMAIL = /^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,24}$/;
 // Addresses from site builders, tracking scripts, placeholders, file names and
 // the consumer-arbitration centres Portuguese sites must list.
@@ -184,25 +233,45 @@ function emailsInHtml(html: string): string[] {
     }
   }
   for (const m of text.matchAll(/data-cfemail="([0-9a-f]+)"/gi)) found.push(decodeCfEmail(m[1]));
-  for (const m of text.matchAll(EMAIL_RE)) found.push(m[0]);
+  found.push(...emailsAroundAt(text));
   return found;
+}
+
+const LOCAL_CHAR = /[a-z0-9._%+-]/i;
+const DOMAIN_CHAR = /[a-z0-9.-]/i;
+
+/** Plain-text emails, found by looking around each "@" (at most 64 chars
+ * before, 253 after). A regex like /[a-z0-9._%+-]+@…/ over a page with long
+ * runs of letters (minified scripts, base64 images) backtracks quadratically
+ * and could block the process for minutes — no timer can fire meanwhile. */
+function emailsAroundAt(text: string): string[] {
+  const out: string[] = [];
+  for (let at = text.indexOf("@"); at !== -1 && out.length < 200; at = text.indexOf("@", at + 1)) {
+    let a = at;
+    while (a > 0 && at - a < 64 && LOCAL_CHAR.test(text[a - 1])) a--;
+    let b = at + 1;
+    while (b < text.length && b - at < 253 && DOMAIN_CHAR.test(text[b])) b++;
+    if (a < at && b > at + 3) out.push(text.slice(a, b));
+  }
+  return out;
 }
 
 // Pages that usually carry the email address.
 const CONTACT_HINT = /(contact|contatt|contacto|contato|kontakt|impressum|imprint|chi-siamo|about|quem-somos|sobre|info|reserv|prenot|mentions)/i;
+// Links to files, not pages (a theme's "contact.css" matches CONTACT_HINT).
+const ASSET = /\.(css|js|json|xml|png|jpe?g|gif|svg|webp|ico|pdf|woff2?|ttf)(\?|$)/i;
 // Websites we can't read (social profiles, booking portals).
 const SKIP_HOSTS = /(facebook\.com|instagram\.com|tripadvisor\.|thefork\.|google\.|linktr\.ee|ubereats|deliveroo|glovo|justeat|booking\.com|wa\.me|whatsapp)/i;
 
 async function fetchHtml(url: string): Promise<{ html: string; finalUrl: string } | null> {
   try {
-    const res = await fetch(url, {
-      headers: { "User-Agent": `Mozilla/5.0 (compatible; ${UA})`, Accept: "text/html" },
-      redirect: "follow",
-      signal: AbortSignal.timeout(9000),
-    });
-    if (!res.ok || !(res.headers.get("content-type") ?? "").includes("html")) return null;
-    const html = (await res.text()).slice(0, 1_500_000);
-    return { html, finalUrl: res.url || url };
+    const { res, text } = await fetchText(
+      url,
+      { headers: { "User-Agent": `Mozilla/5.0 (compatible; ${UA})`, Accept: "text/html" }, redirect: "follow" },
+      10000,
+      { maxBytes: 1_500_000, accept: (r) => r.ok && (r.headers.get("content-type") ?? "").includes("html") }
+    );
+    return text == null ? null : { html: text, finalUrl: res.url || url };
   } catch {
     return null;
   }
@@ -234,7 +303,7 @@ export async function emailsFromWebsite(website: string): Promise<string[]> {
   if (!emails.some((e) => e.endsWith(`@${host}`))) {
     const links = new Set<string>();
     for (const m of home.html.matchAll(/href=["']([^"'#]+)["']/gi)) {
-      if (!CONTACT_HINT.test(m[1])) continue;
+      if (!CONTACT_HINT.test(m[1]) || ASSET.test(m[1])) continue;
       try {
         const u = new URL(m[1], home.finalUrl);
         if (u.hostname.replace(/^www\./, "") === host) links.add(u.toString());
