@@ -84,6 +84,65 @@ export function simulate(plan: PlanKey, interval: BillingInterval, paidPayments:
   return rows;
 }
 
+/** Sales mix for the projection: how many of each plan, per interval. */
+export type SalesMix = Record<BillingInterval, Record<PlanKey, number>>;
+
+export type ProjectionRow = {
+  month: number;
+  newSales: number;
+  /** Customers paying a monthly commission-bearing installment this month. */
+  payingCustomers: number;
+  commissionCents: number;
+  bonusCents: number;
+  totalCents: number;
+  cumulativeCents: number;
+};
+
+/** Month-by-month earnings for a mix of sales. `repeat`: the same sales are
+ * made again every month (otherwise only in month 1). `retention`: how many
+ * monthly payments each monthly customer makes before canceling (1–12+). */
+export function project(mix: SalesMix, { months, repeat, retention }: { months: number; repeat: boolean; retention: number }): ProjectionRow[] {
+  const rows: ProjectionRow[] = [];
+  const salesPerCohort = Object.values(mix).reduce((s, byPlan) => s + Object.values(byPlan).reduce((a, n) => a + n, 0), 0);
+  let cumulative = 0;
+  for (let month = 1; month <= months; month++) {
+    let commission = 0;
+    let bonus = 0;
+    let paying = 0;
+    const lastCohort = repeat ? month : 1;
+    for (let cohort = 1; cohort <= lastCohort; cohort++) {
+      const age = month - cohort + 1; // payment number for this cohort
+      for (const [plan, qty] of Object.entries(mix.monthly) as [PlanKey, number][]) {
+        if (!qty || age > retention) continue;
+        const line = commissionLine(plan, "monthly", monthlyRate(age), age === 1)!;
+        if (line.commissionCents > 0) paying += qty;
+        commission += line.commissionCents * qty;
+        bonus += line.bonusCents * qty;
+      }
+      if (age === 1) {
+        for (const [plan, qty] of Object.entries(mix.annual) as [PlanKey, number][]) {
+          if (!qty) continue;
+          const line = commissionLine(plan, "annual", ANNUAL_RATE, true)!;
+          paying += qty;
+          commission += line.commissionCents * qty;
+          bonus += line.bonusCents * qty;
+        }
+      }
+    }
+    cumulative += commission + bonus;
+    rows.push({
+      month,
+      newSales: month === 1 || repeat ? salesPerCohort : 0,
+      payingCustomers: paying,
+      commissionCents: commission,
+      bonusCents: bonus,
+      totalCents: commission + bonus,
+      cumulativeCents: cumulative,
+    });
+  }
+  return rows;
+}
+
 export function formatEuro(cents: number): string {
   return new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" }).format(cents / 100);
 }
