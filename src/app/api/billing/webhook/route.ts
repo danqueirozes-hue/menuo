@@ -6,6 +6,7 @@ import { isSubscriptionActive } from "@/lib/session";
 import { getPlan } from "@/lib/plans";
 import { sendEmail, hasEmailProvider } from "@/lib/email";
 import { buildTrialWelcomeEmail } from "@/lib/onboarding-email";
+import { syncCommissionsForStripeCustomer } from "@/lib/partner-earnings";
 
 const NOTIFY_EMAIL = "contato@menuoglobal.com";
 
@@ -207,6 +208,18 @@ export async function POST(req: Request) {
         if (!isSubscriptionActive({ status: stripeSub.status })) {
           await unpublishAllMenusForUser(existing.userId);
         }
+      }
+      break;
+    }
+    case "invoice.paid": {
+      // Partner commissions: only acts if this customer belongs to a
+      // partner's deal. Never fails the webhook.
+      const invoice = event.data.object as Stripe.Invoice;
+      const customerId = typeof invoice.customer === "string" ? invoice.customer : invoice.customer?.id;
+      if (customerId) {
+        await syncCommissionsForStripeCustomer(customerId).catch((err) =>
+          console.error("[stripe webhook] partner commission sync failed:", err)
+        );
       }
       break;
     }

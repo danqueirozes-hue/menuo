@@ -13,6 +13,7 @@ import { DEMO_ACCOUNT_EMAIL } from "@/lib/demo";
 import { FUNNEL_EVENTS, VisitSource } from "@/lib/funnel";
 import { SITE_LOCALES, localeHref } from "@/lib/landing-content";
 import { EmailMarketingPanel } from "@/components/admin/EmailMarketingPanel";
+import { AdminPartnersPanel, type AdminPartnerRow } from "@/components/admin/AdminPartnersPanel";
 
 // The landing page's sample-menu account is not a customer.
 const NOT_DEMO_USER = { email: { not: DEMO_ACCOUNT_EMAIL } };
@@ -243,6 +244,56 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   const leadSearches = await prisma.marketingLeadSearch.findMany({ orderBy: { createdAt: "desc" }, take: 8 });
 
+  const partnerRecords = await prisma.partner.findMany({
+    orderBy: { createdAt: "asc" },
+    include: {
+      deals: {
+        select: {
+          id: true,
+          name: true,
+          stage: true,
+          customerUser: { select: { email: true, subscription: { select: { plan: true, status: true } } } },
+        },
+      },
+      commissions: { include: { deal: { select: { name: true } } }, orderBy: { paidAt: "asc" } },
+    },
+  });
+  const partners: AdminPartnerRow[] = partnerRecords.map((p) => {
+    const pending = p.commissions.filter((c) => c.status === "pending");
+    return {
+      id: p.id,
+      name: p.name,
+      email: p.email,
+      phone: p.phone,
+      countries: p.countries,
+      active: p.active,
+      lastLoginAt: p.lastLoginAt?.toISOString() ?? null,
+      deals: p.deals.length,
+      won: p.deals.filter((d) => d.stage === "won").length,
+      pendingCents: pending.reduce((s, c) => s + c.totalCents, 0),
+      paidCents: p.commissions.filter((c) => c.status === "paid").reduce((s, c) => s + c.totalCents, 0),
+      customers: p.deals
+        .filter((d) => d.customerUser)
+        .map((d) => ({
+          dealId: d.id,
+          name: d.name,
+          stage: d.stage,
+          customerEmail: d.customerUser!.email,
+          plan: d.customerUser!.subscription?.plan ?? null,
+          status: d.customerUser!.subscription?.status ?? null,
+        })),
+      pending: pending.map((c) => ({
+        id: c.id,
+        paidAt: c.paidAt.toISOString(),
+        deal: c.deal.name,
+        plan: c.plan,
+        interval: c.interval,
+        installment: c.installment,
+        totalCents: c.totalCents,
+      })),
+    };
+  });
+
   const rows: AdminAccountRow[] = users.map((user) => {
     const sub = user.subscription;
     const plan = sub ? getPlan(sub.plan) : null;
@@ -269,6 +320,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <OnboardingEmailPreviewButton />
         <a href="#email-marketing" className="text-sm text-amber hover:underline">
           Email Marketing ↓
+        </a>
+        <a href="#partners" className="text-sm text-amber hover:underline">
+          Partners ↓
         </a>
       </div>
       <div className="mt-4 max-w-2xl">
@@ -487,6 +541,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               createdAt: s.createdAt.toISOString(),
             }))}
           />
+        </div>
+      </div>
+
+      <div id="partners" className="mt-10 scroll-mt-6">
+        <h2 className="font-display text-xl text-ink">Partners</h2>
+        <p className="mt-1 text-sm text-ink-soft">Sales representatives: portal access, customers and commissions to pay.</p>
+        <div className="mt-4">
+          <AdminPartnersPanel partners={partners} />
         </div>
       </div>
 

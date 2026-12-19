@@ -6,6 +6,15 @@ import { CookiePreferencesLink } from "@/components/landing/CookiePreferencesLin
 import { LOCALE_LABELS, SITE_LOCALES, SiteLocale, localeHref } from "@/lib/landing-content";
 import { LANDING_CONFIG } from "@/lib/landing/config";
 
+const PARTNERS_LABEL: Record<SiteLocale, string> = {
+  pt: "Parceiros",
+  it: "Partner",
+  en: "Partners",
+  es: "Socios",
+  fr: "Partenaires",
+  de: "Partner",
+};
+
 export function Footer({ tagline, cookies, locale }: { tagline: string; cookies: string; locale: SiteLocale }) {
   return (
     <footer className="border-t border-border bg-paper py-10 text-sm text-ink-soft">
@@ -41,6 +50,10 @@ export function Footer({ tagline, cookies, locale }: { tagline: string; cookies:
         ))}
         <span aria-hidden>·</span>
         <CookiePreferencesLink label={cookies} />
+        <span aria-hidden>·</span>
+        <Link href="/parceiros" rel="nofollow" className="text-ink-soft/70 hover:text-amber">
+          {PARTNERS_LABEL[locale]}
+        </Link>
       </div>
     </footer>
   );

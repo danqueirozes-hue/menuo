@@ -36,6 +36,8 @@ model User {
   // AI dish photos generated so far (limit in src/lib/ai-photos.ts).
   aiPhotoCount          Int                  @default(0)
   createdAt             DateTime             @default(now())
+  // Sales partner (representative) credited with this customer, if any.
+  partnerDeal           PartnerDeal?
 }
 
 // The raw token goes out in the email link; only its SHA-256 hash is ever
@@ -273,10 +275,16 @@ model MarketingLead {
   status      String               @default("new")
   searchId    String?
   search      MarketingLeadSearch? @relation(fields: [searchId], references: [id], onDelete: SetNull)
+  /// Partner who took this lead into a deal: from then on other partners no
+  /// longer see it in the portal.
+  partnerId   String?
+  partner     Partner?             @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+  deals       PartnerDeal[]
   createdAt   DateTime             @default(now())
 
   @@index([countryCode, region])
   @@index([status])
+  @@index([partnerId])
 }
 
 /// Places already checked by a lead search (email found or not), so the next
@@ -287,4 +295,86 @@ model MarketingCheckedPlace {
   checkedAt   DateTime @default(now())
 
   @@index([countryCode])
+}
+
+// ---------------------------------------------------------------------------
+// Partner portal (/parceiros): sales representatives, created by an admin,
+// with their own login (separate from restaurant accounts), a deals
+// pipeline and commissions earned on their customers' paid Stripe invoices.
+// Commission rules live in src/lib/partner-commission.ts.
+
+model Partner {
+  id             String              @id @default(cuid())
+  name           String
+  email          String              @unique
+  passwordHash   String
+  phone          String?
+  /// Countries whose leads this partner sees, comma-separated ISO codes
+  /// (empty = every country).
+  countries      String              @default("")
+  active         Boolean             @default(true)
+  /// Bumped on password change / deactivation: signs out open sessions.
+  sessionVersion Int                 @default(0)
+  lastLoginAt    DateTime?
+  createdAt      DateTime            @default(now())
+  deals          PartnerDeal[]
+  commissions    PartnerCommission[]
+  leads          MarketingLead[]
+}
+
+model PartnerDeal {
+  id                  String              @id @default(cuid())
+  partnerId           String
+  partner             Partner             @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  leadId              String?
+  lead                MarketingLead?      @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  /// Restaurant / business name.
+  name                String
+  contactName         String?
+  email               String?
+  phone               String?
+  city                String?
+  countryCode         String?
+  /// Plan being negotiated (src/lib/plans.ts key) and billing interval.
+  plan                String?
+  interval            String              @default("monthly")
+  /// contact | meeting | proposal | trial | won | lost
+  stage               String              @default("contact")
+  notes               String?
+  /// MENUO account of the customer: its paid invoices generate commissions.
+  customerUserId      String?             @unique
+  customerUser        User?               @relation(fields: [customerUserId], references: [id], onDelete: SetNull)
+  commissionsSyncedAt DateTime?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  commissions         PartnerCommission[]
+
+  @@index([partnerId, stage])
+}
+
+/// One row per customer invoice that earned the partner something.
+model PartnerCommission {
+  id              String      @id @default(cuid())
+  partnerId       String
+  partner         Partner     @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  dealId          String
+  deal            PartnerDeal @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  stripeInvoiceId String      @unique
+  paidAt          DateTime
+  plan            String
+  interval        String
+  /// Monthly payment number (1..12); 1 for the annual payment.
+  installment     Int
+  baseCents       Int
+  /// Percentage applied to baseCents.
+  rate            Int
+  commissionCents Int
+  bonusCents      Int
+  totalCents      Int
+  /// pending (to be paid to the partner) | paid
+  status          String      @default("pending")
+  paidOutAt       DateTime?
+  createdAt       DateTime    @default(now())
+
+  @@index([partnerId, status])
 }
