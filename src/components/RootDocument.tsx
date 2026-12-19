@@ -1,28 +1,34 @@
 
-import { Manrope, Montserrat, Playfair_Display } from "next/font/google";
+import localFont from "next/font/local";
 import { SiteAnalyticsTracker } from "@/components/SiteAnalyticsTracker";
 import { CookieConsent } from "@/components/CookieConsent";
 import "@/app/globals.css";
 
-const manrope = Manrope({
+// Self-hosted (latin, variable weight) instead of next/font/google, so the
+// build never depends on downloading fonts from Google — a failed download
+// there broke a Netlify deploy (2026-12-19). Same files Google serves.
+const manrope = localFont({
+  src: "../fonts/manrope-latin.woff2",
   variable: "--font-manrope",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
+  display: "swap",
 });
 
-const montserrat = Montserrat({
+const montserrat = localFont({
+  src: "../fonts/montserrat-latin.woff2",
   variable: "--font-montserrat",
-  subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: "400 500",
+  display: "swap",
 });
 
 // Used only for the restaurant name on the printable table-card QR design —
 // an elegant serif reads as more "restaurant menu" than MENUO's own
 // geometric sans, matching the table-card mockup in public/images.
-const playfair = Playfair_Display({
+const playfair = localFont({
+  src: "../fonts/playfair-display-latin.woff2",
   variable: "--font-playfair",
-  subsets: ["latin"],
-  weight: ["700", "900"],
+  weight: "700 900",
+  display: "swap",
 });
 
 /** The <html> shell shared by the two root layouts: "(main)" (English site,
