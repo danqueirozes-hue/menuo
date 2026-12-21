@@ -94,22 +94,28 @@ model Restaurant {
 }
 
 model Menu {
-  id                String        @id @default(cuid())
-  restaurantId      String
-  restaurant        Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-  name              String        @default("Main Menu")
-  slug              String        @unique
-  defaultLanguage   String        @default("en")
-  isPublished       Boolean       @default(false)
-  publishedAt       DateTime?
+  id                 String        @id @default(cuid())
+  restaurantId       String
+  restaurant         Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  name               String        @default("Main Menu")
+  slug               String        @unique
+  defaultLanguage    String        @default("en")
+  isPublished        Boolean       @default(false)
+  publishedAt        DateTime?
   // Guests see dish names exactly as written (only descriptions are
   // translated) — "carbonara stays carbonara". Owners can turn it off.
-  keepOriginalNames Boolean       @default(true)
+  keepOriginalNames  Boolean       @default(true)
   // Last time the owner opened the temporary preview (onboarding step 4).
-  previewedAt       DateTime?
-  sections          MenuSection[]
-  createdAt         DateTime      @default(now())
-  updatedAt         DateTime      @updatedAt
+  previewedAt        DateTime?
+  // AI import (PDF/photos) not yet applied or discarded: lets the owner pick
+  // the result up after leaving the page, and drives the "your import is
+  // ready" email (sent once, importReadyEmailAt).
+  pendingImportJobId String?
+  pendingImportAt    DateTime?
+  importReadyEmailAt DateTime?
+  sections           MenuSection[]
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
 }
 
 model MenuSection {

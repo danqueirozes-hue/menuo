@@ -26,11 +26,12 @@ export async function POST() {
     it: "Trattoria da Mario",
     pt: "Tasca do Zé",
     en: "The Corner Bistro",
+    es: "Taberna La Esquina",
   };
   const trialEnd = new Date(Date.now() + 12 * 24 * 60 * 60 * 1000);
 
   let sent = 0;
-  for (const lang of ["it", "pt", "en"]) {
+  for (const lang of ["it", "pt", "es", "en"]) {
     const common = { menuLanguage: lang, name: admin.name, restaurant: sampleRestaurant[lang], dashboardUrl };
     const emails = [
       { label: "1 menu vazio", ...buildOnboardingEmail({ ...common, dishCount: 0, billingUrl: `${siteUrl}/dashboard/billing` }) },

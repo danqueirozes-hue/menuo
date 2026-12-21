@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-/** Translating into 20 languages runs in small bounded batches (see
+/** Translating into 21 languages runs in small bounded batches (see
  * /api/publish/translate) so a single request never carries a whole menu's
  * worth of translation calls. Used by step 3 (translate) and by the publish
  * panel ("Update translations"). */

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/session";
 import { isNetlifyRuntime } from "@/lib/runtime";
 import { cronKey } from "@/lib/cron-auth";
+import { clearPendingImport } from "@/lib/menu-import-apply";
 import {
   MENU_IMPORT_LIMIT,
   MENU_IMPORT_MAX_BYTES,
@@ -66,6 +67,11 @@ export async function POST(req: Request) {
   };
   await store.setJSON(`${jobId}/job`, job);
   await prisma.user.update({ where: { id: userId }, data: { menuImportCount: { increment: 1 } } });
+  // Remembered on the menu so the owner can pick the result up later.
+  await prisma.menu.update({
+    where: { id: menuId },
+    data: { pendingImportJobId: jobId, pendingImportAt: new Date(), importReadyEmailAt: null },
+  });
 
   // Background functions answer 202 immediately and keep running.
   const base = process.env.URL || process.env.NEXT_PUBLIC_SITE_URL || "";
@@ -77,6 +83,7 @@ export async function POST(req: Request) {
   if (!res.ok) {
     await store.setJSON(`${jobId}/job`, { ...job, status: "error", error: "failed", refunded: true });
     await prisma.user.update({ where: { id: userId }, data: { menuImportCount: { decrement: 1 } } });
+    await clearPendingImport(menuId, jobId);
     return NextResponse.json({ error: "failed" }, { status: 502 });
   }
 

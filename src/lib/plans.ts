@@ -23,7 +23,7 @@ export const PLANS: Record<PlanKey, Plan> = {
     features: [
       "1 digital menu",
       "1 establishment",
-      "20 languages, QR code, PDF export",
+      "21 languages, QR code, PDF export",
     ],
   },
   business: {
@@ -36,7 +36,7 @@ export const PLANS: Record<PlanKey, Plan> = {
     features: [
       "Up to 3 digital menus",
       "1 establishment",
-      "20 languages, QR code, PDF export",
+      "21 languages, QR code, PDF export",
     ],
   },
   hospitality: {
@@ -49,7 +49,7 @@ export const PLANS: Record<PlanKey, Plan> = {
     features: [
       "Up to 10 digital menus",
       "1 establishment",
-      "20 languages, QR code, PDF export",
+      "21 languages, QR code, PDF export",
     ],
   },
   "multi-location": {
@@ -63,7 +63,7 @@ export const PLANS: Record<PlanKey, Plan> = {
     features: [
       "Up to 5 establishments",
       "Up to 5 menus per establishment",
-      "20 languages, QR code, PDF export",
+      "21 languages, QR code, PDF export",
     ],
   },
 };

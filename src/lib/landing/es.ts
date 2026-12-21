@@ -9,7 +9,7 @@ export const es: LandingDict = {
     titlePlain: "Un menú.",
     titleHighlight: "Todos los idiomas.",
     subtitle:
-      "Sube una foto o el PDF de tu carta: en pocos minutos se convierte en una carta digital en 20 idiomas, con los alérgenos en regla. Los clientes extranjeros escanean un código QR y lo leen todo en su idioma, sin descargar ninguna app.",
+      "Sube una foto o el PDF de tu carta: en pocos minutos se convierte en una carta digital en 21 idiomas, con los alérgenos en regla. Los clientes extranjeros escanean un código QR y lo leen todo en su idioma, sin descargar ninguna app.",
     cta2: "Prueba la demo",
     trust: ["14 días gratis", "Sin app para los clientes", "Cancela cuando quieras"],
     imageAlt: "Soporte de mesa MENUO con código QR en la mesa de un restaurante en la campiña toscana",
@@ -46,7 +46,7 @@ export const es: LandingDict = {
     ],
   },
   how: {
-    title: "De la carta en papel a la carta en 20 idiomas, en tres pasos",
+    title: "De la carta en papel a la carta en 21 idiomas, en tres pasos",
     steps: [
       { title: "Sube una foto o un PDF", description: "La inteligencia artificial reconoce secciones, platos y precios." },
       {
@@ -54,7 +54,7 @@ export const es: LandingDict = {
         description:
           "Corrige lo que quieras, añade fotos y descarga el código QR listo para imprimir para mesas, escaparate o tickets.",
       },
-      { title: "El cliente elige su idioma", description: "Escanea el QR, elige uno de los 20 idiomas y lee la carta." },
+      { title: "El cliente elige su idioma", description: "Escanea el QR, elige uno de los 21 idiomas y lee la carta." },
     ],
     note: "Precios y platos del día se actualizan con un solo cambio, en todos los idiomas.",
   },
@@ -69,13 +69,13 @@ export const es: LandingDict = {
       { lang: "FR", text: "Tonnarelli au pecorino romano et poivre noir" },
     ],
   },
-  languagesSection: { title: "20 idiomas, una sola carta", note: "Y más en camino." },
+  languagesSection: { title: "21 idiomas, una sola carta", note: "Y más en camino." },
   social: { title: "Ya lo usan restaurantes como el tuyo" },
   pricing: {
     ...PRICING_SHARED.es,
     title: "Elige el plan que encaja con tu restaurante",
     subtitle:
-      "Todos los planes incluyen 20 idiomas, código QR, exportación en PDF, los 14 alérgenos de la UE y la importación desde foto o PDF.",
+      "Todos los planes incluyen 21 idiomas, código QR, exportación en PDF, los 14 alérgenos de la UE y la importación desde foto o PDF.",
     planDesc: {
       essential: "P. ej. tu carta principal",
       business: "P. ej. comida, cena y carta de vinos",

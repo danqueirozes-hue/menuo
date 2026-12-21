@@ -31,7 +31,7 @@ export function buildImportAnnouncementEmail(greeting: string, siteUrl: string):
         <li>Accedi al tuo account su <a href="${login}" style="color:#0b2d5b;">menuoglobal.com/login</a></li>
         <li>Carica il PDF o scatta una foto del tuo menu</li>
         <li>Controlla piatti, prezzi e allergeni</li>
-        <li>Genera il QR code e il tuo menu sarà disponibile in 20 lingue</li>
+        <li>Genera il QR code e il tuo menu sarà disponibile in 21 lingue</li>
       </ol>
       <p style="margin:24px 0;">
         <a href="${login}" style="display:inline-block;background:#ffb020;color:#0b2d5b;padding:12px 28px;border-radius:999px;text-decoration:none;font-weight:600;">Accedi a MENUO</a>

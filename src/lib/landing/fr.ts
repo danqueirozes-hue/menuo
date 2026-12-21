@@ -9,7 +9,7 @@ export const fr: LandingDict = {
     titlePlain: "Un menu.",
     titleHighlight: "Toutes les langues.",
     subtitle:
-      "Importez une photo ou le PDF de votre carte : en quelques minutes, elle devient un menu digital en 20 langues, avec des allergènes conformes. Les clients étrangers scannent un QR code et lisent tout dans leur langue, sans télécharger d'application.",
+      "Importez une photo ou le PDF de votre carte : en quelques minutes, elle devient un menu digital en 21 langues, avec des allergènes conformes. Les clients étrangers scannent un QR code et lisent tout dans leur langue, sans télécharger d'application.",
     cta2: "Essayer la démo",
     trust: ["14 jours gratuits", "Aucune app pour les clients", "Résiliable à tout moment"],
     imageAlt: "Chevalet MENUO avec QR code sur une table de restaurant dans la campagne toscane",
@@ -47,7 +47,7 @@ export const fr: LandingDict = {
     ],
   },
   how: {
-    title: "De la carte papier au menu en 20 langues, en trois étapes",
+    title: "De la carte papier au menu en 21 langues, en trois étapes",
     steps: [
       {
         title: "Importez une photo ou un PDF",
@@ -60,7 +60,7 @@ export const fr: LandingDict = {
       },
       {
         title: "Le client choisit sa langue",
-        description: "Il scanne le QR, choisit l'une des 20 langues et lit le menu.",
+        description: "Il scanne le QR, choisit l'une des 21 langues et lit le menu.",
       },
     ],
     note: "Prix et plats du jour se mettent à jour en une seule modification, dans toutes les langues.",
@@ -76,13 +76,13 @@ export const fr: LandingDict = {
       { lang: "ES", text: "Tonnarelli con pecorino romano y pimienta negra" },
     ],
   },
-  languagesSection: { title: "20 langues, un seul menu", note: "Et d'autres à venir." },
+  languagesSection: { title: "21 langues, un seul menu", note: "Et d'autres à venir." },
   social: { title: "Déjà adopté par des restaurants comme le vôtre" },
   pricing: {
     ...PRICING_SHARED.fr,
     title: "Choisissez la formule adaptée à votre restaurant",
     subtitle:
-      "Toutes les formules incluent 20 langues, les QR codes, l'export PDF, les 14 allergènes UE et l'import depuis une photo ou un PDF.",
+      "Toutes les formules incluent 21 langues, les QR codes, l'export PDF, les 14 allergènes UE et l'import depuis une photo ou un PDF.",
     planDesc: {
       essential: "Par ex. votre carte principale",
       business: "Par ex. déjeuner, dîner et carte des vins",

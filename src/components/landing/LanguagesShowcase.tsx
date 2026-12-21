@@ -9,7 +9,7 @@ export function LanguagesShowcase({ dict }: { dict: LandingDict["languagesSectio
       <div className="mx-auto max-w-6xl px-6 text-center">
         <h2 className="font-display text-3xl text-ink sm:text-4xl">{dict.title}</h2>
 
-        {/* The 20 languages arrive one after another as the grid scrolls in. */}
+        {/* The 21 languages arrive one after another as the grid scrolls in. */}
         <RiseOnView threshold={0.15} className="mt-12 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4 lg:grid-cols-5">
           {LANGUAGES.map((lang, i) => (
             <div

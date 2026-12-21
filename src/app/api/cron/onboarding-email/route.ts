@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { isSubscriptionActive } from "@/lib/session";
 import { hasEmailProvider, sendEmail } from "@/lib/email";
-import { buildOnboardingEmail, buildTrialNudgeEmail } from "@/lib/onboarding-email";
+import { buildImportReadyEmail, buildOnboardingEmail, buildTrialNudgeEmail } from "@/lib/onboarding-email";
+import { MENU_IMPORT_STORE, type MenuImportJob } from "@/lib/menu-import";
+import { clearPendingImport } from "@/lib/menu-import-apply";
 import { buildReengageEmail, reengageLocale } from "@/lib/reengage-email";
 import { isCronRequest } from "@/lib/cron-auth";
 
@@ -15,6 +17,9 @@ import { isCronRequest } from "@/lib/cron-auth";
 // 3. Accounts with no plan whose last sign-in (or signup) was 24 h+ ago get
 //    one "you're close to more tourists" email in their signup language
 //    (User.reengageEmailSentAt), at least 12 h after the onboarding email.
+// 4. Menus whose AI import finished but was never applied (the owner left
+//    the page) get one "your imported menu is ready" email
+//    (Menu.importReadyEmailAt), 15 min+ after the import started.
 const HOUR = 60 * 60 * 1000;
 const REENGAGE_AFTER_MS = 24 * HOUR;
 const REENGAGE_GAP_MS = 12 * HOUR;
@@ -22,8 +27,9 @@ const MIN_AGE_MS = 3 * HOUR;
 const MAX_AGE_MS = 14 * 24 * HOUR;
 const TRIAL_NUDGE_AFTER_MS = 48 * HOUR;
 const BATCH = 20;
+const IMPORT_READY_AFTER_MS = 15 * 60 * 1000;
 
-type Result = { id: string; email: "onboarding" | "trialNudge" | "reengage"; status: "sent" | "skipped" | "failed" };
+type Result = { id: string; email: "onboarding" | "trialNudge" | "reengage" | "importReady"; status: "sent" | "skipped" | "failed" };
 
 const userInclude = {
   subscription: true,
@@ -159,6 +165,49 @@ export async function POST(req: Request) {
       dashboardUrl: `${siteUrl}/dashboard`,
     });
     await deliver(user, "reengage", content, "reengageEmailSentAt");
+  }
+
+  // 4. Imports read but never applied.
+  const pendingImports = await prisma.menu.findMany({
+    where: {
+      pendingImportJobId: { not: null },
+      importReadyEmailAt: null,
+      pendingImportAt: { lte: new Date(now - IMPORT_READY_AFTER_MS) },
+    },
+    take: BATCH,
+    include: { restaurant: { include: { owner: true } } },
+  });
+  if (pendingImports.length) {
+    const { getStore } = await import("@netlify/blobs");
+    const store = getStore({ name: MENU_IMPORT_STORE, consistency: "strong" });
+    for (const menu of pendingImports) {
+      const jobId = menu.pendingImportJobId!;
+      const owner = menu.restaurant.owner;
+      const job = (await store.get(`${jobId}/job`, { type: "json" }).catch(() => null)) as MenuImportJob | null;
+      if (job?.status === "pending" && Date.now() - Date.parse(job.createdAt) < 10 * 60 * 1000) continue; // still reading
+      const dishCount = job?.status === "done" ? (job.result?.sections ?? []).reduce((n, s) => n + s.items.length, 0) : 0;
+      if (!dishCount) {
+        // Failed, empty or gone: nothing to offer.
+        await clearPendingImport(menu.id, jobId);
+        results.push({ id: owner.id, email: "importReady", status: "skipped" });
+        continue;
+      }
+      try {
+        const content = buildImportReadyEmail({
+          menuLanguage: menu.defaultLanguage,
+          name: owner.name,
+          restaurant: menu.restaurant.name,
+          dishCount,
+          url: `${siteUrl}/dashboard/r/${menu.restaurantId}/menus/${menu.id}/import`,
+        });
+        await sendEmail({ to: owner.email, toName: owner.name, ...content });
+        await prisma.menu.update({ where: { id: menu.id }, data: { importReadyEmailAt: new Date() } });
+        results.push({ id: owner.id, email: "importReady", status: "sent" });
+      } catch (err) {
+        console.error(`[onboarding-email] importReady failed for menu ${menu.id}:`, err);
+        results.push({ id: owner.id, email: "importReady", status: "failed" });
+      }
+    }
   }
 
   return NextResponse.json({ processed: results.length, results });

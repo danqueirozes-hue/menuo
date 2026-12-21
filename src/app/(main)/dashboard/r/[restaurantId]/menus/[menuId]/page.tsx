@@ -132,8 +132,28 @@ export default async function MenuBuilderPage({
         </div>
       </div>
 
+      {/* An AI import the owner started and left before applying. */}
+      {menu.pendingImportJobId && (
+        <div className="mb-8 flex flex-col gap-5 rounded-2xl border border-amber bg-amber-soft/20 p-6 sm:flex-row sm:items-center">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-amber text-navy">
+            <Sparkles size={26} />
+          </span>
+          <div className="flex-1">
+            <p className="font-display text-xl text-ink">{importText.pendingTitle}</p>
+            <p className="mt-1 text-sm text-ink-soft">{importText.pendingBody}</p>
+          </div>
+          <Link
+            href={importHref}
+            prefetch={false}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-navy px-6 py-3 text-base font-medium text-paper hover:bg-navy-soft"
+          >
+            {importText.pendingCta}
+          </Link>
+        </div>
+      )}
+
       {/* While the menu is still empty, the import is the fastest way in. */}
-      {menuIsEmpty && (
+      {menuIsEmpty && !menu.pendingImportJobId && (
         <div className="mb-8 flex flex-col gap-5 rounded-2xl border border-amber bg-amber-soft/20 p-6 sm:flex-row sm:items-center">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-amber text-navy">
             <FileUp size={26} />

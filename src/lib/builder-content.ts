@@ -1,10 +1,10 @@
 import { DIETARY_LABELS, DietaryKey } from "@/lib/dietary-tags";
 import { AllergenKey, allergenLabels } from "@/lib/allergens";
-import { LANGUAGES } from "@/lib/languages";
+import { LANGUAGES, displayNameCode } from "@/lib/languages";
 
 /** UI strings for the menu builder screen. The builder follows the menu's
  * source language (the language the owner writes the dishes in) — for now
- * Portuguese (PT-PT) and Italian have their own copy; every other language
+ * Portuguese (PT-PT, also used for PT-BR), Italian and Spanish have their own copy; every other language
  * uses English.
  * Plain strings only (with {placeholders}) because this dict crosses the
  * server → client component boundary. */
@@ -31,7 +31,7 @@ export type BuilderDict = {
   deleteDish: string;
   /** "{count}" is replaced with the number of price options. */
   optionsCount: string;
-  /** Diet / highlight / allergen names follow the menu's source language (any of the 20). */
+  /** Diet / highlight / allergen names follow the menu's source language (any of the 21). */
   dietary: Record<DietaryKey, string>;
   allergens: Record<AllergenKey, string>;
   editor: {
@@ -82,11 +82,12 @@ export type BuilderDict = {
   };
 };
 
-export type BuilderLocale = "en" | "pt" | "it";
+export type BuilderLocale = "en" | "pt" | "it" | "es";
 
 /** Dashboard UI language for a menu written in `sourceLanguage`. */
 export function builderLocale(sourceLanguage: string | null | undefined): BuilderLocale {
-  return sourceLanguage === "pt" || sourceLanguage === "it" ? sourceLanguage : "en";
+  if (sourceLanguage === "pt-BR") return "pt";
+  return sourceLanguage === "pt" || sourceLanguage === "it" || sourceLanguage === "es" ? sourceLanguage : "en";
 }
 
 const TEXT: Record<BuilderLocale, Omit<BuilderDict, "languageOptions" | "dietary" | "allergens">> = {
@@ -285,15 +286,80 @@ const TEXT: Record<BuilderLocale, Omit<BuilderDict, "languageOptions" | "dietary
       regenerate: "Genera un'altra foto",
     },
   },
+  es: {
+    intro:
+      "Añade secciones y platos. Los cambios se guardan automáticamente: publica cuando estés listo para generar tu código QR.",
+    publishCta: "Publicar este menú",
+    republishCta: "Publicar y código QR",
+    sourceLanguage: "Idioma de origen:",
+    sectionSuggestions: ["Entrantes", "Primeros", "Segundos", "Postres", "Bebidas"],
+    addSectionTitle: "Añadir una nueva sección",
+    customSectionPlaceholder: "Nombre personalizado de la sección",
+    add: "Añadir",
+    confirmDeleteSection: "¿Eliminar esta sección y todos sus platos?",
+    confirmDeleteDish: "¿Eliminar «{name}»?",
+    dragSection: "Arrastra para reordenar la sección",
+    deleteSection: "Eliminar sección",
+    noDishes: "Todavía no hay platos en esta sección.",
+    addDish: "Añadir un plato",
+    dragDish: "Arrastra para reordenar el plato",
+    editDish: "Editar plato",
+    deleteDish: "Eliminar plato",
+    optionsCount: "{count} opciones",
+    editor: {
+      titleEdit: "Editar plato",
+      titleNew: "Añadir un plato",
+      name: "Nombre del plato",
+      namePlaceholder: "Paella de marisco",
+      description: "Ingredientes / descripción",
+      descriptionPlaceholder: "Arroz bomba, gambas, mejillones, calamar, azafrán",
+      allergensTitle: "Alérgenos (14 de la UE)",
+      allergensHint: "Toca todos los alérgenos que contiene este plato.",
+      confirmNoOthers: "Confirmo que no contiene ningún otro alérgeno",
+      highlights: "Destacados",
+      hasVariants: "¿Este plato tiene variaciones de precio (por ejemplo, tamaños)?",
+      price: "Precio",
+      pricePlaceholder: "18,50",
+      options: "Opciones (2 a 3)",
+      optionPlaceholder: "ej.: Tapa, Media ración, Ración",
+      optionPricePlaceholder: "12,00",
+      removeOption: "Quitar opción",
+      addOption: "Añadir otra opción",
+      photo: "Foto",
+      photoAlt: "Vista previa del plato",
+      uploading: "Subiendo…",
+      cancel: "Cancelar",
+      saving: "Guardando…",
+      save: "Guardar plato",
+      errorName: "Indica el nombre del plato.",
+      errorOptions: "Indica un nombre y un precio válido para al menos {min} opciones.",
+      errorPrice: "Indica un precio válido.",
+      errorSave: "No se pudo guardar el plato.",
+      errorUpload: "Error al subir",
+    },
+    aiPhotos: {
+      title: "¿No tienes fotos de los platos?",
+      body: "Genera fotos ilustrativas con IA a partir del nombre y los ingredientes de cada plato. Puedes cambiarlas por fotos reales cuando quieras.",
+      cta: "Generar fotos para {count} platos",
+      generating: "Generando fotos… {done} de {total}",
+      done: "Fotos listas. Revisa cada una: toca ↻ para generar otra, o edita el plato para subir una foto real.",
+      failed: "No se pudieron generar {count} fotos. El servicio de fotos está en fase de pruebas y puede no estar disponible temporalmente.",
+      limit: "Has alcanzado el límite de fotos con IA de esta cuenta.",
+      error: "El servicio de fotos está en fase de pruebas y puede no estar disponible temporalmente.",
+      badge: "IA",
+      generateOne: "Generar foto con IA",
+      regenerate: "Generar otra foto",
+    },
+  },
 };
 
-const LANGUAGE_NAME_LOCALE: Record<BuilderLocale, string> = { en: "en", pt: "pt-PT", it: "it-IT" };
+const LANGUAGE_NAME_LOCALE: Record<BuilderLocale, string> = { en: "en", pt: "pt-PT", it: "it-IT", es: "es-ES" };
 
-/** The 20 menu languages, named in the dashboard UI language. */
+/** The 21 menu languages, named in the dashboard UI language. */
 export function localizedLanguageOptions(locale: BuilderLocale): { code: string; label: string }[] {
   const names = new Intl.DisplayNames([LANGUAGE_NAME_LOCALE[locale]], { type: "language" });
   return LANGUAGES.map((l) => {
-    const name = locale === "en" ? l.englishName : (names.of(l.code) ?? l.englishName);
+    const name = locale === "en" ? l.englishName : (names.of(displayNameCode(l.code)) ?? l.englishName);
     return { code: l.code, label: `${name.charAt(0).toUpperCase()}${name.slice(1)}` };
   });
 }

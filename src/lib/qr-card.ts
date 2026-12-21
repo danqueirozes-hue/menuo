@@ -23,9 +23,9 @@ const BUBBLE_MARK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10
 const WORDMARK_SRC = "/brand/menuo-wordmark-negative.png";
 const WORDMARK_ASPECT = 604 / 155;
 
-// Three flags shown on the card as "Menu - 🇧🇷 🇬🇧 🇪🇸 +17 languages" —
+// Three flags shown on the card as "Menu - 🇧🇷 🇬🇧 🇪🇸 +18 languages" —
 // always the restaurant's own menu language first, then two widely spoken
-// ones, so the "+17" always adds up to the real 20-language count.
+// ones, so the "+18" always adds up to the real 21-language count.
 const BADGE_CANDIDATE_CODES = ["en", "es", "fr", "it", "de", "pt"];
 
 function pickBadgeLanguages(defaultLanguage: string): string[] {

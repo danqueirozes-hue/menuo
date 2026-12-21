@@ -44,6 +44,7 @@ export const ALLERGEN_LABELS: Record<string, AllergenLabels> = {
   es: labels(["Gluten", "Crustáceos", "Huevos", "Pescado", "Cacahuetes", "Soja", "Leche", "Frutos de cáscara", "Apio", "Mostaza", "Sésamo", "Sulfitos", "Altramuces", "Moluscos"]),
   it: labels(["Glutine", "Crostacei", "Uova", "Pesce", "Arachidi", "Soia", "Latte", "Frutta a guscio", "Sedano", "Senape", "Sesamo", "Solfiti", "Lupini", "Molluschi"]),
   pt: labels(["Glúten", "Crustáceos", "Ovos", "Peixe", "Amendoins", "Soja", "Leite", "Frutos de casca rija", "Aipo", "Mostarda", "Sésamo", "Sulfitos", "Tremoço", "Moluscos"]),
+  "pt-BR": labels(["Glúten", "Crustáceos", "Ovos", "Peixe", "Amendoim", "Soja", "Leite", "Castanhas e nozes", "Aipo", "Mostarda", "Gergelim", "Sulfitos", "Tremoço", "Moluscos"]),
   nl: labels(["Gluten", "Schaaldieren", "Eieren", "Vis", "Pinda's", "Soja", "Melk", "Noten", "Selderij", "Mosterd", "Sesam", "Sulfieten", "Lupine", "Weekdieren"]),
   pl: labels(["Gluten", "Skorupiaki", "Jaja", "Ryby", "Orzeszki ziemne", "Soja", "Mleko", "Orzechy", "Seler", "Gorczyca", "Sezam", "Siarczyny", "Łubin", "Mięczaki"]),
   sv: labels(["Gluten", "Kräftdjur", "Ägg", "Fisk", "Jordnötter", "Soja", "Mjölk", "Nötter", "Selleri", "Senap", "Sesam", "Sulfiter", "Lupin", "Blötdjur"]),

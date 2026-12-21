@@ -23,6 +23,7 @@ export function MenuImporter({
   remaining,
   currency,
   allergenNames,
+  resumeJobId,
 }: {
   dict: DashboardDict["menuImport"];
   menuId: string;
@@ -32,12 +33,14 @@ export function MenuImporter({
   remaining: number | null;
   currency: string;
   allergenNames: Record<AllergenKey, string>;
+  /** Import started earlier and not applied yet: picked up where it was. */
+  resumeJobId?: string | null;
 }) {
   const router = useRouter();
   const [files, setFiles] = useState<File[]>([]);
-  const [phase, setPhase] = useState<Phase>("pick");
+  const [phase, setPhase] = useState<Phase>(resumeJobId ? "reading" : "pick");
   const [error, setError] = useState<string | null>(null);
-  const [jobId, setJobId] = useState<string | null>(null);
+  const [jobId, setJobId] = useState<string | null>(resumeJobId ?? null);
   const [draft, setDraft] = useState<ImportedMenu | null>(null);
   const [keep, setKeep] = useState<Set<number>>(new Set());
   const [left, setLeft] = useState(remaining);
@@ -171,8 +174,11 @@ export function MenuImporter({
           <Button
             variant="ghost"
             onClick={() => {
+              // Discarded: the menu stops offering this import.
+              if (jobId) fetch(`/api/menu-import/${jobId}`, { method: "DELETE" }).catch(() => {});
               setDraft(null);
               setFiles([]);
+              setJobId(null);
               setPhase("pick");
             }}
             disabled={phase === "applying"}
@@ -188,9 +194,12 @@ export function MenuImporter({
   return (
     <div className="max-w-xl rounded-2xl border border-border bg-panel p-6">
       {phase === "reading" ? (
-        <p className="flex items-center gap-3 text-sm text-ink">
-          <Loader2 size={18} className="animate-spin text-amber" /> {t.reading}
-        </p>
+        <div>
+          <p className="flex items-center gap-3 text-sm text-ink">
+            <Loader2 size={18} className="animate-spin text-amber" /> {t.reading}
+          </p>
+          <p className="mt-3 text-xs text-ink-soft">{t.readingCanLeave}</p>
+        </div>
       ) : noneLeft ? (
         <p className="text-sm text-ink-soft">{t.limitReached}</p>
       ) : (

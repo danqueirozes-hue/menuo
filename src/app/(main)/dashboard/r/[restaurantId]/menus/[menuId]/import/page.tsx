@@ -48,6 +48,7 @@ export default async function MenuImportPage({
           remaining={user.isAdmin ? null : Math.max(0, MENU_IMPORT_LIMIT - user.menuImportCount)}
           currency={restaurant.currency}
           allergenNames={allergenLabels(menu.defaultLanguage)}
+          resumeJobId={menu.pendingImportJobId}
         />
       </div>
     </div>

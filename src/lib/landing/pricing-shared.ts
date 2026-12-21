@@ -31,7 +31,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         features: [
           "1 digital menu",
           "1 establishment",
-          "20 languages, QR code, PDF export",
+          "21 languages, QR code, PDF export",
           "All 14 EU allergens, in every language",
           "Menu import from a photo or PDF (AI)",
         ],
@@ -41,7 +41,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         features: [
           "Up to 3 digital menus",
           "1 establishment",
-          "20 languages, QR code, PDF export",
+          "21 languages, QR code, PDF export",
           "All 14 EU allergens, in every language",
           "Menu import from a photo or PDF (AI)",
         ],
@@ -51,7 +51,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         features: [
           "Up to 10 digital menus",
           "1 establishment",
-          "20 languages, QR code, PDF export",
+          "21 languages, QR code, PDF export",
           "All 14 EU allergens, in every language",
           "Menu import from a photo or PDF (AI)",
         ],
@@ -61,7 +61,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         features: [
           "Up to 5 establishments",
           "Up to 5 menus per establishment",
-          "20 languages, QR code, PDF export",
+          "21 languages, QR code, PDF export",
           "All 14 EU allergens, in every language",
           "Menu import from a photo or PDF (AI)",
         ],
@@ -86,7 +86,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         features: [
           "1 menú digital",
           "1 establecimiento",
-          "20 idiomas, código QR, exportación en PDF",
+          "21 idiomas, código QR, exportación en PDF",
           "Los 14 alérgenos de la UE, en todos los idiomas",
           "Importación de la carta desde foto o PDF (IA)",
         ],
@@ -96,7 +96,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         features: [
           "Hasta 3 menús digitales",
           "1 establecimiento",
-          "20 idiomas, código QR, exportación en PDF",
+          "21 idiomas, código QR, exportación en PDF",
           "Los 14 alérgenos de la UE, en todos los idiomas",
           "Importación de la carta desde foto o PDF (IA)",
         ],
@@ -106,7 +106,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         features: [
           "Hasta 10 menús digitales",
           "1 establecimiento",
-          "20 idiomas, código QR, exportación en PDF",
+          "21 idiomas, código QR, exportación en PDF",
           "Los 14 alérgenos de la UE, en todos los idiomas",
           "Importación de la carta desde foto o PDF (IA)",
         ],
@@ -116,7 +116,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         features: [
           "Hasta 5 establecimientos",
           "Hasta 5 menús por establecimiento",
-          "20 idiomas, código QR, exportación en PDF",
+          "21 idiomas, código QR, exportación en PDF",
           "Los 14 alérgenos de la UE, en todos los idiomas",
           "Importación de la carta desde foto o PDF (IA)",
         ],
@@ -141,7 +141,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         features: [
           "1 menu digital",
           "1 estabelecimento",
-          "20 idiomas, código QR, exportação em PDF",
+          "21 idiomas, código QR, exportação em PDF",
           "Os 14 alergénios da UE, em todos os idiomas",
           "Importação do menu por fotografia ou PDF (IA)",
         ],
@@ -151,7 +151,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         features: [
           "Até 3 menus digitais",
           "1 estabelecimento",
-          "20 idiomas, código QR, exportação em PDF",
+          "21 idiomas, código QR, exportação em PDF",
           "Os 14 alergénios da UE, em todos os idiomas",
           "Importação do menu por fotografia ou PDF (IA)",
         ],
@@ -161,7 +161,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         features: [
           "Até 10 menus digitais",
           "1 estabelecimento",
-          "20 idiomas, código QR, exportação em PDF",
+          "21 idiomas, código QR, exportação em PDF",
           "Os 14 alergénios da UE, em todos os idiomas",
           "Importação do menu por fotografia ou PDF (IA)",
         ],
@@ -171,7 +171,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         features: [
           "Até 5 estabelecimentos",
           "Até 5 menus por estabelecimento",
-          "20 idiomas, código QR, exportação em PDF",
+          "21 idiomas, código QR, exportação em PDF",
           "Os 14 alergénios da UE, em todos os idiomas",
           "Importação do menu por fotografia ou PDF (IA)",
         ],
@@ -196,7 +196,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         features: [
           "1 menu digitale",
           "1 locale",
-          "20 lingue, codice QR, esportazione PDF",
+          "21 lingue, codice QR, esportazione PDF",
           "I 14 allergeni UE, in ogni lingua",
           "Importazione del menu da foto o PDF (IA)",
         ],
@@ -206,7 +206,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         features: [
           "Fino a 3 menu digitali",
           "1 locale",
-          "20 lingue, codice QR, esportazione PDF",
+          "21 lingue, codice QR, esportazione PDF",
           "I 14 allergeni UE, in ogni lingua",
           "Importazione del menu da foto o PDF (IA)",
         ],
@@ -216,7 +216,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         features: [
           "Fino a 10 menu digitali",
           "1 locale",
-          "20 lingue, codice QR, esportazione PDF",
+          "21 lingue, codice QR, esportazione PDF",
           "I 14 allergeni UE, in ogni lingua",
           "Importazione del menu da foto o PDF (IA)",
         ],
@@ -226,7 +226,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         features: [
           "Fino a 5 locali",
           "Fino a 5 menu per locale",
-          "20 lingue, codice QR, esportazione PDF",
+          "21 lingue, codice QR, esportazione PDF",
           "I 14 allergeni UE, in ogni lingua",
           "Importazione del menu da foto o PDF (IA)",
         ],
@@ -251,7 +251,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         features: [
           "1 digitale Speisekarte",
           "1 Betrieb",
-          "20 Sprachen, QR-Code, PDF-Export",
+          "21 Sprachen, QR-Code, PDF-Export",
           "Alle 14 EU-Allergene, in jeder Sprache",
           "Speisekarten-Import per Foto oder PDF (KI)",
         ],
@@ -261,7 +261,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         features: [
           "Bis zu 3 digitale Speisekarten",
           "1 Betrieb",
-          "20 Sprachen, QR-Code, PDF-Export",
+          "21 Sprachen, QR-Code, PDF-Export",
           "Alle 14 EU-Allergene, in jeder Sprache",
           "Speisekarten-Import per Foto oder PDF (KI)",
         ],
@@ -271,7 +271,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         features: [
           "Bis zu 10 digitale Speisekarten",
           "1 Betrieb",
-          "20 Sprachen, QR-Code, PDF-Export",
+          "21 Sprachen, QR-Code, PDF-Export",
           "Alle 14 EU-Allergene, in jeder Sprache",
           "Speisekarten-Import per Foto oder PDF (KI)",
         ],
@@ -281,7 +281,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         features: [
           "Bis zu 5 Betriebe",
           "Bis zu 5 Speisekarten pro Betrieb",
-          "20 Sprachen, QR-Code, PDF-Export",
+          "21 Sprachen, QR-Code, PDF-Export",
           "Alle 14 EU-Allergene, in jeder Sprache",
           "Speisekarten-Import per Foto oder PDF (KI)",
         ],
@@ -306,7 +306,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         features: [
           "1 menu numérique",
           "1 établissement",
-          "20 langues, code QR, export PDF",
+          "21 langues, code QR, export PDF",
           "Les 14 allergènes UE, dans toutes les langues",
           "Import de la carte par photo ou PDF (IA)",
         ],
@@ -316,7 +316,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         features: [
           "Jusqu'à 3 menus numériques",
           "1 établissement",
-          "20 langues, code QR, export PDF",
+          "21 langues, code QR, export PDF",
           "Les 14 allergènes UE, dans toutes les langues",
           "Import de la carte par photo ou PDF (IA)",
         ],
@@ -326,7 +326,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         features: [
           "Jusqu'à 10 menus numériques",
           "1 établissement",
-          "20 langues, code QR, export PDF",
+          "21 langues, code QR, export PDF",
           "Les 14 allergènes UE, dans toutes les langues",
           "Import de la carte par photo ou PDF (IA)",
         ],
@@ -336,7 +336,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         features: [
           "Jusqu'à 5 établissements",
           "Jusqu'à 5 menus par établissement",
-          "20 langues, code QR, export PDF",
+          "21 langues, code QR, export PDF",
           "Les 14 allergènes UE, dans toutes les langues",
           "Import de la carte par photo ou PDF (IA)",
         ],

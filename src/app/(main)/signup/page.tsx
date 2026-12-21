@@ -8,7 +8,7 @@ import { AuthLayout } from "@/components/auth/AuthLayout";
 import { Input, Label } from "@/components/ui/Input";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Button } from "@/components/ui/Button";
-import { LANGUAGES } from "@/lib/languages";
+import { LANGUAGES, displayNameCode } from "@/lib/languages";
 import { SITE_LOCALE_COOKIE, SiteLocale, isSiteLocale, localeHref } from "@/lib/landing-content";
 import { SIGNUP_CONTENT } from "@/lib/signup-content";
 import { trackFunnel } from "@/lib/funnel";
@@ -105,7 +105,7 @@ function SignupForm() {
             </option>
             {LANGUAGES.map((l) => (
               <option key={l.code} value={l.code}>
-                {locale === "en" ? l.englishName : capitalize(languageNames.of(l.code) ?? l.englishName)}
+                {locale === "en" ? l.englishName : capitalize(languageNames.of(displayNameCode(l.code)) ?? l.englishName)}
               </option>
             ))}
           </select>

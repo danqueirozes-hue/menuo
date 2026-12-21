@@ -9,7 +9,7 @@ import { Flag } from "@/components/ui/Flag";
 
 /** "Language" in each language, for the sheet title and the button's label. */
 const LANGUAGE_WORD: Record<string, string> = {
-  en: "Language", fr: "Langue", de: "Sprache", es: "Idioma", it: "Lingua", pt: "Idioma", nl: "Taal",
+  en: "Language", fr: "Langue", de: "Sprache", es: "Idioma", it: "Lingua", pt: "Idioma", "pt-BR": "Idioma", nl: "Taal",
   pl: "Język", sv: "Språk", el: "Γλώσσα", ru: "Язык", tr: "Dil", ar: "اللغة", zh: "语言", ja: "言語",
   ko: "언어", hi: "भाषा", th: "ภาษา", vi: "Ngôn ngữ", sw: "Lugha",
 };

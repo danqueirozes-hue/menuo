@@ -8,7 +8,7 @@ import { getDashboardContent } from "@/lib/dashboard-content";
 import { Logo } from "@/components/ui/Logo";
 import { AccountPanel } from "@/components/dashboard/AccountPanel";
 
-const DATE_LOCALE = { en: "en-GB", pt: "pt-PT", it: "it-IT" } as const;
+const DATE_LOCALE = { en: "en-GB", pt: "pt-PT", it: "it-IT", es: "es-ES" } as const;
 
 // Reachable even for new accounts that haven't picked a plan yet (they
 // must still be able to delete their account), so it lives outside the

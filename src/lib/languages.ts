@@ -6,7 +6,7 @@ export type Language = {
   rtl?: boolean;
 };
 
-// 20 languages, chosen to cover the main language of every continent with a
+// 21 languages, chosen to cover the main language of every continent with a
 // weight toward Europe (MENUO's primary market).
 export const LANGUAGES: Language[] = [
   { code: "en", englishName: "English", nativeName: "English", flag: "🇬🇧" },
@@ -14,7 +14,8 @@ export const LANGUAGES: Language[] = [
   { code: "de", englishName: "German", nativeName: "Deutsch", flag: "🇩🇪" },
   { code: "es", englishName: "Spanish", nativeName: "Español", flag: "🇪🇸" },
   { code: "it", englishName: "Italian", nativeName: "Italiano", flag: "🇮🇹" },
-  { code: "pt", englishName: "Portuguese", nativeName: "Português", flag: "🇵🇹" },
+  { code: "pt", englishName: "Portuguese (Portugal)", nativeName: "Português (Portugal)", flag: "🇵🇹" },
+  { code: "pt-BR", englishName: "Portuguese (Brazil)", nativeName: "Português (Brasil)", flag: "🇧🇷" },
   { code: "nl", englishName: "Dutch", nativeName: "Nederlands", flag: "🇳🇱" },
   { code: "pl", englishName: "Polish", nativeName: "Polski", flag: "🇵🇱" },
   { code: "sv", englishName: "Swedish", nativeName: "Svenska", flag: "🇸🇪" },
@@ -45,11 +46,17 @@ export function isValidLanguage(code: string): boolean {
 // plain letters ("GB") instead of a flag. Real flag SVGs (from the
 // "flag-icons" package, MIT, bundled in public/flags/) look the same everywhere.
 const FLAG_COUNTRY: Record<string, string> = {
-  en: "gb", fr: "fr", de: "de", es: "es", it: "it", pt: "pt", nl: "nl", pl: "pl", sv: "se", el: "gr",
+  en: "gb", fr: "fr", de: "de", es: "es", it: "it", pt: "pt", "pt-BR": "br", nl: "nl", pl: "pl", sv: "se", el: "gr",
   ru: "ru", tr: "tr", ar: "sa", zh: "cn", ja: "jp", ko: "kr", hi: "in", th: "th", vi: "vn", sw: "ke",
 };
 
 /** Path of the flag SVG for a language code. */
 export function flagSrc(languageCode: string): string {
   return `/flags/${FLAG_COUNTRY[languageCode] ?? "gb"}.svg`;
+}
+
+/** Code to give Intl.DisplayNames so the two Portuguese variants get
+ * distinct names ("pt" alone would read as plain "Portuguese"). */
+export function displayNameCode(code: string): string {
+  return code === "pt" ? "pt-PT" : code;
 }

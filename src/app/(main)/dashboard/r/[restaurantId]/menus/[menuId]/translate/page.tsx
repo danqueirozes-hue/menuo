@@ -8,7 +8,7 @@ import { getMenuSteps } from "@/lib/menu-steps";
 import { MenuStepsBar } from "@/components/dashboard/MenuSteps";
 import { TranslateStep } from "@/components/dashboard/TranslateStep";
 
-/** Onboarding step 3: translate the menu into 20 languages (before payment). */
+/** Onboarding step 3: translate the menu into 21 languages (before payment). */
 export default async function TranslateStepPage({
   params,
 }: {

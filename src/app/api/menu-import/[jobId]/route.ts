@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUserId } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { MENU_IMPORT_STORE, MenuImportJob } from "@/lib/menu-import";
+import { clearPendingImport } from "@/lib/menu-import-apply";
 
 /** Polled by the import screen until the background function finishes. */
 export async function GET(_req: Request, { params }: { params: Promise<{ jobId: string }> }) {
@@ -25,6 +26,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ jobId: 
       where: { id: userId, menuImportCount: { gt: 0 } },
       data: { menuImportCount: { decrement: 1 } },
     });
+    await clearPendingImport(job.menuId, jobId);
   }
 
   return NextResponse.json({
@@ -32,4 +34,17 @@ export async function GET(_req: Request, { params }: { params: Promise<{ jobId: 
     error: stale ? "failed" : job.error,
     result: job.result,
   });
+}
+
+/** Discards an import the owner doesn't want: the menu stops offering it. */
+export async function DELETE(_req: Request, { params }: { params: Promise<{ jobId: string }> }) {
+  const userId = await getCurrentUserId();
+  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const { jobId } = await params;
+  const { getStore } = await import("@netlify/blobs");
+  const store = getStore({ name: MENU_IMPORT_STORE, consistency: "strong" });
+  const job = (await store.get(`${jobId}/job`, { type: "json" })) as MenuImportJob | null;
+  if (!job || job.userId !== userId) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  await clearPendingImport(job.menuId, jobId);
+  return NextResponse.json({ ok: true });
 }

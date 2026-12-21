@@ -9,7 +9,7 @@ export const pt: LandingDict = {
     titlePlain: "Um menu.",
     titleHighlight: "Todos os idiomas.",
     subtitle:
-      "Carregue uma foto ou o PDF do seu menu: em poucos minutos torna-se um menu digital em 20 idiomas, com os alergénios em conformidade. Os clientes estrangeiros leem um QR code e veem tudo no seu idioma, sem descarregar nenhuma app.",
+      "Carregue uma foto ou o PDF do seu menu: em poucos minutos torna-se um menu digital em 21 idiomas, com os alergénios em conformidade. Os clientes estrangeiros leem um QR code e veem tudo no seu idioma, sem descarregar nenhuma app.",
     cta2: "Experimente a demo",
     trust: ["14 dias grátis", "Sem app para os clientes", "Cancele quando quiser"],
     imageAlt: "Suporte de mesa MENUO com QR code numa mesa de restaurante no campo toscano",
@@ -46,7 +46,7 @@ export const pt: LandingDict = {
     ],
   },
   how: {
-    title: "Do menu em papel ao menu em 20 idiomas, em três passos",
+    title: "Do menu em papel ao menu em 21 idiomas, em três passos",
     steps: [
       { title: "Carregue uma foto ou um PDF", description: "A inteligência artificial reconhece secções, pratos e preços." },
       {
@@ -54,7 +54,7 @@ export const pt: LandingDict = {
         description:
           "Corrija o que quiser, adicione fotos e descarregue o QR code pronto a imprimir para mesas, montra ou talões.",
       },
-      { title: "O cliente escolhe o idioma", description: "Lê o QR, escolhe um dos 20 idiomas e consulta o menu." },
+      { title: "O cliente escolhe o idioma", description: "Lê o QR, escolhe um dos 21 idiomas e consulta o menu." },
     ],
     note: "Preços e pratos do dia atualizam-se com uma só alteração, em todos os idiomas.",
   },
@@ -69,13 +69,13 @@ export const pt: LandingDict = {
       { lang: "FR", text: "Tonnarelli au pecorino romano et poivre noir" },
     ],
   },
-  languagesSection: { title: "20 idiomas, um só menu", note: "E mais a caminho." },
+  languagesSection: { title: "21 idiomas, um só menu", note: "E mais a caminho." },
   social: { title: "Já usado por restaurantes como o seu" },
   pricing: {
     ...PRICING_SHARED.pt,
     title: "Escolha o plano certo para o seu restaurante",
     subtitle:
-      "Todos os planos incluem 20 idiomas, QR code, exportação em PDF, os 14 alergénios da UE e a importação por foto ou PDF.",
+      "Todos os planos incluem 21 idiomas, QR code, exportação em PDF, os 14 alergénios da UE e a importação por foto ou PDF.",
     planDesc: {
       essential: "Por ex. o menu principal",
       business: "Por ex. almoço, jantar e carta de vinhos",

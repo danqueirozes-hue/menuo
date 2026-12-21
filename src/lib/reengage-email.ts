@@ -5,7 +5,7 @@ import { SITE_LOCALES, SiteLocale } from "@/lib/landing-content";
  * accounts that still have no plan (api/cron/onboarding-email). Written in
  * the landing language the visitor signed up from. Every claim here must stay
  * true for a new account: 14-day free trial (card required, cancel before it
- * ends), PDF/photo import, 20 languages on the same QR code, allergens. */
+ * ends), PDF/photo import, 21 languages on the same QR code, allergens. */
 
 type Copy = {
   subject: string;
@@ -30,7 +30,7 @@ const COPY: Record<SiteLocale, Copy> = {
     bullets: [
       "<strong>Só paga se gostar do MENUO ;D</strong> — Use a plataforma 14 dias grátis e cancele quando quiser antes do fim.",
       "<strong>Importe o seu menu automaticamente</strong> a partir de um PDF ou de uma foto.",
-      "<strong>Traduza o seu menu para 20 idiomas</strong> sem mudar o código QR.",
+      "<strong>Traduza o seu menu para 21 idiomas</strong> sem mudar o código QR.",
       "<strong>Aumente a receita do seu restaurante:</strong> quem entende o menu pede com mais confiança.",
       "<strong>Indique todos os alergénios</strong> em cada prato.",
     ],
@@ -49,7 +49,7 @@ const COPY: Record<SiteLocale, Copy> = {
     bullets: [
       "<strong>Paghi solo se MENUO ti piace ;D</strong> — Usa la piattaforma gratis per 14 giorni e disdici quando vuoi prima della fine.",
       "<strong>Importa il tuo menu in automatico</strong> da un PDF o da una foto.",
-      "<strong>Traduci il tuo menu in 20 lingue</strong> senza cambiare il codice QR.",
+      "<strong>Traduci il tuo menu in 21 lingue</strong> senza cambiare il codice QR.",
       "<strong>Aumenta gli incassi del tuo ristorante:</strong> chi capisce il menu ordina con più fiducia.",
       "<strong>Indica tutti gli allergeni</strong> di ogni piatto.",
     ],
@@ -68,7 +68,7 @@ const COPY: Record<SiteLocale, Copy> = {
     bullets: [
       "<strong>You only pay if you like MENUO ;D</strong> — Use the platform free for 14 days and cancel anytime before it ends.",
       "<strong>Import your menu automatically</strong> from a PDF or a photo.",
-      "<strong>Translate your menu into 20 languages</strong> without changing your QR code.",
+      "<strong>Translate your menu into 21 languages</strong> without changing your QR code.",
       "<strong>Increase your restaurant's revenue:</strong> guests who understand the menu order with more confidence.",
       "<strong>Show every allergen</strong> on each dish.",
     ],
@@ -87,7 +87,7 @@ const COPY: Record<SiteLocale, Copy> = {
     bullets: [
       "<strong>Solo pagas si MENUO te gusta ;D</strong> — Usa la plataforma gratis durante 14 días y cancela cuando quieras antes de que termine.",
       "<strong>Importa tu carta automáticamente</strong> desde un PDF o una foto.",
-      "<strong>Traduce tu carta a 20 idiomas</strong> sin cambiar el código QR.",
+      "<strong>Traduce tu carta a 21 idiomas</strong> sin cambiar el código QR.",
       "<strong>Aumenta los ingresos de tu restaurante:</strong> quien entiende la carta pide con más confianza.",
       "<strong>Indica todos los alérgenos</strong> de cada plato.",
     ],
@@ -106,7 +106,7 @@ const COPY: Record<SiteLocale, Copy> = {
     bullets: [
       "<strong>Vous ne payez que si MENUO vous plaît ;D</strong> — Utilisez la plateforme gratuitement pendant 14 jours et résiliez quand vous voulez avant la fin.",
       "<strong>Importez votre menu automatiquement</strong> à partir d'un PDF ou d'une photo.",
-      "<strong>Traduisez votre menu en 20 langues</strong> sans changer de QR code.",
+      "<strong>Traduisez votre menu en 21 langues</strong> sans changer de QR code.",
       "<strong>Augmentez le chiffre d'affaires de votre restaurant :</strong> un client qui comprend le menu commande avec plus d'assurance.",
       "<strong>Indiquez tous les allergènes</strong> de chaque plat.",
     ],
@@ -125,7 +125,7 @@ const COPY: Record<SiteLocale, Copy> = {
     bullets: [
       "<strong>Sie zahlen nur, wenn Ihnen MENUO gefällt ;D</strong> — Nutzen Sie die Plattform 14 Tage kostenlos und kündigen Sie jederzeit vor Ablauf.",
       "<strong>Importieren Sie Ihre Speisekarte automatisch</strong> aus einem PDF oder Foto.",
-      "<strong>Übersetzen Sie Ihre Speisekarte in 20 Sprachen</strong>, ohne den QR-Code zu ändern.",
+      "<strong>Übersetzen Sie Ihre Speisekarte in 21 Sprachen</strong>, ohne den QR-Code zu ändern.",
       "<strong>Steigern Sie den Umsatz Ihres Restaurants:</strong> Wer die Karte versteht, bestellt mit mehr Vertrauen.",
       "<strong>Geben Sie alle Allergene an</strong>, bei jedem Gericht.",
     ],

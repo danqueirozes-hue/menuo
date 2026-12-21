@@ -46,7 +46,7 @@ async function fetchWithRetry(
 // else in this file, with a few exceptions. Plain "pt" defaults to Brazilian
 // Portuguese on Azure, so it needs the explicit Portugal variant — MENUO's
 // Portuguese output should always be PT-PT.
-const AZURE_LANG_OVERRIDES: Record<string, string> = { zh: "zh-Hans", pt: "pt-pt" };
+const AZURE_LANG_OVERRIDES: Record<string, string> = { zh: "zh-Hans", pt: "pt-pt", "pt-BR": "pt" };
 
 async function translateWithAzure(
   text: string,
@@ -79,7 +79,7 @@ async function translateWithAzure(
 // DeepL's plain "PT" is only kept for backward compatibility and is
 // documented as an "unspecified variant" — not reliably PT-PT. MENUO's
 // Portuguese output should always be the explicit Portugal variant.
-const DEEPL_LANG_OVERRIDES: Record<string, string> = { pt: "PT-PT" };
+const DEEPL_LANG_OVERRIDES: Record<string, string> = { pt: "PT-PT", "pt-BR": "PT-BR" };
 
 async function translateWithDeepL(
   text: string,
@@ -114,7 +114,7 @@ async function translateWithDeepL(
 
 // Google's plain "pt" is trained predominantly on Brazilian Portuguese.
 // MENUO's Portuguese output should always be the explicit Portugal variant.
-const GOOGLE_LANG_OVERRIDES: Record<string, string> = { pt: "pt-PT" };
+const GOOGLE_LANG_OVERRIDES: Record<string, string> = { pt: "pt-PT", "pt-BR": "pt-BR" };
 
 async function translateWithGoogle(
   text: string,

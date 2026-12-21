@@ -16,6 +16,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 const EXPIRED = [
   { lang: "it", title: "Questo link di anteprima è scaduto.", body: "Generane uno nuovo dalla dashboard di MENUO." },
   { lang: "pt", title: "Este link de pré-visualização expirou.", body: "Gere um novo no painel do MENUO." },
+  { lang: "es", title: "Este enlace de vista previa ha caducado.", body: "Genera uno nuevo desde el panel de MENUO." },
   { lang: "en", title: "This preview link has expired.", body: "Create a new one from your MENUO dashboard." },
 ];
 

@@ -33,7 +33,7 @@ export const DIETARY_TAGS: DietaryTagDef[] = [...DIET_TAGS, ...HIGHLIGHT_TAGS];
 export type DietaryFlags = Record<DietaryKey, boolean>;
 
 // Short labels shown as a hover/tap tooltip on the public menu icons, in each
-// of the 20 supported guest languages. Keep these short — they're a tooltip
+// of the 21 supported guest languages. Keep these short — they're a tooltip
 // for an already-recognizable icon, not the primary way the info is conveyed.
 export const DIETARY_LABELS: Record<string, Record<DietaryKey, string>> = {
   en: { isVegetarian: "Vegetarian", isVegan: "Vegan", isGlutenFree: "Gluten-free", hasSeafood: "Contains seafood", isSpecialty: "Chef's special", isNew: "New" },
@@ -42,6 +42,7 @@ export const DIETARY_LABELS: Record<string, Record<DietaryKey, string>> = {
   es: { isVegetarian: "Vegetariano", isVegan: "Vegano", isGlutenFree: "Sin gluten", hasSeafood: "Contiene marisco", isSpecialty: "Especialidad de la casa", isNew: "Nuevo" },
   it: { isVegetarian: "Vegetariano", isVegan: "Vegano", isGlutenFree: "Senza glutine", hasSeafood: "Contiene frutti di mare", isSpecialty: "Specialità dello chef", isNew: "Novità" },
   pt: { isVegetarian: "Vegetariano", isVegan: "Vegano", isGlutenFree: "Sem glúten", hasSeafood: "Contém frutos do mar", isSpecialty: "Especialidade da casa", isNew: "Novidade" },
+  "pt-BR": { isVegetarian: "Vegetariano", isVegan: "Vegano", isGlutenFree: "Sem glúten", hasSeafood: "Contém frutos do mar", isSpecialty: "Especialidade da casa", isNew: "Novidade" },
   nl: { isVegetarian: "Vegetarisch", isVegan: "Veganistisch", isGlutenFree: "Glutenvrij", hasSeafood: "Bevat schaal- en schelpdieren", isSpecialty: "Specialiteit van de chef", isNew: "Nieuw" },
   pl: { isVegetarian: "Wegetariańskie", isVegan: "Wegańskie", isGlutenFree: "Bezglutenowe", hasSeafood: "Zawiera owoce morza", isSpecialty: "Specjalność szefa kuchni", isNew: "Nowość" },
   sv: { isVegetarian: "Vegetariskt", isVegan: "Veganskt", isGlutenFree: "Glutenfritt", hasSeafood: "Innehåller skaldjur", isSpecialty: "Kockens specialitet", isNew: "Nyhet" },

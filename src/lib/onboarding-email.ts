@@ -1,7 +1,7 @@
 import { builderLocale, BuilderLocale } from "@/lib/builder-content";
 
 /** Onboarding emails. Same language rule as the dashboard: the first menu's
- * source language picks PT-PT / Italian, else English.
+ * source language picks PT-PT / Italian / Spanish, else English.
  * - buildOnboardingEmail: a few hours after signup, account not live yet
  *   ("empty" / "hasDishes" for the old build-first flow, "choosePlan" for
  *   card-required accounts that never finished checkout).
@@ -27,6 +27,7 @@ const TEXT: Record<
     choosePlan: { subject: string; intro: string; cta: string };
     welcome: { subject: string; intro: string; steps: string[]; cta: string; billingNote: string };
     nudge: { subject: string; intro: string; cta: string };
+    importReady: { subject: string; intro: string; cta: string };
   }
 > = {
   en: {
@@ -34,7 +35,7 @@ const TEXT: Record<
     signoff: "See you soon,",
     team: "The MENUO team",
     questions: "Any questions? Just reply to this email — a real person will answer.",
-    translations: "The translations into 20 languages are automatic: you write the menu once, in your own language.",
+    translations: "The translations into 21 languages are automatic: you write the menu once, in your own language.",
     dateLocale: "en-GB",
     empty: {
       subject: "Your MENUO menu is 5 minutes away",
@@ -72,13 +73,18 @@ const TEXT: Record<
       intro: "Your free trial for <strong>{restaurant}</strong> ends on <strong>{date}</strong>, and your menu doesn't have any dishes yet. Adding the first ones takes about 5 minutes — a few starters and drinks are a good start; you can fill in the rest later.",
       cta: "Add my first dishes",
     },
+    importReady: {
+      subject: "Your menu has been read: {count} dishes ready to add",
+      intro: "We finished reading the <strong>{restaurant}</strong> menu you sent us and found <strong>{count} dishes</strong>. Review them and add them to your menu with one click — then it's just translating and publishing.",
+      cta: "Review imported menu",
+    },
   },
   pt: {
     greeting: "Olá {name},",
     signoff: "Até breve,",
     team: "A equipa MENUO",
     questions: "Alguma dúvida? Basta responder a este e-mail — quem responde é uma pessoa.",
-    translations: "As traduções para 20 idiomas são automáticas: escreve o menu uma vez, no seu idioma.",
+    translations: "As traduções para 21 idiomas são automáticas: escreve o menu uma vez, no seu idioma.",
     dateLocale: "pt-PT",
     empty: {
       subject: "O seu menu MENUO está a 5 minutos de ficar pronto",
@@ -116,13 +122,18 @@ const TEXT: Record<
       intro: "O teste grátis de <strong>{restaurant}</strong> termina a <strong>{date}</strong> e o seu menu ainda não tem pratos. Adicionar os primeiros demora cerca de 5 minutos — algumas entradas e bebidas são um bom começo; o resto pode completar depois.",
       cta: "Adicionar os primeiros pratos",
     },
+    importReady: {
+      subject: "O seu menu foi lido: {count} pratos prontos a adicionar",
+      intro: "Terminámos de ler o menu de <strong>{restaurant}</strong> que nos enviou e encontrámos <strong>{count} pratos</strong>. Reveja-os e junte-os ao seu menu com um clique — depois é só traduzir e publicar.",
+      cta: "Rever menu importado",
+    },
   },
   it: {
     greeting: "Ciao {name},",
     signoff: "A presto,",
     team: "Il team MENUO",
     questions: "Hai domande? Rispondi pure a questa e-mail: ti risponde una persona vera.",
-    translations: "Le traduzioni in 20 lingue sono automatiche: scrivi il menu una sola volta, nella tua lingua.",
+    translations: "Le traduzioni in 21 lingue sono automatiche: scrivi il menu una sola volta, nella tua lingua.",
     dateLocale: "it-IT",
     empty: {
       subject: "Mancano 5 minuti al tuo menu MENUO",
@@ -159,6 +170,60 @@ const TEXT: Record<
       subject: "Mancano {days} giorni alla fine della prova: il tuo menu è ancora vuoto",
       intro: "La prova gratuita di <strong>{restaurant}</strong> termina il <strong>{date}</strong> e il tuo menu non ha ancora nessun piatto. Per aggiungere i primi bastano circa 5 minuti: qualche antipasto e le bevande sono un buon inizio, il resto puoi completarlo dopo.",
       cta: "Aggiungi i primi piatti",
+    },
+    importReady: {
+      subject: "Il tuo menu è stato letto: {count} piatti pronti da aggiungere",
+      intro: "Abbiamo finito di leggere il menu di <strong>{restaurant}</strong> che ci hai inviato: abbiamo trovato <strong>{count} piatti</strong>. Controllali e aggiungili al tuo menu con un clic: poi bastano la traduzione e la pubblicazione.",
+      cta: "Controlla il menu importato",
+    },
+  },
+  es: {
+    greeting: "Hola, {name}:",
+    signoff: "¡Hasta pronto!",
+    team: "El equipo de MENUO",
+    questions: "¿Alguna duda? Responde a este e-mail: te contestará una persona.",
+    translations: "Las traducciones a 21 idiomas son automáticas: escribes el menú una sola vez, en tu idioma.",
+    dateLocale: "es-ES",
+    empty: {
+      subject: "Tu menú MENUO está a 5 minutos de estar listo",
+      intro: "¡Gracias por crear <strong>{restaurant}</strong> en MENUO! Tu menú todavía está vacío. Así puedes tenerlo online hoy mismo:",
+      steps: [
+        "Crea una sección (p. ej.: Entrantes, Principales, Bebidas).",
+        "Añade los platos: nombre, precio, foto y los 14 alérgenos de la UE.",
+        "Empieza la prueba gratuita de 14 días y publica tu código QR.",
+      ],
+      cta: "Crear mi menú",
+    },
+    hasDishes: {
+      subject: "Tu menú está listo para estar online",
+      intro: "Buen comienzo con <strong>{restaurant}</strong>: ¡tu menú ya tiene {count} platos! Empieza la prueba gratuita de 14 días para publicarlo y obtener tu código QR. No se cobra nada durante 14 días y puedes cancelar cuando quieras.",
+      cta: "Publicar mi menú",
+    },
+    choosePlan: {
+      subject: "Falta un paso para activar MENUO",
+      intro: "La cuenta de <strong>{restaurant}</strong> está creada, pero todavía no está activa. Elige un plan y añade tu tarjeta para empezar la prueba gratuita de 14 días: hoy no se cobra nada y puedes cancelar en cualquier momento antes de que termine.",
+      cta: "Elegir mi plan",
+    },
+    welcome: {
+      subject: "Tu prueba gratuita de 14 días ha empezado",
+      intro: "¡Te damos la bienvenida a MENUO! La prueba gratuita de <strong>{restaurant}</strong> está activa hasta el <strong>{date}</strong>. La mejor forma de aprovecharla: pon el menú online esta semana y mira cómo tus clientes lo leen en su propio idioma.",
+      steps: [
+        "Envía una foto de tu carta actual (MENUO la rellena por ti) o crea las secciones (p. ej.: Entrantes, Principales, Bebidas).",
+        "Añade los platos: nombre, precio, foto y los 14 alérgenos de la UE.",
+        "Publica e imprime el código QR: la tarjeta de mesa está lista para descargar.",
+      ],
+      cta: "Crear mi menú",
+      billingNote: "No se cobra nada antes del {date}. Puedes cambiar de plan o cancelar en cualquier momento desde Suscripción.",
+    },
+    nudge: {
+      subject: "Quedan {days} días de prueba: tu menú sigue vacío",
+      intro: "La prueba gratuita de <strong>{restaurant}</strong> termina el <strong>{date}</strong> y tu menú todavía no tiene platos. Añadir los primeros lleva unos 5 minutos: algunos entrantes y las bebidas son un buen comienzo; el resto puedes completarlo después.",
+      cta: "Añadir los primeros platos",
+    },
+    importReady: {
+      subject: "Hemos leído tu menú: {count} platos listos para añadir",
+      intro: "Hemos terminado de leer la carta de <strong>{restaurant}</strong> que nos enviaste y hemos encontrado <strong>{count} platos</strong>. Revísalos y añádelos a tu menú con un clic: después solo queda traducir y publicar.",
+      cta: "Revisar menú importado",
     },
   },
 };
@@ -287,4 +352,28 @@ export function buildTrialNudgeEmail({
     url: dashboardUrl,
   });
   return { subject: t.nudge.subject.replace("{days}", String(days)), html };
+}
+
+/** Sent once when an AI import finished but the owner left before applying it. */
+export function buildImportReadyEmail({
+  menuLanguage,
+  name,
+  restaurant,
+  dishCount,
+  url,
+}: {
+  menuLanguage: string | null | undefined;
+  name: string;
+  restaurant: string;
+  dishCount: number;
+  url: string;
+}): { subject: string; html: string } {
+  const t = TEXT[builderLocale(menuLanguage)];
+  const html = layout(t, name, {
+    intro: t.importReady.intro.replace("{restaurant}", escapeHtml(restaurant.trim())).replace("{count}", String(dishCount)),
+    extra: [t.translations],
+    cta: t.importReady.cta,
+    url,
+  });
+  return { subject: t.importReady.subject.replace("{count}", String(dishCount)), html };
 }

@@ -9,10 +9,11 @@ import { RefreshCw } from "lucide-react";
 // moment later goes through), so it offers a retry instead of the bare
 // "This page couldn't load". The
 // dashboard follows the menu's language, which isn't known here, so the
-// message comes in the dashboard's three languages.
+// message comes in the dashboard's four languages.
 const TEXT = [
   { lang: "it", title: "La pagina non si è caricata", body: "Il server ha impiegato troppo tempo. Riprova tra un attimo." },
   { lang: "pt", title: "A página não carregou", body: "O servidor demorou demasiado. Tente de novo dentro de momentos." },
+  { lang: "es", title: "La página no se ha cargado", body: "El servidor ha tardado demasiado. Inténtalo de nuevo en un momento." },
   { lang: "en", title: "This page didn't load", body: "The server took too long. Please try again in a moment." },
 ];
 
