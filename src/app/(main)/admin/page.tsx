@@ -266,6 +266,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       email: p.email,
       phone: p.phone,
       countries: p.countries,
+      role: p.role,
       active: p.active,
       lastLoginAt: p.lastLoginAt?.toISOString() ?? null,
       deals: p.deals.length,

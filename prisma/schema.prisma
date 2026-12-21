@@ -313,6 +313,9 @@ model Partner {
   /// (empty = every country).
   countries      String              @default("")
   active         Boolean             @default(true)
+  /// Portal profile: "admin" (sees every lead and distributes them to the
+  /// users) | "user".
+  role           String              @default("user")
   /// Bumped on password change / deactivation: signs out open sessions.
   sessionVersion Int                 @default(0)
   lastLoginAt    DateTime?
@@ -338,8 +341,8 @@ model PartnerDeal {
   /// Plan being negotiated (src/lib/plans.ts key) and billing interval.
   plan                String?
   interval            String              @default("monthly")
-  /// contact | meeting | proposal | trial | won | lost
-  stage               String              @default("contact")
+  /// lead | contacted | negotiating | proposal | trial | won | lost
+  stage               String              @default("lead")
   notes               String?
   /// MENUO account of the customer: its paid invoices generate commissions.
   customerUserId      String?             @unique

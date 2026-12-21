@@ -16,6 +16,9 @@ export default async function PartnerPortalLayout({ children }: { children: Reac
           <div className="flex items-center gap-3">
             <Logo variant="negative" className="h-6" />
             <span className="rounded-full bg-amber/15 px-2.5 py-0.5 text-xs font-medium text-amber">Parceiros</span>
+            {partner.role === "admin" && (
+              <span className="rounded-full bg-paper/15 px-2.5 py-0.5 text-xs font-medium text-paper">Admin</span>
+            )}
           </div>
           <div className="flex items-center gap-4 text-sm text-paper/70">
             <span className="hidden sm:inline">{partner.name}</span>

@@ -13,6 +13,7 @@ const schema = z.object({
   phone: z.string().trim().max(60).optional(),
   countries: partnerCountriesSchema.optional(),
   active: z.boolean().optional(),
+  role: z.enum(["admin", "user"]).optional(),
   password: z.string().min(8).max(200).optional(),
   /** Marks every pending commission (paid by the customer) as paid out. */
   payout: z.literal(true).optional(),

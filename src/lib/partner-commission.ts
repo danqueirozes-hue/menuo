@@ -11,18 +11,20 @@ import { getPlan, priceCentsFor, type BillingInterval, type PlanKey } from "@/li
  * - Canceled before the first payment: nothing. Canceled later: no further
  *   payments, so no further commission. */
 
-export type DealStage = "contact" | "meeting" | "proposal" | "trial" | "won" | "lost";
+export type DealStage = "lead" | "contacted" | "negotiating" | "proposal" | "trial" | "won" | "lost";
 
-/** Pipeline columns, in order ("lost" is kept out of the board). */
+/** Pipeline columns, in order ("lost" is kept out of the board). New deals
+ * (picked from the leads list or assigned by a portal admin) start at "lead". */
 export const PIPELINE_STAGES: { key: Exclude<DealStage, "lost">; label: string }[] = [
-  { key: "contact", label: "Contato" },
-  { key: "meeting", label: "Reunião marcada" },
+  { key: "lead", label: "Lead" },
+  { key: "contacted", label: "Contato feito" },
+  { key: "negotiating", label: "Em negociação" },
   { key: "proposal", label: "Proposta" },
-  { key: "trial", label: "Fase teste" },
+  { key: "trial", label: "Período teste" },
   { key: "won", label: "Venda faturada" },
 ];
 
-export const DEAL_STAGES: DealStage[] = ["contact", "meeting", "proposal", "trial", "won", "lost"];
+export const DEAL_STAGES: DealStage[] = ["lead", "contacted", "negotiating", "proposal", "trial", "won", "lost"];
 
 export const MONTHLY_TIERS: { from: number; to: number; rate: number }[] = [
   { from: 1, to: 1, rate: 100 },

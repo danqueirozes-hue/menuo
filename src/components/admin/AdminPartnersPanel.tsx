@@ -13,6 +13,7 @@ export type AdminPartnerRow = {
   email: string;
   phone: string | null;
   countries: string;
+  role: string;
   active: boolean;
   lastLoginAt: string | null;
   deals: number;
@@ -139,7 +140,11 @@ function PartnerRow({
           <button onClick={onToggle} className="flex items-start gap-1 text-left">
             {open ? <ChevronDown size={15} className="mt-0.5" /> : <ChevronRight size={15} className="mt-0.5" />}
             <span>
-              <span className="block text-ink">{p.name}{!p.active && " (inactive)"}</span>
+              <span className="block text-ink">
+                {p.name}
+                {p.role === "admin" && <span className="ml-1.5 rounded-full bg-navy px-1.5 py-0.5 text-[10px] text-paper">Admin</span>}
+                {!p.active && " (inactive)"}
+              </span>
               <span className="block text-xs text-ink-soft">{p.email}</span>
             </span>
           </button>
@@ -190,6 +195,13 @@ function PartnerRow({
               </button>
               <button disabled={!!busy} onClick={() => run(`a-${p.id}`, () => call(url, "PATCH", { active: !p.active }))} className="rounded-full border border-border px-3 py-1 hover:border-amber hover:text-amber">
                 {p.active ? "Deactivate" : "Reactivate"}
+              </button>
+              <button
+                disabled={!!busy}
+                onClick={() => run(`r-${p.id}`, () => call(url, "PATCH", { role: p.role === "admin" ? "user" : "admin" }))}
+                className="rounded-full border border-border px-3 py-1 hover:border-amber hover:text-amber"
+              >
+                {p.role === "admin" ? "Make user" : "Make portal admin"}
               </button>
               <button
                 disabled={!!busy}

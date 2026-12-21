@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, CheckCircle2, Loader2, Plus, Search, X } from "lucide-react";
 import type { ClientDeal } from "@/lib/partner-deals";
-import { countryName, PIPELINE_STAGES, stageLabel, type DealStage } from "@/lib/partner-commission";
+import { countryName, PIPELINE_STAGES, type DealStage } from "@/lib/partner-commission";
 import { PLAN_ORDER, PLANS, getPlan } from "@/lib/plans";
 
 const inputCls = "w-full rounded-md border border-border bg-panel px-3 py-2 text-sm text-ink focus:border-amber focus:outline-none";
@@ -155,6 +155,10 @@ export function PartnerPipeline({ initialDeals, openDealId }: { initialDeals: Cl
             setDeals((list) => list.filter((d) => d.id !== id));
             setEditing(null);
           }}
+          onAddedLeads={(added) => {
+            added.forEach(upsert);
+            setCreating(false);
+          }}
         />
       )}
     </div>
@@ -228,7 +232,7 @@ function toForm(d: ClientDeal | null): Form {
     countryCode: d?.countryCode ?? "",
     plan: d?.plan ?? "",
     interval: d?.interval ?? "monthly",
-    stage: d?.stage ?? "contact",
+    stage: d?.stage ?? "lead",
     notes: d?.notes ?? "",
   };
 }
@@ -238,11 +242,13 @@ function DealModal({
   onClose,
   onSaved,
   onDeleted,
+  onAddedLeads,
 }: {
   deal: ClientDeal | null;
   onClose: () => void;
   onSaved: (d: ClientDeal) => void;
   onDeleted: (id: string) => void;
+  onAddedLeads: (deals: ClientDeal[]) => void;
 }) {
   const [mode, setMode] = useState<"lead" | "new">(deal ? "new" : "lead");
   const [form, setForm] = useState<Form>(() => toForm(deal));
@@ -334,7 +340,7 @@ function DealModal({
         )}
 
         {!deal && mode === "lead" ? (
-          <LeadPicker onSaved={(d) => { onSaved(d); }} />
+          <LeadPicker onAdded={onAddedLeads} />
         ) : (
           <form onSubmit={save} className="mt-5 space-y-4">
             <div className="grid gap-3 sm:grid-cols-2">
@@ -454,18 +460,21 @@ function DealModal({
   );
 }
 
-type PickLead = { id: string; name: string; email: string; city: string | null; countryCode: string; deal: { id: string; stage: string } | null };
+type PickLead = { id: string; name: string; email: string; city: string | null; countryCode: string; partnerId: string | null; deal: { id: string; stage: string } | null };
 
-function LeadPicker({ onSaved }: { onSaved: (d: ClientDeal) => void }) {
+/** Pick one or more free leads: they go straight to the board as "Lead"
+ * (qualification happens later, on the card). */
+function LeadPicker({ onAdded }: { onAdded: (d: ClientDeal[]) => void }) {
   const [q, setQ] = useState("");
   const [leads, setLeads] = useState<PickLead[] | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     const t = setTimeout(async () => {
-      const res = await fetch(`/api/partner/leads?${new URLSearchParams({ q: q.trim() })}`);
+      const res = await fetch(`/api/partner/leads?${new URLSearchParams({ q: q.trim(), holder: "free" })}`);
       const json = res.ok ? await res.json() : null;
       if (!cancelled) setLeads(json?.leads ?? []);
     }, 250);
@@ -475,16 +484,26 @@ function LeadPicker({ onSaved }: { onSaved: (d: ClientDeal) => void }) {
     };
   }, [q]);
 
-  async function pick(lead: PickLead) {
-    setBusy(lead.id);
+  function toggle(id: string) {
+    setSelected((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  }
+
+  async function add() {
+    setBusy(true);
     setError(null);
     try {
-      const { deal } = await api("/api/partner/deals", "POST", { leadId: lead.id });
-      onSaved(deal);
+      const res = await api("/api/partner/leads/assign", "POST", { leadIds: [...selected] });
+      if (!res.added) throw new Error("Esses leads já foram pegos por outra pessoa. Atualize a lista.");
+      onAdded(res.deals);
     } catch (e) {
       setError((e as Error).message);
     } finally {
-      setBusy(null);
+      setBusy(false);
     }
   }
 
@@ -492,32 +511,34 @@ function LeadPicker({ onSaved }: { onSaved: (d: ClientDeal) => void }) {
     <div className="mt-5">
       <div className="relative">
         <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft" />
-        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar lead por nome, e-mail ou cidade" className={`${inputCls} pl-9`} />
+        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar lead livre por nome, e-mail ou cidade" className={`${inputCls} pl-9`} />
       </div>
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
       <ul className="mt-3 max-h-80 divide-y divide-border overflow-y-auto rounded-lg border border-border bg-panel">
         {leads === null && <li className="p-4 text-sm text-ink-soft">Carregando…</li>}
-        {leads?.length === 0 && <li className="p-4 text-sm text-ink-soft">Nenhum lead encontrado.</li>}
+        {leads?.length === 0 && <li className="p-4 text-sm text-ink-soft">Nenhum lead livre encontrado.</li>}
         {leads?.map((l) => (
-          <li key={l.id} className="flex items-center justify-between gap-3 px-3 py-2.5">
-            <div className="min-w-0">
-              <p className="truncate text-sm text-ink">{l.name}</p>
-              <p className="truncate text-xs text-ink-soft">{[l.email, l.city, countryName(l.countryCode)].filter(Boolean).join(" · ")}</p>
-            </div>
-            {l.deal ? (
-              <span className="shrink-0 text-xs text-ink-soft">{stageLabel(l.deal.stage)}</span>
-            ) : (
-              <button
-                onClick={() => pick(l)}
-                disabled={busy === l.id}
-                className="shrink-0 rounded-full border border-border px-3 py-1 text-xs text-ink hover:border-amber hover:text-amber disabled:opacity-50"
-              >
-                {busy === l.id ? "…" : "Usar"}
-              </button>
-            )}
+          <li key={l.id}>
+            <label className={`flex cursor-pointer items-center gap-3 px-3 py-2.5 ${selected.has(l.id) ? "bg-amber/5" : ""}`}>
+              <input type="checkbox" checked={selected.has(l.id)} onChange={() => toggle(l.id)} className="accent-amber" />
+              <span className="min-w-0">
+                <span className="block truncate text-sm text-ink">{l.name}</span>
+                <span className="block truncate text-xs text-ink-soft">{[l.email, l.city, countryName(l.countryCode)].filter(Boolean).join(" · ")}</span>
+              </span>
+            </label>
           </li>
         ))}
       </ul>
+      <div className="mt-4 flex items-center justify-between gap-3">
+        <span className="text-sm text-ink-soft">{selected.size} selecionado(s)</span>
+        <button
+          onClick={add}
+          disabled={busy || selected.size === 0}
+          className="inline-flex items-center gap-2 rounded-full bg-navy px-6 py-2.5 text-sm font-medium text-paper hover:bg-navy-soft disabled:opacity-40"
+        >
+          {busy && <Loader2 size={14} className="animate-spin" />} Adicionar como Lead
+        </button>
+      </div>
     </div>
   );
 }

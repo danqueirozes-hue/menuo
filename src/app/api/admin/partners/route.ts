@@ -12,6 +12,7 @@ const createSchema = z.object({
   password: z.string().min(8).max(200),
   phone: z.string().trim().max(60).optional(),
   countries: partnerCountriesSchema.default(""),
+  role: z.enum(["admin", "user"]).default("user"),
 });
 
 /** Admin-only: create a partner (portal login at /parceiros). */
