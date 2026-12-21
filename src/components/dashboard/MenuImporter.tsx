@@ -195,10 +195,11 @@ export function MenuImporter({
     <div className="max-w-xl rounded-2xl border border-border bg-panel p-6">
       {phase === "reading" ? (
         <div>
-          <p className="flex items-center gap-3 text-sm text-ink">
-            <Loader2 size={18} className="animate-spin text-amber" /> {t.reading}
+          <p className="flex items-center gap-3 text-base font-semibold text-ink">
+            <Loader2 size={20} className="shrink-0 animate-spin text-amber" /> {t.reading}
           </p>
-          <p className="mt-3 text-xs text-ink-soft">{t.readingCanLeave}</p>
+          <p className="mt-2 text-sm text-ink">{t.readingStay}</p>
+          <p className="mt-3 text-xs italic text-ink-soft">{t.readingCanLeave}</p>
         </div>
       ) : noneLeft ? (
         <p className="text-sm text-ink-soft">{t.limitReached}</p>

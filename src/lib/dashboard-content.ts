@@ -210,6 +210,7 @@ export type DashboardDict = {
     selected: string;
     start: string;
     reading: string;
+    readingStay: string;
     /** Under the spinner: leaving is fine, the result is kept. */
     readingCanLeave: string;
     /** Builder banner for an import started earlier and not applied yet. */
@@ -454,8 +455,9 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       hint: "One PDF or up to 4 photos (JPG, PNG). Clear, straight photos work best.",
       selected: "{count} file(s) selected",
       start: "Read my menu",
-      reading: "Reading your menu… this usually takes about a minute. You can leave this page open.",
-      readingCanLeave: "You can also leave: the result is saved and we'll email you when it's ready.",
+      reading: "Keep this window open — your menu is being imported.",
+      readingStay: "In about a minute you'll review the dishes right here.",
+      readingCanLeave: "If you need to leave, nothing is lost: the result is saved and we'll email you.",
       pendingTitle: "Your imported menu is waiting for you",
       pendingBody: "We read the menu you sent. Review the dishes and add them to your menu with one click.",
       pendingCta: "Review imported menu",
@@ -668,8 +670,9 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       hint: "Um PDF ou até 4 fotografias (JPG, PNG). Fotografias nítidas e direitas dão melhor resultado.",
       selected: "{count} ficheiro(s) selecionado(s)",
       start: "Ler o meu menu",
-      reading: "A ler o seu menu… normalmente demora cerca de um minuto. Pode deixar esta página aberta.",
-      readingCanLeave: "Também pode sair: o resultado fica guardado e avisamos por e-mail quando estiver pronto.",
+      reading: "Mantenha esta janela aberta — o seu menu está a ser importado.",
+      readingStay: "Em cerca de um minuto já revê os pratos aqui mesmo.",
+      readingCanLeave: "Se precisar de sair, não se perde nada: o resultado fica guardado e avisamos por e-mail.",
       pendingTitle: "O seu menu importado está à sua espera",
       pendingBody: "Lemos o menu que enviou. Reveja os pratos e junte-os ao seu menu com um clique.",
       pendingCta: "Rever menu importado",
@@ -882,8 +885,9 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       hint: "Un PDF o fino a 4 foto (JPG, PNG). Foto nitide e dritte danno risultati migliori.",
       selected: "{count} file selezionati",
       start: "Leggi il mio menu",
-      reading: "Stiamo leggendo il tuo menu… di solito ci vuole circa un minuto. Puoi lasciare aperta questa pagina.",
-      readingCanLeave: "Puoi anche uscire: il risultato resta salvato e ti avvisiamo via email quando è pronto.",
+      reading: "Tieni aperta questa finestra — il tuo menu è in fase di importazione.",
+      readingStay: "Tra circa un minuto potrai rivedere i piatti proprio qui.",
+      readingCanLeave: "Se devi uscire, non si perde nulla: il risultato resta salvato e ti avvisiamo via email.",
       pendingTitle: "Il tuo menu importato ti aspetta",
       pendingBody: "Abbiamo letto il menu che ci hai inviato. Controlla i piatti e aggiungili al tuo menu con un clic.",
       pendingCta: "Controlla il menu importato",
@@ -1096,8 +1100,9 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       hint: "Un PDF o hasta 4 fotos (JPG, PNG). Las fotos nítidas y rectas dan mejor resultado.",
       selected: "{count} archivo(s) seleccionado(s)",
       start: "Leer mi menú",
-      reading: "Leyendo tu menú… normalmente tarda alrededor de un minuto. Puedes dejar esta página abierta.",
-      readingCanLeave: "También puedes salir: el resultado se guarda y te avisamos por e-mail cuando esté listo.",
+      reading: "Mantén esta ventana abierta — tu menú se está importando.",
+      readingStay: "En alrededor de un minuto revisarás los platos aquí mismo.",
+      readingCanLeave: "Si necesitas salir, no se pierde nada: el resultado se guarda y te avisamos por e-mail.",
       pendingTitle: "Tu menú importado te está esperando",
       pendingBody: "Hemos leído la carta que enviaste. Revisa los platos y añádelos a tu menú con un clic.",
       pendingCta: "Revisar menú importado",
