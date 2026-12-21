@@ -7,42 +7,42 @@ const SEO: Record<SiteLocale, { title: string; description: string; ogAlt: strin
   en: {
     title: "Multilingual QR code digital menu for restaurants · MENUO",
     description:
-      "Turn your menu into a digital menu in 21 languages with one QR code. EU allergens included, no app. Try it free for 14 days.",
+      "Turn your menu into a digital menu in 22 languages with one QR code. EU allergens included, no app. Try it free for 14 days.",
     ogAlt: "MENUO table card with a QR code on a restaurant table in the Tuscan countryside",
     ogLocale: "en_GB",
   },
   it: {
     title: "Menu digitale multilingue con QR code per ristoranti · MENUO",
     description:
-      "Trasforma il tuo menu in un menu digitale in 21 lingue con un solo QR code. Allergeni UE inclusi, senza app. Prova gratis 14 giorni.",
+      "Trasforma il tuo menu in un menu digitale in 22 lingue con un solo QR code. Allergeni UE inclusi, senza app. Prova gratis 14 giorni.",
     ogAlt: "Segnaposto MENUO con QR code sul tavolo di un ristorante nella campagna toscana",
     ogLocale: "it_IT",
   },
   pt: {
     title: "Menu digital multilingue com QR code para restaurantes · MENUO",
     description:
-      "Transforme o seu menu num menu digital em 21 idiomas com um só QR code. Alergénios da UE incluídos, sem app. Experimente grátis durante 14 dias.",
+      "Transforme o seu menu num menu digital em 22 idiomas com um só QR code. Alergénios da UE incluídos, sem app. Experimente grátis durante 14 dias.",
     ogAlt: "Suporte de mesa MENUO com QR code numa mesa de restaurante no campo toscano",
     ogLocale: "pt_PT",
   },
   es: {
     title: "Carta digital multilingüe con código QR para restaurantes · MENUO",
     description:
-      "Convierte tu carta en una carta digital en 21 idiomas con un solo código QR. Alérgenos de la UE incluidos, sin app. Pruébalo gratis 14 días.",
+      "Convierte tu carta en una carta digital en 22 idiomas con un solo código QR. Alérgenos de la UE incluidos, sin app. Pruébalo gratis 14 días.",
     ogAlt: "Soporte de mesa MENUO con código QR en la mesa de un restaurante en la campiña toscana",
     ogLocale: "es_ES",
   },
   fr: {
     title: "Menu digital multilingue avec QR code pour restaurants · MENUO",
     description:
-      "Transformez votre carte en menu digital en 21 langues avec un seul QR code. Allergènes UE inclus, sans application. Essai gratuit de 14 jours.",
+      "Transformez votre carte en menu digital en 22 langues avec un seul QR code. Allergènes UE inclus, sans application. Essai gratuit de 14 jours.",
     ogAlt: "Chevalet MENUO avec QR code sur une table de restaurant dans la campagne toscane",
     ogLocale: "fr_FR",
   },
   de: {
     title: "Mehrsprachige digitale Speisekarte mit QR-Code für Restaurants · MENUO",
     description:
-      "Machen Sie Ihre Speisekarte zur digitalen Karte in 21 Sprachen – mit einem einzigen QR-Code. EU-Allergene inklusive, ohne App. 14 Tage kostenlos testen.",
+      "Machen Sie Ihre Speisekarte zur digitalen Karte in 22 Sprachen – mit einem einzigen QR-Code. EU-Allergene inklusive, ohne App. 14 Tage kostenlos testen.",
     ogAlt: "MENUO-Tischaufsteller mit QR-Code auf einem Restauranttisch in der toskanischen Landschaft",
     ogLocale: "de_DE",
   },

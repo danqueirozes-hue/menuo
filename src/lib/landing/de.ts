@@ -9,7 +9,7 @@ export const de: LandingDict = {
     titlePlain: "Eine Speisekarte.",
     titleHighlight: "Jede Sprache.",
     subtitle:
-      "Laden Sie ein Foto oder PDF Ihrer Speisekarte hoch: In wenigen Minuten wird daraus eine digitale Karte in 21 Sprachen, mit korrekt ausgewiesenen Allergenen. Internationale Gäste scannen einen QR-Code und lesen alles in ihrer Sprache – ganz ohne App.",
+      "Laden Sie ein Foto oder PDF Ihrer Speisekarte hoch: In wenigen Minuten wird daraus eine digitale Karte in 22 Sprachen, mit korrekt ausgewiesenen Allergenen. Internationale Gäste scannen einen QR-Code und lesen alles in ihrer Sprache – ganz ohne App.",
     cta2: "Live-Demo ansehen",
     trust: ["14 Tage kostenlos", "Keine App für Gäste", "Jederzeit kündbar"],
     imageAlt: "MENUO-Tischaufsteller mit QR-Code auf einem Restauranttisch in der toskanischen Landschaft",
@@ -47,7 +47,7 @@ export const de: LandingDict = {
     ],
   },
   how: {
-    title: "Von der Papierkarte zur Karte in 21 Sprachen – in drei Schritten",
+    title: "Von der Papierkarte zur Karte in 22 Sprachen – in drei Schritten",
     steps: [
       { title: "Foto oder PDF hochladen", description: "Künstliche Intelligenz erkennt Rubriken, Gerichte und Preise." },
       {
@@ -57,7 +57,7 @@ export const de: LandingDict = {
       },
       {
         title: "Gäste wählen ihre Sprache",
-        description: "Sie scannen den QR-Code, wählen eine von 21 Sprachen und lesen die Karte.",
+        description: "Sie scannen den QR-Code, wählen eine von 22 Sprachen und lesen die Karte.",
       },
     ],
     note: "Preise und Tagesgerichte aktualisieren Sie mit einer einzigen Änderung – in allen Sprachen.",
@@ -73,13 +73,13 @@ export const de: LandingDict = {
       { lang: "ES", text: "Tonnarelli con pecorino romano y pimienta negra" },
     ],
   },
-  languagesSection: { title: "21 Sprachen, eine Karte", note: "Weitere folgen." },
+  languagesSection: { title: "22 Sprachen, eine Karte", note: "Weitere folgen." },
   social: { title: "Restaurants wie Ihres nutzen MENUO bereits" },
   pricing: {
     ...PRICING_SHARED.de,
     title: "Wählen Sie den passenden Tarif für Ihr Restaurant",
     subtitle:
-      "Alle Tarife enthalten 21 Sprachen, QR-Codes, PDF-Export, alle 14 EU-Allergene und den KI-Import aus Foto oder PDF.",
+      "Alle Tarife enthalten 22 Sprachen, QR-Codes, PDF-Export, alle 14 EU-Allergene und den KI-Import aus Foto oder PDF.",
     planDesc: {
       essential: "Z. B. Ihre Hauptkarte",
       business: "Z. B. Mittag, Abend und Weinkarte",

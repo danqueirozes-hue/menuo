@@ -9,7 +9,7 @@ import {
 import { countPendingTranslations } from "@/lib/translation-progress";
 
 // Publishing itself is instant — it just flips a flag once the menu has
-// content and an active plan. Translating into 21 languages is separate,
+// content and an active plan. Translating into 22 languages is separate,
 // bounded, repeatable work handled by POST /api/publish/translate so a
 // single request never has to carry the whole menu's translation load (see
 // src/lib/translation-progress.ts for why that matters at scale).

@@ -10,7 +10,7 @@ export const en: LandingDict = {
     titlePlain: "One menu.",
     titleHighlight: "Every language.",
     subtitle:
-      "Upload a photo or PDF of your menu: in minutes it becomes a digital menu in 21 languages, with allergens fully covered. Foreign guests scan one QR code and read everything in their own language, no app needed.",
+      "Upload a photo or PDF of your menu: in minutes it becomes a digital menu in 22 languages, with allergens fully covered. Foreign guests scan one QR code and read everything in their own language, no app needed.",
     cta2: "Try the live demo",
     trust: ["14 days free", "No app for guests", "Cancel anytime"],
     imageAlt: "MENUO table card with a QR code on a restaurant table in the Tuscan countryside",
@@ -46,14 +46,14 @@ export const en: LandingDict = {
     ],
   },
   how: {
-    title: "From paper menu to a 21-language menu in three steps",
+    title: "From paper menu to a 22-language menu in three steps",
     steps: [
       { title: "Upload a photo or PDF", description: "AI recognises sections, dishes and prices." },
       {
         title: "Review and publish",
         description: "Edit anything, add photos and download a print-ready QR code for tables, windows or receipts.",
       },
-      { title: "Guests choose their language", description: "They scan the QR, pick one of 21 languages and read the menu." },
+      { title: "Guests choose their language", description: "They scan the QR, pick one of 22 languages and read the menu." },
     ],
     note: "Prices and daily specials update with one edit, in every language.",
   },
@@ -68,12 +68,12 @@ export const en: LandingDict = {
       { lang: "ES", text: "Tonnarelli con pecorino romano y pimienta negra" },
     ],
   },
-  languagesSection: { title: "21 languages, one menu", note: "More coming soon." },
+  languagesSection: { title: "22 languages, one menu", note: "More coming soon." },
   social: { title: "Already used by restaurants like yours" },
   pricing: {
     ...PRICING_SHARED.en,
     title: "Pick the plan that fits your restaurant",
-    subtitle: "Every plan includes 21 languages, QR codes, PDF export, all 14 EU allergens and AI import from photo or PDF.",
+    subtitle: "Every plan includes 22 languages, QR codes, PDF export, all 14 EU allergens and AI import from photo or PDF.",
     planDesc: {
       essential: "E.g. your main menu",
       business: "E.g. lunch, dinner and wine list",

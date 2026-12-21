@@ -42,6 +42,7 @@ export const ALLERGEN_LABELS: Record<string, AllergenLabels> = {
   fr: labels(["Gluten", "Crustacés", "Œufs", "Poisson", "Arachides", "Soja", "Lait", "Fruits à coque", "Céleri", "Moutarde", "Sésame", "Sulfites", "Lupin", "Mollusques"]),
   de: labels(["Gluten", "Krebstiere", "Eier", "Fisch", "Erdnüsse", "Soja", "Milch", "Schalenfrüchte", "Sellerie", "Senf", "Sesam", "Sulfite", "Lupinen", "Weichtiere"]),
   es: labels(["Gluten", "Crustáceos", "Huevos", "Pescado", "Cacahuetes", "Soja", "Leche", "Frutos de cáscara", "Apio", "Mostaza", "Sésamo", "Sulfitos", "Altramuces", "Moluscos"]),
+  ca: labels(["Gluten", "Crustacis", "Ous", "Peix", "Cacauets", "Soja", "Llet", "Fruits de closca", "Api", "Mostassa", "Sèsam", "Sulfits", "Tramussos", "Mol·luscs"]),
   it: labels(["Glutine", "Crostacei", "Uova", "Pesce", "Arachidi", "Soia", "Latte", "Frutta a guscio", "Sedano", "Senape", "Sesamo", "Solfiti", "Lupini", "Molluschi"]),
   pt: labels(["Glúten", "Crustáceos", "Ovos", "Peixe", "Amendoins", "Soja", "Leite", "Frutos de casca rija", "Aipo", "Mostarda", "Sésamo", "Sulfitos", "Tremoço", "Moluscos"]),
   "pt-BR": labels(["Glúten", "Crustáceos", "Ovos", "Peixe", "Amendoim", "Soja", "Leite", "Castanhas e nozes", "Aipo", "Mostarda", "Gergelim", "Sulfitos", "Tremoço", "Moluscos"]),

@@ -1,5 +1,5 @@
 // Small guest-facing UI strings for the public menu (filter button, empty
-// state), localized across the 21 supported languages.
+// state), localized across the 22 supported languages.
 type BaseKey = "filterLabel" | "clearFilters" | "noMatches";
 type AllergenUiKey =
   | "avoidPrompt"
@@ -18,6 +18,7 @@ const ALLERGEN_UI: Record<string, string[]> = {
   fr: ["Touchez ce que vous devez éviter :", "Afficher uniquement :", "Aucun allergène déclaré", "Allergènes non confirmés — demandez au personnel", "Allergies et régime", "Allergies", "Voir {count} plats", "À éviter :"],
   de: ["Tippen Sie an, was Sie meiden müssen:", "Nur anzeigen:", "Keine deklarierten Allergene", "Allergene nicht bestätigt – bitte beim Personal nachfragen", "Allergien & Ernährung", "Allergien", "{count} Gerichte anzeigen", "Ohne:"],
   es: ["Toca lo que necesitas evitar:", "Mostrar solo:", "Sin alérgenos declarados", "Alérgenos sin confirmar: consulta al personal", "Alergias y dieta", "Alergias", "Ver {count} platos", "Evitando:"],
+  ca: ["Toca el que has d'evitar:", "Mostra només:", "Sense al·lèrgens declarats", "Al·lèrgens sense confirmar: pregunta al personal", "Al·lèrgies i dieta", "Al·lèrgies", "Veure {count} plats", "Evitant:"],
   it: ["Tocca ciò che devi evitare:", "Mostra solo:", "Nessun allergene dichiarato", "Allergeni non confermati: chiedi al personale", "Allergie e dieta", "Allergie", "Mostra {count} piatti", "Da evitare:"],
   pt: ["Toque no que precisa de evitar:", "Mostrar apenas:", "Sem alergénios declarados", "Alergénios não confirmados — pergunte ao empregado", "Alergias e dieta", "Alergias", "Ver {count} pratos", "A evitar:"],
   "pt-BR": ["Toque no que você precisa evitar:", "Mostrar apenas:", "Sem alérgenos declarados", "Alérgenos não confirmados — pergunte ao garçom", "Alergias e dieta", "Alergias", "Ver {count} pratos", "Evitando:"],
@@ -53,6 +54,7 @@ export const MENU_STRINGS: Record<string, Record<BaseKey, string>> = {
   fr: { filterLabel: "Filtrer", clearFilters: "Effacer les filtres", noMatches: "Aucun plat ne correspond à vos filtres." },
   de: { filterLabel: "Filtern", clearFilters: "Filter zurücksetzen", noMatches: "Keine Gerichte entsprechen Ihren Filtern." },
   es: { filterLabel: "Filtrar", clearFilters: "Borrar filtros", noMatches: "Ningún plato coincide con tus filtros." },
+  ca: { filterLabel: "Filtrar", clearFilters: "Esborrar filtres", noMatches: "Cap plat coincideix amb els teus filtres." },
   it: { filterLabel: "Filtra", clearFilters: "Cancella filtri", noMatches: "Nessun piatto corrisponde ai filtri." },
   pt: { filterLabel: "Filtrar", clearFilters: "Limpar filtros", noMatches: "Nenhum prato corresponde aos filtros." },
   "pt-BR": { filterLabel: "Filtrar", clearFilters: "Limpar filtros", noMatches: "Nenhum prato corresponde aos filtros." },

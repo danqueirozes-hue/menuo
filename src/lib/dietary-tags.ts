@@ -40,6 +40,7 @@ export const DIETARY_LABELS: Record<string, Record<DietaryKey, string>> = {
   fr: { isVegetarian: "Végétarien", isVegan: "Végan", isGlutenFree: "Sans gluten", hasSeafood: "Contient des fruits de mer", isSpecialty: "Spécialité du chef", isNew: "Nouveau" },
   de: { isVegetarian: "Vegetarisch", isVegan: "Vegan", isGlutenFree: "Glutenfrei", hasSeafood: "Enthält Meeresfrüchte", isSpecialty: "Spezialität des Hauses", isNew: "Neu" },
   es: { isVegetarian: "Vegetariano", isVegan: "Vegano", isGlutenFree: "Sin gluten", hasSeafood: "Contiene marisco", isSpecialty: "Especialidad de la casa", isNew: "Nuevo" },
+  ca: { isVegetarian: "Vegetarià", isVegan: "Vegà", isGlutenFree: "Sense gluten", hasSeafood: "Conté marisc", isSpecialty: "Especialitat de la casa", isNew: "Novetat" },
   it: { isVegetarian: "Vegetariano", isVegan: "Vegano", isGlutenFree: "Senza glutine", hasSeafood: "Contiene frutti di mare", isSpecialty: "Specialità dello chef", isNew: "Novità" },
   pt: { isVegetarian: "Vegetariano", isVegan: "Vegano", isGlutenFree: "Sem glúten", hasSeafood: "Contém frutos do mar", isSpecialty: "Especialidade da casa", isNew: "Novidade" },
   "pt-BR": { isVegetarian: "Vegetariano", isVegan: "Vegano", isGlutenFree: "Sem glúten", hasSeafood: "Contém frutos do mar", isSpecialty: "Especialidade da casa", isNew: "Novidade" },

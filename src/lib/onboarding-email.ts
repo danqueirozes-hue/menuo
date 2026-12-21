@@ -35,7 +35,7 @@ const TEXT: Record<
     signoff: "See you soon,",
     team: "The MENUO team",
     questions: "Any questions? Just reply to this email — a real person will answer.",
-    translations: "The translations into 21 languages are automatic: you write the menu once, in your own language.",
+    translations: "The translations into 22 languages are automatic: you write the menu once, in your own language.",
     dateLocale: "en-GB",
     empty: {
       subject: "Your MENUO menu is 5 minutes away",
@@ -84,7 +84,7 @@ const TEXT: Record<
     signoff: "Até breve,",
     team: "A equipa MENUO",
     questions: "Alguma dúvida? Basta responder a este e-mail — quem responde é uma pessoa.",
-    translations: "As traduções para 21 idiomas são automáticas: escreve o menu uma vez, no seu idioma.",
+    translations: "As traduções para 22 idiomas são automáticas: escreve o menu uma vez, no seu idioma.",
     dateLocale: "pt-PT",
     empty: {
       subject: "O seu menu MENUO está a 5 minutos de ficar pronto",
@@ -133,7 +133,7 @@ const TEXT: Record<
     signoff: "A presto,",
     team: "Il team MENUO",
     questions: "Hai domande? Rispondi pure a questa e-mail: ti risponde una persona vera.",
-    translations: "Le traduzioni in 21 lingue sono automatiche: scrivi il menu una sola volta, nella tua lingua.",
+    translations: "Le traduzioni in 22 lingue sono automatiche: scrivi il menu una sola volta, nella tua lingua.",
     dateLocale: "it-IT",
     empty: {
       subject: "Mancano 5 minuti al tuo menu MENUO",
@@ -182,7 +182,7 @@ const TEXT: Record<
     signoff: "¡Hasta pronto!",
     team: "El equipo de MENUO",
     questions: "¿Alguna duda? Responde a este e-mail: te contestará una persona.",
-    translations: "Las traducciones a 21 idiomas son automáticas: escribes el menú una sola vez, en tu idioma.",
+    translations: "Las traducciones a 22 idiomas son automáticas: escribes el menú una sola vez, en tu idioma.",
     dateLocale: "es-ES",
     empty: {
       subject: "Tu menú MENUO está a 5 minutos de estar listo",

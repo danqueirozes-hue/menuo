@@ -87,6 +87,8 @@ export type BuilderLocale = "en" | "pt" | "it" | "es";
 /** Dashboard UI language for a menu written in `sourceLanguage`. */
 export function builderLocale(sourceLanguage: string | null | undefined): BuilderLocale {
   if (sourceLanguage === "pt-BR") return "pt";
+  // Catalan writers read Spanish fluently; a full Catalan dashboard is not worth it.
+  if (sourceLanguage === "ca") return "es";
   return sourceLanguage === "pt" || sourceLanguage === "it" || sourceLanguage === "es" ? sourceLanguage : "en";
 }
 

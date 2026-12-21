@@ -7,7 +7,7 @@ import { TranslationProgress } from "@/components/dashboard/TranslationProgress"
 import { useTranslationRunner } from "@/components/dashboard/useTranslationRunner";
 import type { DashboardDict } from "@/lib/dashboard-content";
 
-/** Onboarding step 3: one button translates the whole menu into 21 languages. */
+/** Onboarding step 3: one button translates the whole menu into 22 languages. */
 export function TranslateStep({
   menuId,
   pending,
