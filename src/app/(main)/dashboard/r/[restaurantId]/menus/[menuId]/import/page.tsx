@@ -2,12 +2,12 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { requireOwnedRestaurant, requireOwnedMenu } from "@/lib/session";
+import { requireOwnedRestaurant, requireOwnedMenu, getSubscription, getEffectiveLimits } from "@/lib/session";
 import { MenuStepsHeader } from "@/components/dashboard/MenuSteps";
 import { isNetlifyRuntime } from "@/lib/runtime";
 import { allergenLabels } from "@/lib/allergens";
 import { getDashboardContent } from "@/lib/dashboard-content";
-import { MENU_IMPORT_LIMIT } from "@/lib/menu-import";
+import { menuImportLimit } from "@/lib/menu-import";
 import { MenuImporter } from "@/components/dashboard/MenuImporter";
 
 export default async function MenuImportPage({
@@ -19,9 +19,10 @@ export default async function MenuImportPage({
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
 
-  const [restaurant, user] = await Promise.all([
+  const [restaurant, user, subscription] = await Promise.all([
     requireOwnedRestaurant(restaurantId, session.user.id),
     prisma.user.findUnique({ where: { id: session.user.id }, select: { isAdmin: true, menuImportCount: true } }),
+    getSubscription(session.user.id),
   ]);
   const menu = restaurant?.menus.find((m) => m.id === menuId);
   if (!restaurant || !menu || !user) notFound();
@@ -45,7 +46,7 @@ export default async function MenuImportPage({
           menuId={menuId}
           builderHref={builderHref}
           available={Boolean(process.env.ANTHROPIC_API_KEY) && isNetlifyRuntime()}
-          remaining={user.isAdmin ? null : Math.max(0, MENU_IMPORT_LIMIT - user.menuImportCount)}
+          remaining={user.isAdmin ? null : Math.max(0, menuImportLimit(getEffectiveLimits(subscription)) - user.menuImportCount)}
           currency={restaurant.currency}
           allergenNames={allergenLabels(menu.defaultLanguage)}
           resumeJobId={menu.pendingImportJobId}

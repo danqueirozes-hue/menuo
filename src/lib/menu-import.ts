@@ -4,8 +4,15 @@ import { ALLERGEN_KEYS } from "./allergens";
 // Shared by the Next.js routes and netlify/functions/menu-import-background
 // (which bundles this file directly), so: relative imports only, no "@/".
 
-/** Imports per account (admins are unlimited). */
+/** Imports for an account with no active plan (admins are unlimited). */
 export const MENU_IMPORT_LIMIT = 3;
+
+/** Imports allowed for the plan in force: two per menu the plan allows (so
+ * every menu can be imported and redone once), never below the free
+ * allowance. Essential 3, Business 6, Hospitality 20, Multi-location 50. */
+export function menuImportLimit(limits: { maxEstablishments: number; maxMenusPerEstablishment: number }): number {
+  return Math.max(MENU_IMPORT_LIMIT, limits.maxEstablishments * limits.maxMenusPerEstablishment * 2);
+}
 /** Netlify caps function request bodies at ~6 MB; photos are downscaled
  * client-side, so this mostly bounds PDFs. */
 export const MENU_IMPORT_MAX_BYTES = 5 * 1024 * 1024;

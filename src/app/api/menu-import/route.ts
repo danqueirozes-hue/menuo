@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUserId } from "@/lib/session";
+import { getCurrentUserId, getSubscription, getEffectiveLimits } from "@/lib/session";
 import { isNetlifyRuntime } from "@/lib/runtime";
 import { cronKey } from "@/lib/cron-auth";
 import { clearPendingImport } from "@/lib/menu-import-apply";
 import {
-  MENU_IMPORT_LIMIT,
+  menuImportLimit,
   MENU_IMPORT_MAX_BYTES,
   MENU_IMPORT_MAX_FILES,
   MENU_IMPORT_STORE,
@@ -28,14 +28,15 @@ export async function POST(req: Request) {
   const menuId = String(form.get("menuId") ?? "");
   const files = form.getAll("files").filter((f): f is File => f instanceof File);
 
-  const [user, menu] = await Promise.all([
+  const [user, menu, subscription] = await Promise.all([
     prisma.user.findUnique({ where: { id: userId }, select: { isAdmin: true, menuImportCount: true } }),
     prisma.menu.findUnique({ where: { id: menuId }, select: { restaurant: { select: { ownerId: true } } } }),
+    getSubscription(userId),
   ]);
   if (!user || !menu || menu.restaurant.ownerId !== userId) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
-  if (!user.isAdmin && user.menuImportCount >= MENU_IMPORT_LIMIT) {
+  if (!user.isAdmin && user.menuImportCount >= menuImportLimit(getEffectiveLimits(subscription))) {
     return NextResponse.json({ error: "limit" }, { status: 429 });
   }
 
