@@ -79,7 +79,6 @@ async function translateWithAzure(
 // DeepL's plain "PT" is only kept for backward compatibility and is
 // documented as an "unspecified variant" — not reliably PT-PT. MENUO's
 // Portuguese output should always be the explicit Portugal variant.
-const DEEPL_UNSUPPORTED = new Set(["ca"]);
 const DEEPL_LANG_OVERRIDES: Record<string, string> = { pt: "PT-PT", "pt-BR": "PT-BR" };
 
 async function translateWithDeepL(
@@ -175,9 +174,6 @@ export async function translateText(
   if (!text.trim()) return { text, translated: false };
 
   for (const provider of configuredProviders()) {
-    // Languages DeepL does not cover go straight to the next provider
-    // instead of paying a failed round trip per text.
-    if (provider.name === "DeepL" && DEEPL_UNSUPPORTED.has(targetLang)) continue;
     try {
       return { text: await provider.run(text, targetLang), translated: true };
     } catch (err) {
