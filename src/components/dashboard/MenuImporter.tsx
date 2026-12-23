@@ -11,6 +11,9 @@ import type { ImportedMenu } from "@/lib/menu-import";
 
 const MAX_FILES = 4;
 const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_PDF_BYTES = 20 * 1024 * 1024;
+// Pieces a large PDF is sent in (each under Netlify's ~6 MB request cap).
+const CHUNK_BYTES = 4 * 1024 * 1024;
 const POLL_MS = 3000;
 
 type Phase = "pick" | "reading" | "review" | "applying";
@@ -79,12 +82,33 @@ export function MenuImporter({
   async function start() {
     setError(null);
     const prepared = await Promise.all(files.map((f) => (f.type.startsWith("image/") ? resizeImageForUpload(f) : f)));
-    if (prepared.reduce((n, f) => n + f.size, 0) > MAX_BYTES) return setError(t.tooLarge);
+    const pdf = prepared.length === 1 && prepared[0].type === "application/pdf" ? prepared[0] : null;
+    const total = prepared.reduce((n, f) => n + f.size, 0);
+    if (total > (pdf ? MAX_PDF_BYTES : MAX_BYTES)) return setError(t.tooLarge);
 
     const body = new FormData();
     body.append("menuId", menuId);
-    prepared.forEach((f) => body.append("files", f));
     setPhase("reading");
+    if (pdf && pdf.size > CHUNK_BYTES) {
+      // Large PDF: upload it in pieces first, then start the import by id.
+      const uploadId = crypto.randomUUID();
+      const count = Math.ceil(pdf.size / CHUNK_BYTES);
+      for (let i = 0; i < count; i++) {
+        const part = new FormData();
+        part.append("uploadId", uploadId);
+        part.append("index", String(i));
+        part.append("chunk", pdf.slice(i * CHUNK_BYTES, (i + 1) * CHUNK_BYTES), "chunk");
+        const r = await fetch("/api/menu-import/chunk", { method: "POST", body: part });
+        if (!r.ok) {
+          setPhase("pick");
+          return setError(r.status === 413 ? t.tooLarge : t.failed);
+        }
+      }
+      body.append("uploadId", uploadId);
+      body.append("uploadChunks", String(count));
+    } else {
+      prepared.forEach((f) => body.append("files", f));
+    }
     const res = await fetch("/api/menu-import", { method: "POST", body });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {

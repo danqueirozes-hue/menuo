@@ -8,6 +8,9 @@ import { clearPendingImport } from "@/lib/menu-import-apply";
 import {
   menuImportLimit,
   MENU_IMPORT_MAX_BYTES,
+  MENU_IMPORT_MAX_CHUNKS,
+  MENU_IMPORT_MAX_PDF_BYTES,
+  menuImportChunkKey,
   MENU_IMPORT_MAX_FILES,
   MENU_IMPORT_STORE,
   MENU_IMPORT_TYPES,
@@ -27,6 +30,11 @@ export async function POST(req: Request) {
   const form = await req.formData();
   const menuId = String(form.get("menuId") ?? "");
   const files = form.getAll("files").filter((f): f is File => f instanceof File);
+  // A large PDF arrives beforehand in pieces (see /api/menu-import/chunk);
+  // this request then only names the upload.
+  const uploadId = String(form.get("uploadId") ?? "");
+  const uploadChunks = Number(form.get("uploadChunks") ?? 0);
+  const chunked = Boolean(uploadId);
 
   const [user, menu, subscription] = await Promise.all([
     prisma.user.findUnique({ where: { id: userId }, select: { isAdmin: true, menuImportCount: true } }),
@@ -40,6 +48,32 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "limit" }, { status: 429 });
   }
 
+  const { getStore } = await import("@netlify/blobs");
+  const store = getStore({ name: MENU_IMPORT_STORE, consistency: "strong" });
+
+  let pdfFromChunks: Uint8Array | null = null;
+  if (chunked) {
+    if (!/^[0-9a-f-]{36}$/.test(uploadId) || !Number.isInteger(uploadChunks) || uploadChunks < 1 || uploadChunks > MENU_IMPORT_MAX_CHUNKS) {
+      return NextResponse.json({ error: "invalid" }, { status: 400 });
+    }
+    const keys = Array.from({ length: uploadChunks }, (_, i) => menuImportChunkKey(userId, uploadId, i));
+    const parts = await Promise.all(keys.map((k) => store.get(k, { type: "arrayBuffer" })));
+    await Promise.all(keys.map((k) => store.delete(k).catch(() => {})));
+    if (parts.some((p) => !p)) return NextResponse.json({ error: "failed" }, { status: 400 });
+    const size = parts.reduce((n, p) => n + p!.byteLength, 0);
+    if (size > MENU_IMPORT_MAX_PDF_BYTES) return NextResponse.json({ error: "too_large" }, { status: 413 });
+    pdfFromChunks = new Uint8Array(size);
+    let offset = 0;
+    for (const p of parts) {
+      pdfFromChunks.set(new Uint8Array(p!), offset);
+      offset += p!.byteLength;
+    }
+    // Only a real PDF is accepted this way ("%PDF" header).
+    if (String.fromCharCode(...pdfFromChunks.subarray(0, 4)) !== "%PDF") {
+      return NextResponse.json({ error: "invalid" }, { status: 400 });
+    }
+  }
+
   const totalBytes = files.reduce((n, f) => n + f.size, 0);
   const types = files.map((f) => f.type);
   const pdfs = types.filter((t) => t === "application/pdf").length;
@@ -48,22 +82,26 @@ export async function POST(req: Request) {
     files.length <= MENU_IMPORT_MAX_FILES &&
     types.every((t) => (MENU_IMPORT_TYPES as readonly string[]).includes(t)) &&
     (pdfs === 0 || files.length === 1);
-  if (!valid) return NextResponse.json({ error: "invalid" }, { status: 400 });
-  if (totalBytes > MENU_IMPORT_MAX_BYTES) return NextResponse.json({ error: "too_large" }, { status: 413 });
+  if (!pdfFromChunks && !valid) return NextResponse.json({ error: "invalid" }, { status: 400 });
+  if (!pdfFromChunks && totalBytes > MENU_IMPORT_MAX_BYTES) {
+    return NextResponse.json({ error: "too_large" }, { status: 413 });
+  }
 
-  const { getStore } = await import("@netlify/blobs");
-  const store = getStore({ name: MENU_IMPORT_STORE, consistency: "strong" });
   const jobId = randomUUID();
-  await Promise.all(
-    files.map(async (f, i) =>
-      store.set(`${jobId}/file-${i}`, await f.arrayBuffer(), { metadata: { contentType: f.type } })
-    )
-  );
+  if (pdfFromChunks) {
+    await store.set(`${jobId}/file-0`, pdfFromChunks.buffer as ArrayBuffer, { metadata: { contentType: "application/pdf" } });
+  } else {
+    await Promise.all(
+      files.map(async (f, i) =>
+        store.set(`${jobId}/file-${i}`, await f.arrayBuffer(), { metadata: { contentType: f.type } })
+      )
+    );
+  }
   const job: MenuImportJob = {
     status: "pending",
     userId,
     menuId,
-    fileCount: files.length,
+    fileCount: pdfFromChunks ? 1 : files.length,
     createdAt: new Date().toISOString(),
   };
   await store.setJSON(`${jobId}/job`, job);

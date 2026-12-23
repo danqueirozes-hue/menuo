@@ -16,6 +16,17 @@ export function menuImportLimit(limits: { maxEstablishments: number; maxMenusPer
 /** Netlify caps function request bodies at ~6 MB; photos are downscaled
  * client-side, so this mostly bounds PDFs. */
 export const MENU_IMPORT_MAX_BYTES = 5 * 1024 * 1024;
+/** A PDF may be larger (scanned menus often are): the browser sends it in
+ * MENU_IMPORT_CHUNK_BYTES pieces (each well under Netlify's ~6 MB request
+ * cap) and /api/menu-import joins them. 20 MB keeps the base64 request to
+ * Claude (~27 MB) under the API's 32 MB limit. */
+export const MENU_IMPORT_MAX_PDF_BYTES = 20 * 1024 * 1024;
+export const MENU_IMPORT_CHUNK_BYTES = 4 * 1024 * 1024;
+export const MENU_IMPORT_MAX_CHUNKS = Math.ceil(MENU_IMPORT_MAX_PDF_BYTES / MENU_IMPORT_CHUNK_BYTES);
+/** Blob key of one uploaded piece of a large PDF. */
+export function menuImportChunkKey(userId: string, uploadId: string, index: number): string {
+  return `uploads/${userId}/${uploadId}/${index}`;
+}
 export const MENU_IMPORT_MAX_FILES = 4;
 export const MENU_IMPORT_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"] as const;
 export const MENU_IMPORT_STORE = "menu-imports";
