@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { LANGUAGES } from "@/lib/languages";
-import { translateText } from "@/lib/translate";
+import { translateMany } from "@/lib/translate";
 import { mapWithConcurrency } from "@/lib/concurrency";
 
 type MenuWithContent = {
@@ -17,32 +17,24 @@ type MenuWithContent = {
   }[];
 };
 
-// Even 5 concurrent calls turned out to sustain enough request volume to
-// trip DeepL free-tier's rate limit under real usage (not just synthetic
-// stress tests) — a 429 cascade that stalls progress far worse than the
-// concurrency ever saved. Staying low and pacing every call (see
-// TRANSLATE_PACING_MS below) trades peak speed for actually finishing.
-// Raised from 2 to 3 once target languages were split between Azure and
-// DeepL (see PREFERRED_PROVIDER in src/lib/translate.ts): each provider now
-// sees only part of the traffic, so DeepL's share stays below what 2 used
-// to send it, while texts found in the translation memory skip both the
-// provider and the pacing entirely.
-const TRANSLATE_CONCURRENCY = 3;
-// Minimum gap before every DeepL call, on top of concurrency — this bounds
-// the steady-state request rate even if DeepL's real per-second limit is
-// lower than concurrency alone would respect.
+// Texts go to the providers as lists (see translateMany): one batch covers
+// whole languages, and each language costs one or a few requests instead of
+// one request per text. The old one-text-per-request design needed low
+// concurrency plus pacing to stay under DeepL's free-tier rate limit (a 429
+// cascade stalled publishing); with ~50x fewer requests that pressure is
+// gone, so a batch can be much larger and still finish well inside
+// Netlify's ~26s edge timeout.
+const TRANSLATE_CONCURRENCY = 3; // languages translated at the same time
+// Minimum gap before every provider request, on top of concurrency.
 const TRANSLATE_PACING_MS = 200;
 
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-// Confirmed in production: under sustained DeepL throttling, a batch of 20
-// at this pacing/concurrency can take 23-26s — uncomfortably close to
-// Netlify's ~26-30s edge timeout. Smaller batches cost nothing extra now
-// that discovery is a bulk query (see findPendingBatch below), so trade a
-// few more HTTP round trips for real safety margin.
-export const TRANSLATE_BATCH_SIZE = 10;
+/** (entity, language) pairs per call: about three languages of an average
+ * menu, i.e. a handful of provider requests. */
+export const TRANSLATE_BATCH_SIZE = 120;
 
 function targetLanguagesFor(menu: MenuWithContent): string[] {
   return LANGUAGES.map((l) => l.code).filter((code) => code !== menu.defaultLanguage);
@@ -142,33 +134,24 @@ async function findPendingBatch(menu: MenuWithContent, limit: number): Promise<T
 
   const tasks: Task[] = [];
 
-  outer: for (const section of menu.sections) {
-    const done = doneSectionLangs.get(section.id) ?? new Set();
-    for (const lang of targetLanguages) {
+  // Language by language (not entity by entity), so a batch holds whole
+  // languages and each one goes to its provider as a few list requests.
+  outer: for (const lang of targetLanguages) {
+    for (const section of menu.sections) {
       if (tasks.length >= limit) break outer;
-      if (!done.has(lang)) tasks.push({ kind: "section", sectionId: section.id, text: section.name, lang });
-    }
-
-    for (const item of section.items) {
-      const doneI = doneItemLangs.get(item.id) ?? new Set();
-      for (const lang of targetLanguages) {
-        if (tasks.length >= limit) break outer;
-        if (!doneI.has(lang)) {
-          tasks.push({
-            kind: "item",
-            itemId: item.id,
-            name: item.name,
-            description: item.description ?? "",
-            lang,
-          });
-        }
+      if (!doneSectionLangs.get(section.id)?.has(lang)) {
+        tasks.push({ kind: "section", sectionId: section.id, text: section.name, lang });
       }
 
-      for (const variant of item.variants) {
-        const doneV = doneVariantLangs.get(variant.id) ?? new Set();
-        for (const lang of targetLanguages) {
+      for (const item of section.items) {
+        if (tasks.length >= limit) break outer;
+        if (!doneItemLangs.get(item.id)?.has(lang)) {
+          tasks.push({ kind: "item", itemId: item.id, name: item.name, description: item.description ?? "", lang });
+        }
+
+        for (const variant of item.variants) {
           if (tasks.length >= limit) break outer;
-          if (!doneV.has(lang)) {
+          if (!doneVariantLangs.get(variant.id)?.has(lang)) {
             tasks.push({ kind: "variant", variantId: variant.id, label: variant.label, lang });
           }
         }
@@ -194,17 +177,17 @@ function memoryKey(text: string): string | null {
  * skipped, so re-running a batch (e.g. after a retry) never redoes work.
  *
  * Short texts are looked up first in the shared translation memory (one
- * bulk query per batch); only misses go to the external providers, and
- * their results are saved to the memory for the next menu. */
+ * bulk query per batch); the rest goes to the providers as one list per
+ * language, and new short translations are saved to the memory. */
 export async function runTranslationBatch(
   menu: MenuWithContent
 ): Promise<{ remaining: number; translatedInBatch: number }> {
   const tasks = await findPendingBatch(menu, TRANSLATE_BATCH_SIZE);
   const sourceLang = menu.defaultLanguage;
+  const primaryText = (t: Task) => (t.kind === "section" ? t.text : t.kind === "variant" ? t.label : t.name);
 
   const lookups = tasks.flatMap((t) => {
-    const text = t.kind === "section" ? t.text : t.kind === "variant" ? t.label : t.name;
-    const key = memoryKey(text);
+    const key = memoryKey(primaryText(t));
     return key ? [{ key, lang: t.lang }] : [];
   });
   const memoryRows = lookups.length
@@ -221,59 +204,67 @@ export async function runTranslationBatch(
   const hitIds = new Set<string>();
   const learned = new Map<string, { sourceLang: string; targetLang: string; sourceText: string; text: string; provider: string | null }>();
 
-  async function translate(text: string, lang: string, useMemory: boolean) {
-    const key = useMemory ? memoryKey(text) : null;
-    if (key) {
-      const hit = memory.get(`${lang}\u0000${key}`);
-      if (hit) {
-        hitIds.add(hit.id);
-        return { text: hit.text, translated: true };
-      }
-    }
-    await sleep(TRANSLATE_PACING_MS);
-    const result = await translateText(text, lang, sourceLang);
-    if (key && result.translated) {
-      learned.set(`${lang}\u0000${key}`, { sourceLang, targetLang: lang, sourceText: key, text: result.text, provider: result.provider ?? null });
-    }
-    return result;
-  }
+  const byLang = new Map<string, Task[]>();
+  for (const t of tasks) byLang.set(t.lang, [...(byLang.get(t.lang) ?? []), t]);
 
-  await mapWithConcurrency(tasks, TRANSLATE_CONCURRENCY, async (task) => {
-    if (task.kind === "section") {
-      const result = await translate(task.text, task.lang, true);
+  const sections: { sectionId: string; language: string; name: string }[] = [];
+  const items: { menuItemId: string; language: string; name: string; description: string }[] = [];
+  const variants: { variantId: string; language: string; label: string }[] = [];
+
+  await mapWithConcurrency([...byLang.entries()], TRANSLATE_CONCURRENCY, async ([lang, group]) => {
+    // Primary text (name/label) from the memory when possible; everything
+    // else goes into one list for the provider.
+    const toSend: string[] = [];
+    const slot = (text: string) => (toSend.push(text), toSend.length - 1);
+    const plan = group.map((task) => {
+      const key = memoryKey(primaryText(task));
+      const hit = key ? memory.get(`${lang}\u0000${key}`) : undefined;
+      if (hit) hitIds.add(hit.id);
+      return {
+        task,
+        key,
+        memoText: hit ? hit.text : null,
+        index: hit ? -1 : slot(primaryText(task)),
+        description: task.kind === "item" && task.description.trim() ? slot(task.description) : null,
+      };
+    });
+
+    let out: string[] = [];
+    let provider: string | null = null;
+    if (toSend.length) {
+      await sleep(TRANSLATE_PACING_MS);
+      const result = await translateMany(toSend, lang, sourceLang);
+      // Nothing saved for this language: it stays pending and the next
+      // batch retries it.
       if (!result.translated) return;
-      await prisma.sectionTranslation.upsert({
-        where: { sectionId_language: { sectionId: task.sectionId, language: task.lang } },
-        create: { sectionId: task.sectionId, language: task.lang, name: result.text },
-        update: { name: result.text },
-      });
-    } else if (task.kind === "variant") {
-      const result = await translate(task.label, task.lang, true);
-      if (!result.translated) return;
-      await prisma.menuItemVariantTranslation.upsert({
-        where: { variantId_language: { variantId: task.variantId, language: task.lang } },
-        create: { variantId: task.variantId, language: task.lang, label: result.text },
-        update: { label: result.text },
-      });
-    } else {
-      // Sequential, not Promise.all — keeps actual simultaneous provider
-      // requests equal to TRANSLATE_CONCURRENCY instead of silently
-      // doubling it for every item task.
-      const name = await translate(task.name, task.lang, true);
-      const description = await translate(task.description, task.lang, false);
-      if (!name.translated) return;
-      await prisma.itemTranslation.upsert({
-        where: { menuItemId_language: { menuItemId: task.itemId, language: task.lang } },
-        create: {
-          menuItemId: task.itemId,
-          language: task.lang,
-          name: name.text,
-          description: description.text,
-        },
-        update: { name: name.text, description: description.text },
+      out = result.texts;
+      provider = result.provider ?? null;
+    }
+
+    for (const p of plan) {
+      const text = p.memoText ?? out[p.index] ?? primaryText(p.task);
+      if (p.key && p.memoText === null) {
+        learned.set(`${lang}\u0000${p.key}`, { sourceLang, targetLang: lang, sourceText: p.key, text, provider });
+      }
+      if (p.task.kind === "section") sections.push({ sectionId: p.task.sectionId, language: lang, name: text });
+      else if (p.task.kind === "variant") variants.push({ variantId: p.task.variantId, language: lang, label: text });
+      else items.push({
+        menuItemId: p.task.itemId,
+        language: lang,
+        name: text,
+        description: p.description === null ? p.task.description : (out[p.description] ?? p.task.description),
       });
     }
   });
+
+  // Pending pairs have no row yet, so bulk inserts (one query per table)
+  // replace the old one-upsert-per-pair; skipDuplicates covers a concurrent
+  // batch that saved the same pair first.
+  await Promise.all([
+    sections.length ? prisma.sectionTranslation.createMany({ data: sections, skipDuplicates: true }) : null,
+    items.length ? prisma.itemTranslation.createMany({ data: items, skipDuplicates: true }) : null,
+    variants.length ? prisma.menuItemVariantTranslation.createMany({ data: variants, skipDuplicates: true }) : null,
+  ]);
 
   // Memory bookkeeping never blocks or fails the translation itself.
   await Promise.all([

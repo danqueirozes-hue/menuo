@@ -1,6 +1,7 @@
 /**
  * Pluggable translation with automatic fallback across up to three
- * providers: Azure Translator, DeepL and Google Translate. Only providers
+ * providers: Azure Translator, DeepL and Google Translate. Texts are sent
+ * in lists (one request per language and chunk, not one per text). Only providers
  * with an API key configured are used at all.
  *
  * The target languages are split between the providers (see
@@ -64,12 +65,12 @@ const AZURE_LANG_OVERRIDES: Record<string, string> = { zh: "zh-Hans", pt: "pt-pt
 const AZURE_SOURCE_OVERRIDES: Record<string, string> = { zh: "zh-Hans", "pt-BR": "pt" };
 
 async function translateWithAzure(
-  text: string,
+  texts: string[],
   targetLang: string,
   sourceLang: string | undefined,
   apiKeys: string[],
   region: string | undefined
-): Promise<string> {
+): Promise<string[]> {
   const to = AZURE_LANG_OVERRIDES[targetLang] ?? targetLang;
   const from = sourceLang && !sameBase(sourceLang, targetLang) ? `&from=${AZURE_SOURCE_OVERRIDES[sourceLang] ?? sourceLang}` : "";
 
@@ -87,12 +88,12 @@ async function translateWithAzure(
           ...(region ? { "Ocp-Apim-Subscription-Region": region } : {}),
           "Content-Type": "application/json",
         },
-        body: JSON.stringify([{ Text: text }]),
+        body: JSON.stringify(texts.map((Text) => ({ Text }))),
       }
     );
     if (res.ok) {
       const data = (await res.json()) as { translations: { text: string }[] }[];
-      return data[0]?.translations[0]?.text ?? text;
+      return texts.map((t, i) => data[i]?.translations[0]?.text ?? t);
     }
     lastStatus = res.status;
     if (res.status !== 401 && res.status !== 403) break;
@@ -106,21 +107,21 @@ async function translateWithAzure(
 const DEEPL_LANG_OVERRIDES: Record<string, string> = { pt: "PT-PT", "pt-BR": "PT-BR" };
 
 async function translateWithDeepL(
-  text: string,
+  texts: string[],
   targetLang: string,
   sourceLang: string | undefined,
   apiKey: string
-): Promise<string> {
+): Promise<string[]> {
   const endpoint = apiKey.endsWith(":fx")
     ? "https://api-free.deepl.com/v2/translate"
     : "https://api.deepl.com/v2/translate";
 
   const body = new URLSearchParams({
-    text,
     target_lang: (DEEPL_LANG_OVERRIDES[targetLang] ?? targetLang).toUpperCase(),
   });
   // DeepL source codes are base languages only ("PT", not "PT-BR").
   if (sourceLang && !sameBase(sourceLang, targetLang)) body.set("source_lang", sourceLang.split("-")[0].toUpperCase());
+  for (const t of texts) body.append("text", t);
 
   const res = await fetchWithRetry(endpoint, {
     method: "POST",
@@ -138,7 +139,7 @@ async function translateWithDeepL(
   const data = (await res.json()) as {
     translations: { text: string }[];
   };
-  return data.translations[0]?.text ?? text;
+  return texts.map((t, i) => data.translations[i]?.text ?? t);
 }
 
 // Google's plain "pt" is trained predominantly on Brazilian Portuguese.
@@ -146,18 +147,18 @@ async function translateWithDeepL(
 const GOOGLE_LANG_OVERRIDES: Record<string, string> = { pt: "pt-PT", "pt-BR": "pt-BR" };
 
 async function translateWithGoogle(
-  text: string,
+  texts: string[],
   targetLang: string,
   sourceLang: string | undefined,
   apiKey: string
-): Promise<string> {
+): Promise<string[]> {
   const res = await fetchWithRetry(
     `https://translation.googleapis.com/language/translate/v2?key=${apiKey}`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        q: text,
+        q: texts,
         target: GOOGLE_LANG_OVERRIDES[targetLang] ?? targetLang,
         ...(sourceLang && !sameBase(sourceLang, targetLang) ? { source: sourceLang.split("-")[0] } : {}),
         format: "text",
@@ -172,21 +173,29 @@ async function translateWithGoogle(
   const data = (await res.json()) as {
     data: { translations: { translatedText: string }[] };
   };
-  return data.data.translations[0]?.translatedText ?? text;
+  return texts.map((t, i) => data.data.translations[i]?.translatedText ?? t);
 }
 
 type ProviderName = "Azure" | "DeepL" | "Google";
 type Provider = {
   name: ProviderName;
-  run: (text: string, targetLang: string, sourceLang: string | undefined) => Promise<string>;
+  /** Most texts and characters one request may carry (documented limits:
+   * DeepL 50 texts, Google 128, Azure 1,000 texts / 50,000 characters;
+   * kept below them for margin). */
+  maxTexts: number;
+  maxChars: number;
+  run: (texts: string[], targetLang: string, sourceLang: string | undefined) => Promise<string[]>;
 };
 
-/** Which provider tries each target language first. DeepL takes the major
- * European languages it is strongest at; Azure (largest free quota, 2M
- * characters/month) takes the rest. Anything not listed starts with Azure.
- * The other configured providers remain the fallback for every language. */
+/** Which provider tries each target language first, so the three free
+ * quotas drain evenly: DeepL (1M characters/month) takes the major European
+ * languages it is strongest at, Google (500k/month, the smallest) four
+ * languages, and Azure (2M/month, the largest) everything else. A preferred
+ * provider without a key configured is simply skipped, and every other
+ * configured provider remains the fallback for every language. */
 const PREFERRED_PROVIDER: Record<string, ProviderName> = {
   fr: "DeepL", de: "DeepL", es: "DeepL", it: "DeepL", pt: "DeepL", "pt-BR": "DeepL", nl: "DeepL", pl: "DeepL",
+  hi: "Google", th: "Google", vi: "Google", sw: "Google",
 };
 
 /** Built fresh per call so env var changes apply without surprises, and so
@@ -199,17 +208,32 @@ function configuredProviders(): Provider[] {
   );
   if (azureKeys.length) {
     const region = process.env.AZURE_TRANSLATOR_REGION;
-    providers.push({ name: "Azure", run: (text, lang, src) => translateWithAzure(text, lang, src, azureKeys, region) });
+    providers.push({
+      name: "Azure",
+      maxTexts: 100,
+      maxChars: 40_000,
+      run: (texts, lang, src) => translateWithAzure(texts, lang, src, azureKeys, region),
+    });
   }
 
   const deeplKey = process.env.DEEPL_API_KEY;
   if (deeplKey) {
-    providers.push({ name: "DeepL", run: (text, lang, src) => translateWithDeepL(text, lang, src, deeplKey) });
+    providers.push({
+      name: "DeepL",
+      maxTexts: 50,
+      maxChars: 40_000,
+      run: (texts, lang, src) => translateWithDeepL(texts, lang, src, deeplKey),
+    });
   }
 
   const googleKey = process.env.GOOGLE_TRANSLATE_API_KEY;
   if (googleKey) {
-    providers.push({ name: "Google", run: (text, lang, src) => translateWithGoogle(text, lang, src, googleKey) });
+    providers.push({
+      name: "Google",
+      maxTexts: 100,
+      maxChars: 25_000,
+      run: (texts, lang, src) => translateWithGoogle(texts, lang, src, googleKey),
+    });
   }
 
   return providers;
@@ -221,23 +245,65 @@ function providersFor(targetLang: string): Provider[] {
   return [...all.filter((p) => p.name === first), ...all.filter((p) => p.name !== first)];
 }
 
-export async function translateText(
-  text: string,
+/** Splits texts into consecutive chunks that respect a provider's limits. */
+function chunk(texts: string[], maxTexts: number, maxChars: number): string[][] {
+  const chunks: string[][] = [];
+  let current: string[] = [];
+  let chars = 0;
+  for (const t of texts) {
+    if (current.length && (current.length >= maxTexts || chars + t.length > maxChars)) {
+      chunks.push(current);
+      current = [];
+      chars = 0;
+    }
+    current.push(t);
+    chars += t.length;
+  }
+  if (current.length) chunks.push(current);
+  return chunks;
+}
+
+export type TranslateManyResult = { texts: string[]; translated: boolean; provider?: ProviderName };
+
+/** Translates many texts into one language with as few requests as each
+ * provider allows (one request per chunk instead of one per text). All or
+ * nothing: if no provider manages the whole list, the originals come back
+ * with `translated: false` and the caller retries them on the next batch.
+ * Blank texts are passed through untouched and never sent. */
+export async function translateMany(
+  texts: string[],
   targetLang: string,
   sourceLang?: string
-): Promise<TranslateResult> {
-  if (!text.trim()) return { text, translated: false };
+): Promise<TranslateManyResult> {
+  const indexes = texts.map((t, i) => (t.trim() ? i : -1)).filter((i) => i >= 0);
+  if (!indexes.length) return { texts, translated: false };
+  const toSend = indexes.map((i) => texts[i]);
 
   for (const provider of providersFor(targetLang)) {
     try {
-      return { text: await provider.run(text, targetLang, sourceLang), translated: true, provider: provider.name };
+      const out: string[] = [];
+      for (const part of chunk(toSend, provider.maxTexts, provider.maxChars)) {
+        out.push(...(await provider.run(part, targetLang, sourceLang)));
+      }
+      const result = [...texts];
+      indexes.forEach((i, k) => (result[i] = out[k]));
+      return { texts: result, translated: true, provider: provider.name };
     } catch (err) {
       console.error(`[translate] ${provider.name} failed for "${targetLang}":`, err);
       // fall through to the next configured provider
     }
   }
 
-  return { text, translated: false };
+  return { texts, translated: false };
+}
+
+export async function translateText(
+  text: string,
+  targetLang: string,
+  sourceLang?: string
+): Promise<TranslateResult> {
+  const r = await translateMany([text], targetLang, sourceLang);
+  return { text: r.texts[0], translated: r.translated, provider: r.provider };
 }
 
 export function hasTranslationProvider(): boolean {
