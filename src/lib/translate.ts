@@ -1,15 +1,23 @@
 /**
- * Pluggable translation, tried in priority order with automatic fallback:
- * Azure Translator -> DeepL -> Google Translate. Only the providers with an
- * API key configured are tried at all. If the first configured provider
- * throws (rate-limited, down, whatever), the next one is tried immediately
- * for that same call — real redundancy, not just "pick one at startup".
- * With no provider configured at all, translation is a no-op: the original
- * text is kept and callers mark it as `translated: false` so the UI can be
- * honest about it instead of pretending every language was translated.
+ * Pluggable translation with automatic fallback across up to three
+ * providers: Azure Translator, DeepL and Google Translate. Only providers
+ * with an API key configured are used at all.
+ *
+ * The target languages are split between the providers (see
+ * PREFERRED_PROVIDER) instead of always hitting the same one first, so
+ * their free monthly quotas drain evenly and each provider only sees part
+ * of the request volume (fewer 429s). If the preferred provider fails
+ * (rate-limited, out of quota, down), the next one is tried immediately for
+ * that same call. With no provider configured at all, translation is a
+ * no-op: the original text is kept and callers mark it `translated: false`
+ * so the UI can be honest about it.
+ *
+ * The menu's source language is always sent: the owner picked it when
+ * creating the menu, and short texts like dish names are exactly where
+ * auto-detection guesses wrong.
  */
 
-type TranslateResult = { text: string; translated: boolean };
+type TranslateResult = { text: string; translated: boolean; provider?: string };
 
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -42,38 +50,54 @@ async function fetchWithRetry(
   }
 }
 
+/** Same base language (pt vs pt-BR): sending the source would make the
+ * providers treat it as a no-op, so let them auto-detect instead. */
+function sameBase(a: string, b: string) {
+  return a.split("-")[0] === b.split("-")[0];
+}
+
 // Azure's language codes mostly match the plain ISO codes used everywhere
 // else in this file, with a few exceptions. Plain "pt" defaults to Brazilian
 // Portuguese on Azure, so it needs the explicit Portugal variant — MENUO's
 // Portuguese output should always be PT-PT.
 const AZURE_LANG_OVERRIDES: Record<string, string> = { zh: "zh-Hans", pt: "pt-pt", "pt-BR": "pt" };
+const AZURE_SOURCE_OVERRIDES: Record<string, string> = { zh: "zh-Hans", "pt-BR": "pt" };
 
 async function translateWithAzure(
   text: string,
   targetLang: string,
-  apiKey: string,
+  sourceLang: string | undefined,
+  apiKeys: string[],
   region: string | undefined
 ): Promise<string> {
-  const azureLang = AZURE_LANG_OVERRIDES[targetLang] ?? targetLang;
-  const res = await fetchWithRetry(
-    `https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&to=${azureLang}`,
-    {
-      method: "POST",
-      headers: {
-        "Ocp-Apim-Subscription-Key": apiKey,
-        ...(region ? { "Ocp-Apim-Subscription-Region": region } : {}),
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify([{ Text: text }]),
+  const to = AZURE_LANG_OVERRIDES[targetLang] ?? targetLang;
+  const from = sourceLang && !sameBase(sourceLang, targetLang) ? `&from=${AZURE_SOURCE_OVERRIDES[sourceLang] ?? sourceLang}` : "";
+
+  let lastStatus = 0;
+  // Key 2 is the same Azure resource's secondary key: only used when key 1
+  // is rejected (rotated or revoked), so a key rotation never stops
+  // translation.
+  for (const apiKey of apiKeys) {
+    const res = await fetchWithRetry(
+      `https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&to=${to}${from}`,
+      {
+        method: "POST",
+        headers: {
+          "Ocp-Apim-Subscription-Key": apiKey,
+          ...(region ? { "Ocp-Apim-Subscription-Region": region } : {}),
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify([{ Text: text }]),
+      }
+    );
+    if (res.ok) {
+      const data = (await res.json()) as { translations: { text: string }[] }[];
+      return data[0]?.translations[0]?.text ?? text;
     }
-  );
-
-  if (!res.ok) {
-    throw new Error(`Azure Translator request failed: ${res.status}`);
+    lastStatus = res.status;
+    if (res.status !== 401 && res.status !== 403) break;
   }
-
-  const data = (await res.json()) as { translations: { text: string }[] }[];
-  return data[0]?.translations[0]?.text ?? text;
+  throw new Error(`Azure Translator request failed: ${lastStatus}`);
 }
 
 // DeepL's plain "PT" is only kept for backward compatibility and is
@@ -84,11 +108,19 @@ const DEEPL_LANG_OVERRIDES: Record<string, string> = { pt: "PT-PT", "pt-BR": "PT
 async function translateWithDeepL(
   text: string,
   targetLang: string,
+  sourceLang: string | undefined,
   apiKey: string
 ): Promise<string> {
   const endpoint = apiKey.endsWith(":fx")
     ? "https://api-free.deepl.com/v2/translate"
     : "https://api.deepl.com/v2/translate";
+
+  const body = new URLSearchParams({
+    text,
+    target_lang: (DEEPL_LANG_OVERRIDES[targetLang] ?? targetLang).toUpperCase(),
+  });
+  // DeepL source codes are base languages only ("PT", not "PT-BR").
+  if (sourceLang && !sameBase(sourceLang, targetLang)) body.set("source_lang", sourceLang.split("-")[0].toUpperCase());
 
   const res = await fetchWithRetry(endpoint, {
     method: "POST",
@@ -96,10 +128,7 @@ async function translateWithDeepL(
       Authorization: `DeepL-Auth-Key ${apiKey}`,
       "Content-Type": "application/x-www-form-urlencoded",
     },
-    body: new URLSearchParams({
-      text,
-      target_lang: (DEEPL_LANG_OVERRIDES[targetLang] ?? targetLang).toUpperCase(),
-    }),
+    body,
   });
 
   if (!res.ok) {
@@ -119,6 +148,7 @@ const GOOGLE_LANG_OVERRIDES: Record<string, string> = { pt: "pt-PT", "pt-BR": "p
 async function translateWithGoogle(
   text: string,
   targetLang: string,
+  sourceLang: string | undefined,
   apiKey: string
 ): Promise<string> {
   const res = await fetchWithRetry(
@@ -126,7 +156,12 @@ async function translateWithGoogle(
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ q: text, target: GOOGLE_LANG_OVERRIDES[targetLang] ?? targetLang, format: "text" }),
+      body: JSON.stringify({
+        q: text,
+        target: GOOGLE_LANG_OVERRIDES[targetLang] ?? targetLang,
+        ...(sourceLang && !sameBase(sourceLang, targetLang) ? { source: sourceLang.split("-")[0] } : {}),
+        format: "text",
+      }),
     }
   );
 
@@ -140,42 +175,62 @@ async function translateWithGoogle(
   return data.data.translations[0]?.translatedText ?? text;
 }
 
-type Provider = { name: string; run: (text: string, targetLang: string) => Promise<string> };
+type ProviderName = "Azure" | "DeepL" | "Google";
+type Provider = {
+  name: ProviderName;
+  run: (text: string, targetLang: string, sourceLang: string | undefined) => Promise<string>;
+};
 
-/** Built fresh per call so env vars can change without a redeploy edge case,
- * and so the order (Azure first, DeepL second, Google last) only includes
- * whichever providers actually have a key configured. */
+/** Which provider tries each target language first. DeepL takes the major
+ * European languages it is strongest at; Azure (largest free quota, 2M
+ * characters/month) takes the rest. Anything not listed starts with Azure.
+ * The other configured providers remain the fallback for every language. */
+const PREFERRED_PROVIDER: Record<string, ProviderName> = {
+  fr: "DeepL", de: "DeepL", es: "DeepL", it: "DeepL", pt: "DeepL", "pt-BR": "DeepL", nl: "DeepL", pl: "DeepL",
+};
+
+/** Built fresh per call so env var changes apply without surprises, and so
+ * only providers that actually have a key configured are included. */
 function configuredProviders(): Provider[] {
   const providers: Provider[] = [];
 
-  const azureKey = process.env.AZURE_TRANSLATOR_KEY;
-  if (azureKey) {
+  const azureKeys = [process.env.AZURE_TRANSLATOR_KEY, process.env.AZURE_TRANSLATOR_KEY_2].filter(
+    (k): k is string => Boolean(k)
+  );
+  if (azureKeys.length) {
     const region = process.env.AZURE_TRANSLATOR_REGION;
-    providers.push({ name: "Azure", run: (text, lang) => translateWithAzure(text, lang, azureKey, region) });
+    providers.push({ name: "Azure", run: (text, lang, src) => translateWithAzure(text, lang, src, azureKeys, region) });
   }
 
   const deeplKey = process.env.DEEPL_API_KEY;
   if (deeplKey) {
-    providers.push({ name: "DeepL", run: (text, lang) => translateWithDeepL(text, lang, deeplKey) });
+    providers.push({ name: "DeepL", run: (text, lang, src) => translateWithDeepL(text, lang, src, deeplKey) });
   }
 
   const googleKey = process.env.GOOGLE_TRANSLATE_API_KEY;
   if (googleKey) {
-    providers.push({ name: "Google", run: (text, lang) => translateWithGoogle(text, lang, googleKey) });
+    providers.push({ name: "Google", run: (text, lang, src) => translateWithGoogle(text, lang, src, googleKey) });
   }
 
   return providers;
 }
 
+function providersFor(targetLang: string): Provider[] {
+  const all = configuredProviders();
+  const first = PREFERRED_PROVIDER[targetLang] ?? "Azure";
+  return [...all.filter((p) => p.name === first), ...all.filter((p) => p.name !== first)];
+}
+
 export async function translateText(
   text: string,
-  targetLang: string
+  targetLang: string,
+  sourceLang?: string
 ): Promise<TranslateResult> {
   if (!text.trim()) return { text, translated: false };
 
-  for (const provider of configuredProviders()) {
+  for (const provider of providersFor(targetLang)) {
     try {
-      return { text: await provider.run(text, targetLang), translated: true };
+      return { text: await provider.run(text, targetLang, sourceLang), translated: true, provider: provider.name };
     } catch (err) {
       console.error(`[translate] ${provider.name} failed for "${targetLang}":`, err);
       // fall through to the next configured provider
@@ -187,6 +242,9 @@ export async function translateText(
 
 export function hasTranslationProvider(): boolean {
   return Boolean(
-    process.env.AZURE_TRANSLATOR_KEY || process.env.DEEPL_API_KEY || process.env.GOOGLE_TRANSLATE_API_KEY
+    process.env.AZURE_TRANSLATOR_KEY ||
+      process.env.AZURE_TRANSLATOR_KEY_2 ||
+      process.env.DEEPL_API_KEY ||
+      process.env.GOOGLE_TRANSLATE_API_KEY
   );
 }

@@ -22,7 +22,12 @@ type MenuWithContent = {
 // stress tests) — a 429 cascade that stalls progress far worse than the
 // concurrency ever saved. Staying low and pacing every call (see
 // TRANSLATE_PACING_MS below) trades peak speed for actually finishing.
-const TRANSLATE_CONCURRENCY = 2;
+// Raised from 2 to 3 once target languages were split between Azure and
+// DeepL (see PREFERRED_PROVIDER in src/lib/translate.ts): each provider now
+// sees only part of the traffic, so DeepL's share stays below what 2 used
+// to send it, while texts found in the translation memory skip both the
+// provider and the pacing entirely.
+const TRANSLATE_CONCURRENCY = 3;
 // Minimum gap before every DeepL call, on top of concurrency — this bounds
 // the steady-state request rate even if DeepL's real per-second limit is
 // lower than concurrency alone would respect.
@@ -174,18 +179,68 @@ async function findPendingBatch(menu: MenuWithContent, limit: number): Promise<T
   return tasks;
 }
 
+/** Texts eligible for the shared translation memory: short labels (section
+ * names, dish names, variant labels) that repeat across restaurants. Long
+ * texts and descriptions always go to a provider. */
+const MEMORY_MAX_LENGTH = 120;
+
+function memoryKey(text: string): string | null {
+  const key = text.trim().replace(/\s+/g, " ");
+  return key && key.length <= MEMORY_MAX_LENGTH ? key : null;
+}
+
 /** Translates one bounded batch of pending work for a menu. Safe to call
  * repeatedly until `remaining` hits 0 — already-translated pairs are
- * skipped, so re-running a batch (e.g. after a retry) never redoes work. */
+ * skipped, so re-running a batch (e.g. after a retry) never redoes work.
+ *
+ * Short texts are looked up first in the shared translation memory (one
+ * bulk query per batch); only misses go to the external providers, and
+ * their results are saved to the memory for the next menu. */
 export async function runTranslationBatch(
   menu: MenuWithContent
 ): Promise<{ remaining: number; translatedInBatch: number }> {
   const tasks = await findPendingBatch(menu, TRANSLATE_BATCH_SIZE);
+  const sourceLang = menu.defaultLanguage;
+
+  const lookups = tasks.flatMap((t) => {
+    const text = t.kind === "section" ? t.text : t.kind === "variant" ? t.label : t.name;
+    const key = memoryKey(text);
+    return key ? [{ key, lang: t.lang }] : [];
+  });
+  const memoryRows = lookups.length
+    ? await prisma.translationMemory.findMany({
+        where: {
+          sourceLang,
+          sourceText: { in: [...new Set(lookups.map((l) => l.key))] },
+          targetLang: { in: [...new Set(lookups.map((l) => l.lang))] },
+        },
+        select: { id: true, sourceText: true, targetLang: true, text: true },
+      })
+    : [];
+  const memory = new Map(memoryRows.map((r) => [`${r.targetLang}\u0000${r.sourceText}`, r]));
+  const hitIds = new Set<string>();
+  const learned = new Map<string, { sourceLang: string; targetLang: string; sourceText: string; text: string; provider: string | null }>();
+
+  async function translate(text: string, lang: string, useMemory: boolean) {
+    const key = useMemory ? memoryKey(text) : null;
+    if (key) {
+      const hit = memory.get(`${lang}\u0000${key}`);
+      if (hit) {
+        hitIds.add(hit.id);
+        return { text: hit.text, translated: true };
+      }
+    }
+    await sleep(TRANSLATE_PACING_MS);
+    const result = await translateText(text, lang, sourceLang);
+    if (key && result.translated) {
+      learned.set(`${lang}\u0000${key}`, { sourceLang, targetLang: lang, sourceText: key, text: result.text, provider: result.provider ?? null });
+    }
+    return result;
+  }
 
   await mapWithConcurrency(tasks, TRANSLATE_CONCURRENCY, async (task) => {
-    await sleep(TRANSLATE_PACING_MS);
     if (task.kind === "section") {
-      const result = await translateText(task.text, task.lang);
+      const result = await translate(task.text, task.lang, true);
       if (!result.translated) return;
       await prisma.sectionTranslation.upsert({
         where: { sectionId_language: { sectionId: task.sectionId, language: task.lang } },
@@ -193,7 +248,7 @@ export async function runTranslationBatch(
         update: { name: result.text },
       });
     } else if (task.kind === "variant") {
-      const result = await translateText(task.label, task.lang);
+      const result = await translate(task.label, task.lang, true);
       if (!result.translated) return;
       await prisma.menuItemVariantTranslation.upsert({
         where: { variantId_language: { variantId: task.variantId, language: task.lang } },
@@ -201,12 +256,11 @@ export async function runTranslationBatch(
         update: { label: result.text },
       });
     } else {
-      // Sequential, not Promise.all — keeps actual simultaneous DeepL
+      // Sequential, not Promise.all — keeps actual simultaneous provider
       // requests equal to TRANSLATE_CONCURRENCY instead of silently
       // doubling it for every item task.
-      const name = await translateText(task.name, task.lang);
-      await sleep(TRANSLATE_PACING_MS);
-      const description = await translateText(task.description, task.lang);
+      const name = await translate(task.name, task.lang, true);
+      const description = await translate(task.description, task.lang, false);
       if (!name.translated) return;
       await prisma.itemTranslation.upsert({
         where: { menuItemId_language: { menuItemId: task.itemId, language: task.lang } },
@@ -220,6 +274,20 @@ export async function runTranslationBatch(
       });
     }
   });
+
+  // Memory bookkeeping never blocks or fails the translation itself.
+  await Promise.all([
+    learned.size
+      ? prisma.translationMemory.createMany({ data: [...learned.values()], skipDuplicates: true }).catch((err) => {
+          console.error("[translate] memory save failed:", err);
+        })
+      : null,
+    hitIds.size
+      ? prisma.translationMemory
+          .updateMany({ where: { id: { in: [...hitIds] } }, data: { hits: { increment: 1 } } })
+          .catch(() => {})
+      : null,
+  ]);
 
   const remaining = await countPendingTranslations(menu);
   return { remaining, translatedInBatch: tasks.length };

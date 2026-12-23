@@ -14,6 +14,7 @@ import { FUNNEL_EVENTS, VisitSource } from "@/lib/funnel";
 import { SITE_LOCALES, localeHref } from "@/lib/landing-content";
 import { EmailMarketingPanel } from "@/components/admin/EmailMarketingPanel";
 import { AdminPartnersPanel, type AdminPartnerRow } from "@/components/admin/AdminPartnersPanel";
+import { AdminTranslationMemoryPanel } from "@/components/admin/AdminTranslationMemoryPanel";
 
 // The landing page's sample-menu account is not a customer.
 const NOT_DEMO_USER = { email: { not: DEMO_ACCOUNT_EMAIL } };
@@ -550,6 +551,17 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <p className="mt-1 text-sm text-ink-soft">Sales representatives: portal access, customers and commissions to pay.</p>
         <div className="mt-4">
           <AdminPartnersPanel partners={partners} />
+        </div>
+      </div>
+
+      <div id="translation-memory" className="mt-10 scroll-mt-6">
+        <h2 className="font-display text-xl text-ink">Translation memory</h2>
+        <p className="mt-1 text-sm text-ink-soft">
+          Short texts already translated (section, dish and variant names), reused across all menus instead of calling
+          Azure, DeepL or Google again. Delete an entry if a translation is wrong: the next menu gets a fresh one.
+        </p>
+        <div className="mt-4">
+          <AdminTranslationMemoryPanel />
         </div>
       </div>
 

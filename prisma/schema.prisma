@@ -387,3 +387,24 @@ model PartnerCommission {
 
   @@index([partnerId, status])
 }
+
+// Shared translation memory: machine translations of short texts (section
+// names, dish names, variant labels), reused across every menu so a text
+// already translated once never goes to an external provider again. Only
+// machine output is stored (an owner's manual correction stays on their own
+// menu), and only exact matches of the same source language are reused.
+// Descriptions are left out: they rarely repeat and are each restaurant's
+// own writing.
+model TranslationMemory {
+  id         String   @id @default(cuid())
+  sourceLang String
+  targetLang String
+  sourceText String
+  text       String
+  provider   String?
+  hits       Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  @@unique([sourceLang, targetLang, sourceText])
+  @@index([sourceText])
+}
