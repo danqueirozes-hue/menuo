@@ -24,7 +24,11 @@ type MenuWithContent = {
 // cascade stalled publishing); with ~50x fewer requests that pressure is
 // gone, so a batch can be much larger and still finish well inside
 // Netlify's ~26s edge timeout.
-const TRANSLATE_CONCURRENCY = 3; // languages translated at the same time
+// Languages translated at the same time. 3 was measured on a real menu
+// (966 pairs in 47s) but tripped Azure's free-tier (F0) rate limit four
+// times; DeepL took over each time, though at the cost of its quota. 2
+// keeps Azure under its limit for a few extra seconds per menu.
+const TRANSLATE_CONCURRENCY = 2;
 // Minimum gap before every provider request, on top of concurrency.
 const TRANSLATE_PACING_MS = 200;
 
