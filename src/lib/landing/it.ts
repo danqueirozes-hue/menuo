@@ -2,8 +2,8 @@ import type { LandingDict } from "../landing-content";
 import { PRICING_SHARED } from "./pricing-shared";
 
 export const it: LandingDict = {
-  nav: { demo: "Demo", how: "Come funziona", pricing: "Prezzi", faq: "FAQ", login: "Accedi" },
-  cta: "Prova gratis 14 giorni",
+  nav: { demo: "Demo", how: "Come funziona", service: "Servizio al tavolo", hotels: "Hotel", pricing: "Prezzi", faq: "FAQ", login: "Accedi" },
+  cta: "Inizia gratis",
   hero: {
     eyebrow: "Per i ristoranti che accolgono il mondo",
     titlePlain: "Un menu.",
@@ -11,7 +11,7 @@ export const it: LandingDict = {
     subtitle:
       "Carica il tuo menu in foto o PDF: in pochi minuti diventa un menu digitale in 22 lingue, con gli allergeni in regola. I clienti stranieri inquadrano un QR code e leggono tutto nella loro lingua, senza scaricare nessuna app.",
     cta2: "Prova la demo",
-    trust: ["14 giorni gratis", "Nessuna app per i clienti", "Disdici quando vuoi"],
+    trust: ["Piano gratuito, senza carta","14 giorni gratis sui piani a pagamento","Nessuna app per i clienti"],
     imageAlt: "Segnaposto MENUO con QR code sul tavolo di un ristorante nella campagna toscana",
   },
   demo: {
@@ -71,6 +71,88 @@ export const it: LandingDict = {
   },
   languagesSection: { title: "22 lingue, un solo menu", note: "E altre in arrivo." },
   social: { title: "Lo usano già ristoranti come il tuo" },
+  service: {
+    "eyebrow": "Per ristoranti con servizio al tavolo",
+    "title": "Dal menu tradotto all'ordine al tavolo",
+    "subtitle": "Con il piano Service, lo stesso QR code collega ogni tavolo allo staff e alla cucina. Il cliente ordina nella sua lingua; staff e cucina ricevono tutto nella vostra.",
+    "badge": "Piano Service",
+    "main": [
+      {
+        "title": "Il cliente ordina nella sua lingua",
+        "text": "Sceglie piatti, quantità e note dal telefono. L'ordine arriva allo staff come «da confermare»: lo accetti, lo modifichi o lo rifiuti prima che vada in cucina.",
+        "bullets": [
+          "Note tradotte per la cucina, con l'originale accanto",
+          "Piatti esauriti disattivati con un tocco",
+          "Il conto si chiude sempre nella tua cassa: MENUO non incassa e non emette scontrini"
+        ],
+        "imageAlt": "Cliente straniero che ordina dal telefono al tavolo di un ristorante"
+      },
+      {
+        "title": "Chiamare il cameriere e chiedere il conto",
+        "text": "Un QR code per tavolo. Con un tocco, l'avviso arriva in pochi secondi sullo schermo dello staff, con il numero del tavolo e la lingua del cliente. Quando lo staff lo segna come «fatto», il cliente vede la conferma.",
+        "bullets": [
+          "Pulsanti nella lingua di ogni cliente",
+          "Limiti per tavolo contro gli abusi"
+        ],
+        "imageAlt": "Cameriera che vede su un tablet la chiamata di un tavolo"
+      },
+      {
+        "title": "Schermo cucina e comanda stampata",
+        "text": "Gli ordini accettati compaiono in ordine di arrivo, con il tempo trascorso e un avviso sonoro, su un tablet o PC, senza installare nulla. La comanda esce dalla stampante termica già nella lingua della cucina.",
+        "bullets": [
+          "Stampanti Star (CloudPRNT) ed Epson (Server Direct Print), 58 e 80 mm",
+          "1 stampante inclusa; oppure stampa dal browser",
+          "Avviso sullo schermo se la stampante non funziona"
+        ],
+        "imageAlt": "Tablet con lo schermo cucina e una comanda che esce dalla stampante termica"
+      }
+    ],
+    "more": [
+      {
+        "title": "Traduzioni che rispettano la tua cucina",
+        "text": "Correggi qualsiasi traduzione: la tua versione non viene mai sostituita in automatico. Nel glossario scegli quali nomi non si traducono («bacalhau à Brás») o si traducono sempre allo stesso modo.",
+        "imageAlt": "Titolare del ristorante che rivede le traduzioni del menu sul portatile"
+      },
+      {
+        "title": "Report delle lingue",
+        "text": "In quali lingue i clienti aprono il menu, per giorno e per settimana, e quali piatti guarda e ordina ogni lingua. Dati anonimi, esportabili in CSV.",
+        "imageAlt": "Report con le lingue dei clienti su uno schermo"
+      },
+      {
+        "title": "Più recensioni su Google",
+        "text": "Dopo il servizio, o quando chiede il conto, il cliente viene invitato a recensire il ristorante su Google, nella sua lingua.",
+        "imageAlt": "Cliente che lascia una recensione a 5 stelle dal telefono"
+      }
+    ],
+    "note": "Incluso nei piani Service, Hospitality e Gruppi. Il conto si chiude sempre nel registratore telematico del ristorante."
+  },
+  hospitality: {
+    "eyebrow": "Per hotel e grandi strutture",
+    "title": "Ristorante, bar, piscina e room service in un unico sistema",
+    "subtitle": "Il piano Hospitality fa tutto ciò che fa Service e organizza i diversi servizi di un hotel o di una grande struttura.",
+    "badge": "Piano Hospitality",
+    "items": [
+      {
+        "title": "Postazioni separate",
+        "description": "Ogni sezione del menu va alla sua postazione: bevande al bar, piatti in cucina. Ogni postazione ha il suo schermo e la sua stampante."
+      },
+      {
+        "title": "Più spazi",
+        "description": "Tavoli organizzati per spazio: sala, terrazza, piscina o camere. Lo staff sa sempre da dove arriva ogni ordine."
+      },
+      {
+        "title": "Stampanti illimitate",
+        "description": "Una stampante per postazione, o quante ne servono, senza costi aggiuntivi."
+      },
+      {
+        "title": "Menu illimitati",
+        "description": "Colazione, pranzo, cena, bar e room service, tutti in 22 lingue."
+      }
+    ],
+    "soon": "In arrivo: revisione umana delle traduzioni inclusa.",
+    "imageAlt": "Ospite dell'hotel che consulta il menu a bordo piscina",
+    "stationsAlt": "Bar e cucina di un hotel, ognuno con il suo schermo degli ordini"
+  },
   pricing: {
     ...PRICING_SHARED.it,
     title: "Scegli il piano adatto al tuo ristorante",
@@ -101,7 +183,7 @@ export const it: LandingDict = {
       },
       {
         q: "Le traduzioni sono corrette? Posso modificarle?",
-        a: "Le traduzioni sono generate automaticamente e puoi correggere ogni testo, in ogni lingua. Il nome originale dei piatti resta invariato.",
+        a: "Le traduzioni sono automatiche e puoi correggere ogni testo, in ogni lingua. Le traduzioni modificate a mano non vengono mai sostituite; se l'originale cambia, te lo segnaliamo per una revisione. Con il piano Service hai anche un glossario per i nomi che non vanno tradotti.",
       },
       {
         q: "I miei clienti devono scaricare un'app?",
@@ -120,6 +202,10 @@ export const it: LandingDict = {
         q: "Posso disdire quando voglio?",
         a: "Sì, nessun vincolo. Disdici dal tuo account in qualsiasi momento e il piano resta attivo fino alla fine del periodo pagato.",
       },
+      { q: "I clienti possono ordinare dal menu?", a: "Sì, nei piani Service, Hospitality e Gruppi. Il cliente scansiona il QR del tavolo, ordina nella sua lingua e lo staff conferma prima che l'ordine vada in cucina. Nessun pagamento nell'app: il conto si chiude nella tua cassa, come sempre." },
+      { q: "Serve una stampante speciale?", a: "No. La comanda si può stampare dallo schermo cucina con qualsiasi stampante collegata al dispositivo. Per la stampa automatica funziona con stampanti termiche Star (CloudPRNT) ed Epson (Server Direct Print), da 58 o 80 mm." },
+      { q: "MENUO emette scontrini o fatture ai clienti?", a: "No. MENUO non emette scontrini né fatture; la comanda stampata riporta «Documento non fiscale». Il conto si chiude sempre nel registratore telematico del ristorante." },
+      { q: "Funziona per un hotel con bar, piscina e room service?", a: "Sì, con il piano Hospitality: ogni sezione del menu va alla sua postazione (bar, cucina), i tavoli si organizzano per spazio e puoi avere tutte le stampanti che servono." },
     ],
   },
   final: {

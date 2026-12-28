@@ -3,8 +3,8 @@ import { PRICING_SHARED } from "./pricing-shared";
 
 /** Master copy: every other locale translates these keys. */
 export const en: LandingDict = {
-  nav: { demo: "Demo", how: "How it works", pricing: "Pricing", faq: "FAQ", login: "Log in" },
-  cta: "Start your 14-day free trial",
+  nav: { demo: "Demo", how: "How it works", service: "Table service", hotels: "Hotels", pricing: "Pricing", faq: "FAQ", login: "Log in" },
+  cta: "Start free",
   hero: {
     eyebrow: "For restaurants that welcome the world",
     titlePlain: "One menu.",
@@ -12,7 +12,7 @@ export const en: LandingDict = {
     subtitle:
       "Upload a photo or PDF of your menu: in minutes it becomes a digital menu in 22 languages, with allergens fully covered. Foreign guests scan one QR code and read everything in their own language, no app needed.",
     cta2: "Try the live demo",
-    trust: ["14 days free", "No app for guests", "Cancel anytime"],
+    trust: ["Free plan, no card","14 days free on paid plans","No app for guests"],
     imageAlt: "MENUO table card with a QR code on a restaurant table in the Tuscan countryside",
   },
   demo: {
@@ -70,6 +70,88 @@ export const en: LandingDict = {
   },
   languagesSection: { title: "22 languages, one menu", note: "More coming soon." },
   social: { title: "Already used by restaurants like yours" },
+  service: {
+    "eyebrow": "For restaurants with table service",
+    "title": "From a translated menu to ordering at the table",
+    "subtitle": "On the Service plan, the same QR code connects every table to your staff and your kitchen. Guests order in their language; staff and kitchen get everything in yours.",
+    "badge": "Service plan",
+    "main": [
+      {
+        "title": "Guests order in their own language",
+        "text": "They pick dishes, quantities and notes on their phone. The order reaches your staff as “to confirm”: accept, adjust or reject it before it goes to the kitchen.",
+        "bullets": [
+          "Notes translated for the kitchen, with the original alongside",
+          "Sold-out dishes switched off in one tap",
+          "The bill still closes in your POS: MENUO doesn't take payments or issue invoices"
+        ],
+        "imageAlt": "Foreign guest ordering on a phone at a restaurant table"
+      },
+      {
+        "title": "Call the waiter and ask for the bill",
+        "text": "One QR code per table. With one tap, the alert reaches the staff screen within seconds, with the table number and the guest's language. When staff mark it “done”, the guest sees the confirmation.",
+        "bullets": [
+          "Buttons in each guest's language",
+          "Per-table limits to prevent abuse"
+        ],
+        "imageAlt": "Waitress seeing a table alert on a tablet"
+      },
+      {
+        "title": "Kitchen screen and printed tickets",
+        "text": "Accepted orders appear in order of arrival, with elapsed time and a sound alert, on any tablet or PC, nothing to install. The ticket prints on your thermal printer, already in the kitchen's language.",
+        "bullets": [
+          "Star (CloudPRNT) and Epson (Server Direct Print) printers, 58 and 80 mm",
+          "1 printer included; or print from the browser",
+          "On-screen warning if the printer fails"
+        ],
+        "imageAlt": "Tablet showing the kitchen screen and a ticket coming out of a thermal printer"
+      }
+    ],
+    "more": [
+      {
+        "title": "Translations that respect your house",
+        "text": "Correct any translation: your version is never replaced automatically. In the glossary, choose which names are never translated (“bacalhau à Brás”) or always translated the same way.",
+        "imageAlt": "Restaurant owner reviewing the menu translations on a laptop"
+      },
+      {
+        "title": "Language report",
+        "text": "Which languages guests open your menu in, by day and by week, and which dishes each language views and orders. Anonymous data, exportable to CSV.",
+        "imageAlt": "Report of guests' languages on a screen"
+      },
+      {
+        "title": "More Google reviews",
+        "text": "After being served, or when asking for the bill, guests are invited to review you on Google, in their own language.",
+        "imageAlt": "Guest leaving a 5-star review on a phone"
+      }
+    ],
+    "note": "Included in the Service, Hospitality and Groups plans. The bill is still closed in the restaurant's certified POS."
+  },
+  hospitality: {
+    "eyebrow": "For hotels and large venues",
+    "title": "Restaurant, bar, pool and room service, in one system",
+    "subtitle": "The Hospitality plan does everything Service does and organises the different services of a hotel or a large venue.",
+    "badge": "Hospitality plan",
+    "items": [
+      {
+        "title": "Separate stations",
+        "description": "Each menu section goes to its own station: drinks to the bar, dishes to the kitchen. Every station has its own screen and printer."
+      },
+      {
+        "title": "Several spaces",
+        "description": "Tables grouped by space: dining room, terrace, pool or rooms. Staff always know where an order comes from."
+      },
+      {
+        "title": "Unlimited printers",
+        "description": "One printer per station, or as many as you need, at no extra cost."
+      },
+      {
+        "title": "Unlimited menus",
+        "description": "Breakfast, lunch, dinner, bar and room service, all in 22 languages."
+      }
+    ],
+    "soon": "Coming soon: human review of translations included.",
+    "imageAlt": "Hotel guest browsing the menu by the pool",
+    "stationsAlt": "Hotel bar and kitchen, each with its own order screen"
+  },
   pricing: {
     ...PRICING_SHARED.en,
     title: "Pick the plan that fits your restaurant",
@@ -100,7 +182,7 @@ export const en: LandingDict = {
       },
       {
         q: "Are the translations accurate? Can I edit them?",
-        a: "Translations are generated automatically and you can edit every text, in every language. Original dish names stay unchanged.",
+        a: "Translations are automatic and you can correct every text, in every language. Translations you edit by hand are never replaced; if the original changes, we flag them for review. On the Service plan you also get a glossary for names that shouldn't be translated.",
       },
       { q: "Do my guests need an app?", a: "No. They scan the QR code with their camera and the menu opens in the browser." },
       {
@@ -116,6 +198,10 @@ export const en: LandingDict = {
         q: "Can I cancel anytime?",
         a: "Yes, no commitment. Cancel from your account at any time and your plan stays active until the end of the paid period.",
       },
+      { q: "Can guests order from the menu?", a: "Yes, on the Service, Hospitality and Groups plans. Guests scan the table's QR code, order in their language, and your staff confirm before the order goes to the kitchen. No payment in the app: the bill closes in your POS, as always." },
+      { q: "Do I need a special printer?", a: "No. Tickets can be printed from the kitchen screen on any printer connected to the device. To print automatically, it works with Star (CloudPRNT) and Epson (Server Direct Print) thermal printers, 58 or 80 mm." },
+      { q: "Does MENUO issue invoices to guests?", a: "No. MENUO doesn't issue invoices or receipts; the printed ticket says “Not a fiscal document”. The bill is still closed in the restaurant's certified POS." },
+      { q: "Does it work for a hotel with a bar, pool and room service?", a: "Yes, with the Hospitality plan: each menu section goes to its own station (bar, kitchen), tables are grouped by space, and you can have as many printers as you need." },
     ],
   },
   final: {

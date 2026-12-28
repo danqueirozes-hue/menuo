@@ -6,6 +6,7 @@ import { HowItWorks } from "@/components/landing/HowItWorks";
 import { DishNames } from "@/components/landing/DishNames";
 import { LanguagesShowcase } from "@/components/landing/LanguagesShowcase";
 import { TableGallery } from "@/components/landing/TableGallery";
+import { ServiceFeatures, HospitalityFeatures } from "@/components/landing/ServiceFeatures";
 import { Pricing } from "@/components/landing/Pricing";
 import { Faq } from "@/components/landing/Faq";
 import { FinalCta } from "@/components/landing/FinalCta";
@@ -16,8 +17,9 @@ import { LANDING_CONTENT, SiteLocale } from "@/lib/landing-content";
 import { LANDING_CONFIG } from "@/lib/landing/config";
 import { LANDING_IMAGE_ALTS } from "@/lib/landing-seo";
 
-/** The one landing structure shared by every locale (sections 0–11, same
- * order everywhere); only the copy changes. */
+/** The one landing structure shared by every locale (same sections, same
+ * order everywhere); only the copy changes. Translation first (hero → 22
+ * languages), then what Service and Hospitality add, then plans. */
 export function LandingPage({ locale }: { locale: SiteLocale }) {
   const dict = LANDING_CONTENT[locale];
   return (
@@ -33,6 +35,8 @@ export function LandingPage({ locale }: { locale: SiteLocale }) {
         {LANDING_CONFIG.showSocialProof && (
           <TableGallery dict={dict.social} alts={LANDING_IMAGE_ALTS[locale].tables} />
         )}
+        <ServiceFeatures dict={dict.service} />
+        <HospitalityFeatures dict={dict.hospitality} />
         <Pricing dict={dict.pricing} cta={dict.cta} locale={locale} />
         <Faq dict={dict.faq} />
         <FinalCta dict={dict.final} cta={dict.cta} locale={locale} />

@@ -20,4 +20,19 @@ export const LANDING_CONFIG = {
   /** Crisp website ID (Crisp → Settings → Website settings → Setup
    * instructions). Not a secret. null hides the floating chat button. */
   crispWebsiteId: "08c5c911-1d33-4111-8e0c-474acbe75921" as string | null,
+  /** Photos of the Service / Hospitality sections. null = an illustrated
+   * panel is shown instead; once a photo is in public/images/landing/features/
+   * put its path here (e.g. "/images/landing/features/ordering.jpg"). */
+  featureImages: {
+    ordering: null,
+    callStaff: null,
+    kitchen: null,
+    glossary: null,
+    report: null,
+    reviews: null,
+    hospitality: null,
+    stations: null,
+  } as Record<FeatureImageKey, string | null>,
 };
+
+export type FeatureImageKey = "ordering" | "callStaff" | "kitchen" | "glossary" | "report" | "reviews" | "hospitality" | "stations";

@@ -12,6 +12,8 @@ export function navLinks(dict: LandingDict["nav"]): NavLink[] {
   return [
     ...(LANDING_CONFIG.demoMenuPath ? [{ href: "#demo", label: dict.demo }] : []),
     { href: "#how-it-works", label: dict.how },
+    { href: "#service", label: dict.service },
+    { href: "#hotels", label: dict.hotels },
     { href: "#pricing", label: dict.pricing },
     { href: "#faq", label: dict.faq },
   ];

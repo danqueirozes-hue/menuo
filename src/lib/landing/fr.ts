@@ -2,8 +2,8 @@ import type { LandingDict } from "../landing-content";
 import { PRICING_SHARED } from "./pricing-shared";
 
 export const fr: LandingDict = {
-  nav: { demo: "Démo", how: "Comment ça marche", pricing: "Tarifs", faq: "FAQ", login: "Connexion" },
-  cta: "Essai gratuit de 14 jours",
+  nav: { demo: "Démo", how: "Comment ça marche", service: "Service à table", hotels: "Hôtels", pricing: "Tarifs", faq: "FAQ", login: "Connexion" },
+  cta: "Commencer gratuitement",
   hero: {
     eyebrow: "Pour les restaurants qui accueillent le monde",
     titlePlain: "Un menu.",
@@ -11,7 +11,7 @@ export const fr: LandingDict = {
     subtitle:
       "Importez une photo ou le PDF de votre carte : en quelques minutes, elle devient un menu digital en 22 langues, avec des allergènes conformes. Les clients étrangers scannent un QR code et lisent tout dans leur langue, sans télécharger d'application.",
     cta2: "Essayer la démo",
-    trust: ["14 jours gratuits", "Aucune app pour les clients", "Résiliable à tout moment"],
+    trust: ["Formule gratuite, sans carte","14 jours gratuits sur les formules payantes","Aucune app pour les clients"],
     imageAlt: "Chevalet MENUO avec QR code sur une table de restaurant dans la campagne toscane",
   },
   demo: {
@@ -78,6 +78,88 @@ export const fr: LandingDict = {
   },
   languagesSection: { title: "22 langues, un seul menu", note: "Et d'autres à venir." },
   social: { title: "Déjà adopté par des restaurants comme le vôtre" },
+  service: {
+    "eyebrow": "Pour les restaurants avec service à table",
+    "title": "Du menu traduit à la commande à table",
+    "subtitle": "Avec la formule Service, le même QR code relie chaque table à votre équipe et à votre cuisine. Le client commande dans sa langue ; l'équipe et la cuisine reçoivent tout dans la vôtre.",
+    "badge": "Formule Service",
+    "main": [
+      {
+        "title": "Le client commande dans sa langue",
+        "text": "Il choisit plats, quantités et remarques sur son téléphone. La commande arrive à l'équipe « à confirmer » : vous l'acceptez, l'ajustez ou la refusez avant qu'elle parte en cuisine.",
+        "bullets": [
+          "Remarques traduites pour la cuisine, avec l'original à côté",
+          "Plats épuisés désactivés en un geste",
+          "L'addition se règle toujours sur votre caisse : MENUO n'encaisse pas et n'émet pas de tickets"
+        ],
+        "imageAlt": "Client étranger qui commande sur son téléphone à une table de restaurant"
+      },
+      {
+        "title": "Appeler le serveur et demander l'addition",
+        "text": "Un QR code par table. En un geste, l'alerte arrive en quelques secondes sur l'écran de l'équipe, avec le numéro de table et la langue du client. Quand l'équipe la marque « traitée », le client voit la confirmation.",
+        "bullets": [
+          "Boutons dans la langue de chaque client",
+          "Limites par table contre les abus"
+        ],
+        "imageAlt": "Serveuse qui voit sur une tablette l'appel d'une table"
+      },
+      {
+        "title": "Écran cuisine et ticket imprimé",
+        "text": "Les commandes acceptées s'affichent par ordre d'arrivée, avec le temps écoulé et une alerte sonore, sur une tablette ou un PC, sans rien installer. Le ticket sort de l'imprimante thermique, déjà dans la langue de la cuisine.",
+        "bullets": [
+          "Imprimantes Star (CloudPRNT) et Epson (Server Direct Print), 58 et 80 mm",
+          "1 imprimante incluse ; ou impression depuis le navigateur",
+          "Alerte à l'écran si l'imprimante tombe en panne"
+        ],
+        "imageAlt": "Tablette avec l'écran cuisine et un ticket qui sort de l'imprimante thermique"
+      }
+    ],
+    "more": [
+      {
+        "title": "Des traductions qui respectent votre maison",
+        "text": "Corrigez n'importe quelle traduction : votre version n'est jamais remplacée automatiquement. Dans le glossaire, choisissez les noms qui ne se traduisent pas (« bacalhau à Brás ») ou toujours de la même façon.",
+        "imageAlt": "Restaurateur qui relit les traductions du menu sur son ordinateur"
+      },
+      {
+        "title": "Rapport des langues",
+        "text": "Dans quelles langues vos clients ouvrent le menu, par jour et par semaine, et quels plats chaque langue consulte et commande. Données anonymes, exportables en CSV.",
+        "imageAlt": "Rapport des langues des clients sur un écran"
+      },
+      {
+        "title": "Plus d'avis Google",
+        "text": "Après le service, ou quand il demande l'addition, le client est invité à laisser un avis sur Google, dans sa langue.",
+        "imageAlt": "Client qui laisse un avis 5 étoiles sur son téléphone"
+      }
+    ],
+    "note": "Inclus dans les formules Service, Hospitality et Groupes. L'addition se règle toujours sur la caisse certifiée du restaurant."
+  },
+  hospitality: {
+    "eyebrow": "Pour les hôtels et les grands établissements",
+    "title": "Restaurant, bar, piscine et room service dans un seul système",
+    "subtitle": "La formule Hospitality fait tout ce que fait Service et organise les différents services d'un hôtel ou d'un grand établissement.",
+    "badge": "Formule Hospitality",
+    "items": [
+      {
+        "title": "Postes séparés",
+        "description": "Chaque section du menu va à son poste : boissons au bar, plats en cuisine. Chaque poste a son écran et son imprimante."
+      },
+      {
+        "title": "Plusieurs espaces",
+        "description": "Tables organisées par espace : salle, terrasse, piscine ou chambres. L'équipe sait toujours d'où vient chaque commande."
+      },
+      {
+        "title": "Imprimantes illimitées",
+        "description": "Une imprimante par poste, ou autant qu'il en faut, sans surcoût."
+      },
+      {
+        "title": "Menus illimités",
+        "description": "Petit-déjeuner, déjeuner, dîner, bar et room service, tous en 22 langues."
+      }
+    ],
+    "soon": "Bientôt : relecture humaine des traductions incluse.",
+    "imageAlt": "Client de l'hôtel qui consulte le menu au bord de la piscine",
+    "stationsAlt": "Bar et cuisine d'un hôtel, chacun avec son écran de commandes"
+  },
   pricing: {
     ...PRICING_SHARED.fr,
     title: "Choisissez la formule adaptée à votre restaurant",
@@ -108,7 +190,7 @@ export const fr: LandingDict = {
       },
       {
         q: "Les traductions sont-elles justes ? Puis-je les modifier ?",
-        a: "Les traductions sont générées automatiquement et vous pouvez corriger chaque texte, dans chaque langue. Le nom d’origine des plats ne change pas.",
+        a: "Les traductions sont automatiques et vous pouvez corriger chaque texte, dans chaque langue. Les traductions modifiées à la main ne sont jamais remplacées ; si l'original change, nous vous le signalons pour relecture. Avec la formule Service, vous avez aussi un glossaire pour les noms à ne pas traduire.",
       },
       {
         q: "Mes clients doivent-ils télécharger une application ?",
@@ -130,6 +212,10 @@ export const fr: LandingDict = {
         q: "Puis-je résilier quand je veux ?",
         a: "Oui, sans engagement. Résiliez depuis votre compte à tout moment ; votre formule reste active jusqu'à la fin de la période payée.",
       },
+      { q: "Les clients peuvent-ils commander depuis le menu ?", a: "Oui, avec les formules Service, Hospitality et Groupes. Le client scanne le QR code de la table, commande dans sa langue, et votre équipe confirme avant que la commande parte en cuisine. Aucun paiement dans l'app : l'addition se règle sur votre caisse, comme d'habitude." },
+      { q: "Faut-il une imprimante spéciale ?", a: "Non. Le ticket peut être imprimé depuis l'écran cuisine sur n'importe quelle imprimante reliée à l'appareil. Pour une impression automatique, cela fonctionne avec les imprimantes thermiques Star (CloudPRNT) et Epson (Server Direct Print), 58 ou 80 mm." },
+      { q: "MENUO émet-il des factures aux clients ?", a: "Non. MENUO n'émet ni factures ni tickets de caisse ; le ticket imprimé porte la mention « Document non fiscal ». L'addition se règle toujours sur la caisse certifiée du restaurant." },
+      { q: "Cela fonctionne-t-il pour un hôtel avec bar, piscine et room service ?", a: "Oui, avec la formule Hospitality : chaque section du menu va à son poste (bar, cuisine), les tables sont organisées par espace et vous pouvez avoir autant d'imprimantes que nécessaire." },
     ],
   },
   final: {

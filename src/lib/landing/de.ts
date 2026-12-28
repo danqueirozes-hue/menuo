@@ -2,8 +2,8 @@ import type { LandingDict } from "../landing-content";
 import { PRICING_SHARED } from "./pricing-shared";
 
 export const de: LandingDict = {
-  nav: { demo: "Demo", how: "So funktioniert's", pricing: "Preise", faq: "FAQ", login: "Anmelden" },
-  cta: "14 Tage kostenlos testen",
+  nav: { demo: "Demo", how: "So funktioniert's", service: "Service am Tisch", hotels: "Hotels", pricing: "Preise", faq: "FAQ", login: "Anmelden" },
+  cta: "Kostenlos starten",
   hero: {
     eyebrow: "Für Restaurants, die Gäste aus aller Welt empfangen",
     titlePlain: "Eine Speisekarte.",
@@ -11,7 +11,7 @@ export const de: LandingDict = {
     subtitle:
       "Laden Sie ein Foto oder PDF Ihrer Speisekarte hoch: In wenigen Minuten wird daraus eine digitale Karte in 22 Sprachen, mit korrekt ausgewiesenen Allergenen. Internationale Gäste scannen einen QR-Code und lesen alles in ihrer Sprache – ganz ohne App.",
     cta2: "Live-Demo ansehen",
-    trust: ["14 Tage kostenlos", "Keine App für Gäste", "Jederzeit kündbar"],
+    trust: ["Gratis-Tarif, ohne Karte","14 Tage gratis in den Bezahltarifen","Keine App für Gäste"],
     imageAlt: "MENUO-Tischaufsteller mit QR-Code auf einem Restauranttisch in der toskanischen Landschaft",
   },
   demo: {
@@ -75,6 +75,88 @@ export const de: LandingDict = {
   },
   languagesSection: { title: "22 Sprachen, eine Karte", note: "Weitere folgen." },
   social: { title: "Restaurants wie Ihres nutzen MENUO bereits" },
+  service: {
+    "eyebrow": "Für Restaurants mit Tischservice",
+    "title": "Von der übersetzten Karte zur Bestellung am Tisch",
+    "subtitle": "Im Service-Tarif verbindet derselbe QR-Code jeden Tisch mit Ihrem Team und Ihrer Küche. Gäste bestellen in ihrer Sprache, Team und Küche bekommen alles in Ihrer.",
+    "badge": "Service-Tarif",
+    "main": [
+      {
+        "title": "Gäste bestellen in ihrer Sprache",
+        "text": "Sie wählen Gerichte, Mengen und Anmerkungen am Handy. Die Bestellung kommt beim Team als „zu bestätigen“ an: Sie nehmen sie an, ändern oder lehnen sie ab, bevor sie in die Küche geht.",
+        "bullets": [
+          "Anmerkungen für die Küche übersetzt, mit dem Original daneben",
+          "Ausverkaufte Gerichte mit einem Tipp abschalten",
+          "Die Rechnung läuft weiter über Ihre Kasse: MENUO kassiert nicht und stellt keine Belege aus"
+        ],
+        "imageAlt": "Ausländischer Gast bestellt am Handy an einem Restauranttisch"
+      },
+      {
+        "title": "Bedienung rufen und um die Rechnung bitten",
+        "text": "Ein QR-Code pro Tisch. Mit einem Tipp erscheint der Ruf in Sekunden auf dem Bildschirm des Teams, mit Tischnummer und Sprache des Gastes. Markiert das Team ihn als „erledigt“, sieht der Gast die Bestätigung.",
+        "bullets": [
+          "Tasten in der Sprache jedes Gastes",
+          "Limits pro Tisch gegen Missbrauch"
+        ],
+        "imageAlt": "Kellnerin sieht auf dem Tablet den Ruf eines Tisches"
+      },
+      {
+        "title": "Küchenbildschirm und gedruckter Bon",
+        "text": "Angenommene Bestellungen erscheinen in der Reihenfolge des Eingangs, mit Wartezeit und Signalton, auf jedem Tablet oder PC, ohne Installation. Der Bon kommt aus dem Thermodrucker, bereits in der Sprache der Küche.",
+        "bullets": [
+          "Drucker von Star (CloudPRNT) und Epson (Server Direct Print), 58 und 80 mm",
+          "1 Drucker inklusive; oder aus dem Browser drucken",
+          "Hinweis auf dem Bildschirm, wenn der Drucker ausfällt"
+        ],
+        "imageAlt": "Tablet mit Küchenbildschirm und ein Bon aus dem Thermodrucker"
+      }
+    ],
+    "more": [
+      {
+        "title": "Übersetzungen, die Ihr Haus respektieren",
+        "text": "Korrigieren Sie jede Übersetzung: Ihre Fassung wird nie automatisch ersetzt. Im Glossar legen Sie fest, welche Namen nie übersetzt („bacalhau à Brás“) oder immer gleich übersetzt werden.",
+        "imageAlt": "Restaurantinhaber prüft die Übersetzungen der Karte am Laptop"
+      },
+      {
+        "title": "Sprachbericht",
+        "text": "In welchen Sprachen Gäste Ihre Karte öffnen, pro Tag und pro Woche, und welche Gerichte jede Sprache ansieht und bestellt. Anonyme Daten, als CSV exportierbar.",
+        "imageAlt": "Bericht mit den Sprachen der Gäste auf einem Bildschirm"
+      },
+      {
+        "title": "Mehr Google-Bewertungen",
+        "text": "Nach dem Servieren oder bei der Bitte um die Rechnung werden Gäste in ihrer Sprache eingeladen, Sie bei Google zu bewerten.",
+        "imageAlt": "Gast gibt am Handy eine 5-Sterne-Bewertung ab"
+      }
+    ],
+    "note": "In den Tarifen Service, Hospitality und Gruppen enthalten. Die Rechnung läuft weiter über die zertifizierte Kasse des Restaurants."
+  },
+  hospitality: {
+    "eyebrow": "Für Hotels und große Betriebe",
+    "title": "Restaurant, Bar, Pool und Zimmerservice in einem System",
+    "subtitle": "Der Hospitality-Tarif kann alles, was Service kann, und organisiert die verschiedenen Bereiche eines Hotels oder großen Betriebs.",
+    "badge": "Hospitality-Tarif",
+    "items": [
+      {
+        "title": "Getrennte Stationen",
+        "description": "Jeder Kartenbereich geht an seine Station: Getränke an die Bar, Gerichte in die Küche. Jede Station hat ihren eigenen Bildschirm und Drucker."
+      },
+      {
+        "title": "Mehrere Bereiche",
+        "description": "Tische nach Bereich geordnet: Restaurant, Terrasse, Pool oder Zimmer. Das Team weiß immer, woher eine Bestellung kommt."
+      },
+      {
+        "title": "Unbegrenzte Drucker",
+        "description": "Ein Drucker pro Station oder so viele Sie brauchen, ohne Aufpreis."
+      },
+      {
+        "title": "Unbegrenzte Karten",
+        "description": "Frühstück, Mittag, Abend, Bar und Zimmerservice, alle in 22 Sprachen."
+      }
+    ],
+    "soon": "Demnächst: menschliche Prüfung der Übersetzungen inklusive.",
+    "imageAlt": "Hotelgast liest die Karte am Pool",
+    "stationsAlt": "Hotelbar und -küche, jeweils mit eigenem Bestellbildschirm"
+  },
   pricing: {
     ...PRICING_SHARED.de,
     title: "Wählen Sie den passenden Tarif für Ihr Restaurant",
@@ -105,7 +187,7 @@ export const de: LandingDict = {
       },
       {
         q: "Sind die Übersetzungen korrekt? Kann ich sie bearbeiten?",
-        a: "Die Übersetzungen entstehen automatisch, und Sie können jeden Text in jeder Sprache korrigieren. Die Originalnamen der Gerichte bleiben unverändert.",
+        a: "Die Übersetzungen entstehen automatisch, und Sie können jeden Text in jeder Sprache korrigieren. Von Hand bearbeitete Übersetzungen werden nie ersetzt; ändert sich das Original, weisen wir Sie zur Prüfung darauf hin. Im Service-Tarif gibt es zusätzlich ein Glossar für Namen, die nicht übersetzt werden sollen.",
       },
       {
         q: "Müssen meine Gäste eine App herunterladen?",
@@ -124,6 +206,10 @@ export const de: LandingDict = {
         q: "Kann ich jederzeit kündigen?",
         a: "Ja, ohne Mindestlaufzeit. Kündigen Sie jederzeit in Ihrem Konto; Ihr Tarif bleibt bis zum Ende des bezahlten Zeitraums aktiv.",
       },
+      { q: "Können Gäste über die Karte bestellen?", a: "Ja, in den Tarifen Service, Hospitality und Gruppen. Der Gast scannt den QR-Code des Tisches, bestellt in seiner Sprache, und Ihr Team bestätigt, bevor die Bestellung in die Küche geht. Keine Zahlung in der App: Die Rechnung läuft wie immer über Ihre Kasse." },
+      { q: "Brauche ich einen speziellen Drucker?", a: "Nein. Bons lassen sich vom Küchenbildschirm aus auf jedem mit dem Gerät verbundenen Drucker drucken. Für den automatischen Druck funktionieren Thermodrucker von Star (CloudPRNT) und Epson (Server Direct Print), 58 oder 80 mm." },
+      { q: "Stellt MENUO Rechnungen an Gäste aus?", a: "Nein. MENUO stellt keine Rechnungen oder Kassenbelege aus; auf dem Bon steht „Kein steuerlicher Beleg“. Die Rechnung läuft weiter über die zertifizierte Kasse des Restaurants." },
+      { q: "Funktioniert das für ein Hotel mit Bar, Pool und Zimmerservice?", a: "Ja, mit dem Hospitality-Tarif: Jeder Kartenbereich geht an seine Station (Bar, Küche), Tische werden nach Bereichen geordnet, und Sie können so viele Drucker nutzen, wie Sie brauchen." },
     ],
   },
   final: {

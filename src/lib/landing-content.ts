@@ -37,12 +37,13 @@ export function localeHref(locale: SiteLocale): string {
 }
 
 type Item = { title: string; description: string };
+type Feature = { title: string; text: string; bullets?: string[]; imageAlt: string };
 
 /** Every landing locale has exactly these keys (one file per locale in
  * ./landing/). Same sections, same order, same components in every language:
  * only the words change. English is the master copy. */
 export type LandingDict = {
-  nav: { demo: string; how: string; pricing: string; faq: string; login: string };
+  nav: { demo: string; how: string; service: string; hotels: string; pricing: string; faq: string; login: string };
   /** The one call-to-action label used everywhere (navbar, hero, plans, final). */
   cta: string;
   hero: {
@@ -75,6 +76,19 @@ export type LandingDict = {
   };
   languagesSection: { title: string; note: string };
   social: { title: string };
+  /** Service plan section: ordering, calls, kitchen (main rows), then
+   * glossary, report and reviews (cards). Same order as the images. */
+  service: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    badge: string;
+    main: [Feature, Feature, Feature];
+    more: [Feature, Feature, Feature];
+    note: string;
+  };
+  /** Hospitality plan section (hotels and large venues). */
+  hospitality: { eyebrow: string; title: string; subtitle: string; badge: string; items: Item[]; soon: string; imageAlt: string; stationsAlt: string };
   pricing: PricingShared & {
     title: string;
     subtitle: string;
