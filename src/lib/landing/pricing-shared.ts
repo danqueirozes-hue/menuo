@@ -29,7 +29,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
   en: {
     monthly: "Monthly",
     annual: "Annual",
-    annualNote: "20% off",
+    annualNote: "2 months free",
     trialNote: "14-day free trial",
     mostPopular: "Most popular",
     soonBadge: "soon",
@@ -83,7 +83,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
   es: {
     monthly: "Mensual",
     annual: "Anual",
-    annualNote: "20% de descuento",
+    annualNote: "2 meses gratis",
     trialNote: "Prueba gratis de 14 días",
     mostPopular: "Más popular",
     soonBadge: "pronto",
@@ -137,7 +137,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
   pt: {
     monthly: "Mensal",
     annual: "Anual",
-    annualNote: "20% de desconto",
+    annualNote: "2 meses grátis",
     trialNote: "Teste grátis de 14 dias",
     mostPopular: "Mais popular",
     soonBadge: "em breve",
@@ -191,7 +191,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
   it: {
     monthly: "Mensile",
     annual: "Annuale",
-    annualNote: "20% di sconto",
+    annualNote: "2 mesi gratis",
     trialNote: "Prova gratuita di 14 giorni",
     mostPopular: "Il più scelto",
     soonBadge: "in arrivo",
@@ -245,7 +245,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
   de: {
     monthly: "Monatlich",
     annual: "Jährlich",
-    annualNote: "20 % Rabatt",
+    annualNote: "2 Monate gratis",
     trialNote: "14 Tage kostenlos testen",
     mostPopular: "Am beliebtesten",
     soonBadge: "bald",
@@ -299,7 +299,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
   fr: {
     monthly: "Mensuel",
     annual: "Annuel",
-    annualNote: "20 % de remise",
+    annualNote: "2 mois offerts",
     trialNote: "Essai gratuit de 14 jours",
     mostPopular: "Le plus populaire",
     soonBadge: "bientôt",

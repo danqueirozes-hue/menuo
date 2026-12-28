@@ -14,7 +14,7 @@ export function hasStripeConfigured(): boolean {
   return Boolean(process.env.STRIPE_SECRET_KEY);
 }
 
-// 2027 plans: new Stripe prices (annual = 20% off). The pre-2027 prices
+// 2027 plans: new Stripe prices (annual = 10x monthly). The pre-2027 prices
 // (STRIPE_PRICE_ESSENTIAL, _BUSINESS, _HOSPITALITY, _MULTI_LOCATION and
 // their _ANNUAL) stay in Stripe for the customers on them; they're only read
 // to recognise those subscriptions.

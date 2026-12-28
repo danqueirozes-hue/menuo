@@ -138,9 +138,9 @@ const GROUPS: Entitlements = {
 
 type PlanDefaults = { name: string; priceMonthCents: number; priceYearCents: number; entitlements: Entitlements };
 
-/** Annual billing: 20% off twelve months. */
+/** Annual billing: 10x the monthly price (2 months free). */
 export function annualCents(monthCents: number): number {
-  return Math.round(monthCents * 12 * 0.8);
+  return monthCents * 10;
 }
 
 export const PLAN_DEFAULTS: Record<PlanCode, PlanDefaults> = {

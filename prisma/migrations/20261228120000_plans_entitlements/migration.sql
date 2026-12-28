@@ -33,8 +33,8 @@ CREATE UNIQUE INDEX "UsageCounter_userId_key_period_key" ON "UsageCounter"("user
 -- Seed the catalogue (entitlements stay in code defaults until overridden).
 INSERT INTO "PlanConfig" ("code", "name", "priceMonthCents", "priceYearCents", "entitlements", "updatedAt") VALUES
   ('free', 'Grátis', 0, 0, '{}', CURRENT_TIMESTAMP),
-  ('essential', 'Essential', 990, 9504, '{}', CURRENT_TIMESTAMP),
-  ('service', 'Service', 2990, 28704, '{}', CURRENT_TIMESTAMP),
-  ('hospitality', 'Hospitality', 4990, 47904, '{}', CURRENT_TIMESTAMP),
-  ('groups', 'Grupos', 2490, 23904, '{}', CURRENT_TIMESTAMP)
+  ('essential', 'Essential', 990, 9900, '{}', CURRENT_TIMESTAMP),
+  ('service', 'Service', 2990, 29900, '{}', CURRENT_TIMESTAMP),
+  ('hospitality', 'Hospitality', 4990, 49900, '{}', CURRENT_TIMESTAMP),
+  ('groups', 'Grupos', 2490, 24900, '{}', CURRENT_TIMESTAMP)
 ON CONFLICT ("code") DO NOTHING;

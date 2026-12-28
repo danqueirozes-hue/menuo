@@ -46,14 +46,14 @@ export function isSellablePlan(key: string): key is SellablePlanKey {
   return (PLAN_ORDER as string[]).includes(key);
 }
 
-/** Annual: 20% off twelve months on the current plans; legacy plans kept
- * their "10x the monthly price". Per-location plans multiply by quantity. */
+/** Annual: 10x the monthly price (2 months free), on every plan. Per-location
+ * plans multiply by quantity. */
 /** quantity: locations on a per-location plan (at least its minimum); omitted = the price of one location. */
 export function priceCentsFor(plan: Plan, interval: BillingInterval, quantity?: number): number {
   const units = plan.perLocation && quantity !== undefined ? Math.max(quantity, plan.minQuantity ?? 1) : 1;
   const monthly = plan.priceCents * units;
   if (interval === "monthly") return monthly;
-  return plan.legacy ? monthly * 10 : Math.round(monthly * 12 * 0.8);
+  return monthly * 10;
 }
 
 function formatAmount(cents: number): string {
