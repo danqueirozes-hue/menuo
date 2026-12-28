@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { upgradeTargetFor } from "@/lib/entitlements";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { slugify, withRandomSuffix } from "@/lib/slug";
@@ -28,7 +29,7 @@ export async function POST(req: Request) {
   if (!restaurant) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const subscription = await getSubscription(userId);
-  const limits = getEffectiveLimits(subscription);
+  const limits = await getEffectiveLimits(subscription);
 
   if (restaurant.menus.length >= limits.maxMenusPerEstablishment) {
     return NextResponse.json(
@@ -37,6 +38,9 @@ export async function POST(req: Request) {
           limits.maxMenusPerEstablishment === 1
             ? "Your plan supports a single menu for this establishment. Upgrade to add more."
             : `Your plan supports up to ${limits.maxMenusPerEstablishment} menus per establishment.`,
+        code: "plan_limit",
+        feature: "max_menus",
+        upgradeTo: await upgradeTargetFor("max_menus", limits.plan),
       },
       { status: 403 }
     );

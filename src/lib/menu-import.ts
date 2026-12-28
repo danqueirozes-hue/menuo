@@ -4,14 +4,18 @@ import { ALLERGEN_KEYS } from "./allergens";
 // Shared by the Next.js routes and netlify/functions/menu-import-background
 // (which bundles this file directly), so: relative imports only, no "@/".
 
-/** Imports for an account with no active plan (admins are unlimited). */
-export const MENU_IMPORT_LIMIT = 3;
+// How many imports, photos, PDF size/pages and dishes each plan allows is
+// decided by src/lib/entitlements.ts (imports_per_month, import_max_*).
 
-/** Imports allowed for the plan in force: two per menu the plan allows (so
- * every menu can be imported and redone once), never below the free
- * allowance. Essential 3, Business 6, Hospitality 20, Multi-location 50. */
-export function menuImportLimit(limits: { maxEstablishments: number; maxMenusPerEstablishment: number }): number {
-  return Math.max(MENU_IMPORT_LIMIT, limits.maxEstablishments * limits.maxMenusPerEstablishment * 2);
+/** Usage-counter key of an AI menu import (one per calendar month bucket). */
+export const MENU_IMPORT_USAGE_KEY = "import";
+
+/** Best-effort page count of a PDF (counts page objects). Returns null when
+ * the PDF hides them in compressed object streams. */
+export function countPdfPages(bytes: Uint8Array): number | null {
+  const text = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString("latin1");
+  const matches = text.match(/\/Type\s*\/Page(?![s\w])/g);
+  return matches && matches.length > 0 ? matches.length : null;
 }
 /** Netlify caps function request bodies at ~6 MB; photos are downscaled
  * client-side, so this mostly bounds PDFs. */
@@ -27,7 +31,8 @@ export const MENU_IMPORT_MAX_CHUNKS = Math.ceil(MENU_IMPORT_MAX_PDF_BYTES / MENU
 export function menuImportChunkKey(userId: string, uploadId: string, index: number): string {
   return `uploads/${userId}/${uploadId}/${index}`;
 }
-export const MENU_IMPORT_MAX_FILES = 4;
+/** Absolute ceiling on photos per import; plans may allow fewer. */
+export const MENU_IMPORT_MAX_FILES = 5;
 export const MENU_IMPORT_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"] as const;
 export const MENU_IMPORT_STORE = "menu-imports";
 
@@ -109,8 +114,12 @@ export type MenuImportJob = {
   menuId: string;
   fileCount: number;
   createdAt: string;
-  error?: "unreadable" | "too_long" | "failed";
+  error?: "unreadable" | "too_long" | "too_many_dishes" | "failed";
   result?: ImportedMenu;
   /** The import credit was given back after a failed read. */
   refunded?: boolean;
+  /** Usage month the import was counted in ("YYYY-MM"), for the refund. */
+  period?: string;
+  /** Plan ceiling on dishes (Free: 300); above it the import asks for an upgrade. */
+  maxDishes?: number | null;
 };

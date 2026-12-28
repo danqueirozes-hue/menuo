@@ -2,10 +2,10 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdminUserId } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
-import { PLAN_ORDER } from "@/lib/plans";
+import { ALL_PLAN_KEYS } from "@/lib/plans";
 
 const schema = z.object({
-  plan: z.enum(PLAN_ORDER as [string, ...string[]]),
+  plan: z.enum(ALL_PLAN_KEYS as [string, ...string[]]),
   interval: z.enum(["monthly", "annual"]),
   status: z.enum(["active", "trialing", "past_due", "canceled", "incomplete"]),
 });

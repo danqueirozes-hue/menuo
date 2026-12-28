@@ -2,12 +2,12 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUserId, isSubscriptionActive } from "@/lib/session";
+import { getCurrentUserId } from "@/lib/session";
+import { planForSubscription, planLimitBody } from "@/lib/entitlements";
 import { isNetlifyRuntime } from "@/lib/runtime";
 import { cronKey } from "@/lib/cron-auth";
 import { saveUpload } from "@/lib/uploads";
 import {
-  AI_PHOTO_LIMIT_FREE,
   AI_PHOTO_LIMIT_PAID,
   AI_PHOTO_MAX_PER_JOB,
   AI_PHOTO_STORE,
@@ -58,6 +58,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
+  const plan = await planForSubscription(user.subscription);
+  if (!user.isAdmin && !plan.entitlements.ai_images) {
+    return NextResponse.json(await planLimitBody("ai_images", "AI photos aren't included in your plan.", plan.code), { status: 403 });
+  }
+
   const wanted = itemIds ? new Set(itemIds) : null;
   const dishes: AiPhotoDish[] = menu.sections.flatMap((s) =>
     s.items
@@ -66,7 +71,7 @@ export async function POST(req: Request) {
   );
   if (dishes.length === 0) return NextResponse.json({ error: "nothing" }, { status: 400 });
 
-  const limit = isSubscriptionActive(user.subscription) ? AI_PHOTO_LIMIT_PAID : AI_PHOTO_LIMIT_FREE;
+  const limit = AI_PHOTO_LIMIT_PAID;
   const left = user.isAdmin ? AI_PHOTO_MAX_PER_JOB : Math.min(AI_PHOTO_MAX_PER_JOB, limit - user.aiPhotoCount);
   if (left <= 0) return NextResponse.json({ error: "limit" }, { status: 429 });
   const batch = dishes.slice(0, left);

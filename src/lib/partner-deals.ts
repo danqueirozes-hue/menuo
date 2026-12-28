@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
 import { DEAL_STAGES } from "@/lib/partner-commission";
-import { PLAN_ORDER } from "@/lib/plans";
+import { ALL_PLAN_KEYS } from "@/lib/plans";
 
 const optText = (max: number) => z.string().trim().max(max).nullable().optional();
 
@@ -13,7 +13,7 @@ export const dealFields = z.object({
   phone: optText(60),
   city: optText(120),
   countryCode: optText(2),
-  plan: z.enum(PLAN_ORDER as [string, ...string[]]).nullable().optional(),
+  plan: z.enum(ALL_PLAN_KEYS as [string, ...string[]]).nullable().optional(),
   interval: z.enum(["monthly", "annual"]).optional(),
   stage: z.enum(DEAL_STAGES as [string, ...string[]]).optional(),
   notes: optText(4000),

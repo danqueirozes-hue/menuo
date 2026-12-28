@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getCurrentUserId } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
-import { MENU_IMPORT_STORE, MenuImportJob } from "@/lib/menu-import";
+import { MENU_IMPORT_STORE, MENU_IMPORT_USAGE_KEY, MenuImportJob } from "@/lib/menu-import";
+import { incrementUsage, usagePeriod } from "@/lib/entitlements";
 import { clearPendingImport } from "@/lib/menu-import-apply";
 
 /** Polled by the import screen until the background function finishes. */
@@ -19,13 +20,19 @@ export async function GET(_req: Request, { params }: { params: Promise<{ jobId: 
   const stale = job.status === "pending" && Date.now() - Date.parse(job.createdAt) > 10 * 60 * 1000;
 
   // A failed read shouldn't use up one of the account's imports: give it
-  // back once (the background function can't reach the database).
+  // back once (the background function can't reach the database). A menu
+  // over the plan's dish ceiling was read (and paid for), so it still counts.
   if ((job.status === "error" || stale) && !job.refunded) {
     await store.setJSON(`${jobId}/job`, { ...job, status: "error", error: job.error ?? "failed", refunded: true });
-    await prisma.user.updateMany({
-      where: { id: userId, menuImportCount: { gt: 0 } },
-      data: { menuImportCount: { decrement: 1 } },
-    });
+    if (job.error !== "too_many_dishes") {
+      await Promise.all([
+        prisma.user.updateMany({
+          where: { id: userId, menuImportCount: { gt: 0 } },
+          data: { menuImportCount: { decrement: 1 } },
+        }),
+        incrementUsage(userId, MENU_IMPORT_USAGE_KEY, -1, job.period ?? usagePeriod(new Date(job.createdAt))),
+      ]);
+    }
     await clearPendingImport(job.menuId, jobId);
   }
 

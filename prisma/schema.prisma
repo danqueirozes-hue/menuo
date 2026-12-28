@@ -73,6 +73,11 @@ model Subscription {
   // Stripe cancels it for real. Lets the dashboard say "active through
   // <date>" and offer to undo the cancellation before that date.
   cancelAtPeriodEnd    Boolean   @default(false)
+  // Locations paid for (Groups plan is priced per location, minimum 3).
+  quantity             Int       @default(1)
+  /// Downgrade waiting for the end of the period (applied by the webhook).
+  scheduledPlan        String?
+  scheduledAt          DateTime?
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
 }
@@ -407,4 +412,30 @@ model TranslationMemory {
 
   @@unique([sourceLang, targetLang, sourceText])
   @@index([sourceText])
+}
+
+// Plan catalogue (E1): prices and entitlements per plan code (free,
+// essential, service, hospitality, groups). Seeded from the defaults in
+// src/lib/entitlements.ts; a row here overrides them, so limits can change
+// without a code release. entitlements holds only the keys that differ
+// from the code defaults (merged over them).
+model PlanConfig {
+  code            String   @id
+  name            String
+  priceMonthCents Int
+  priceYearCents  Int
+  entitlements    Json     @default("{}")
+  updatedAt       DateTime @updatedAt
+}
+
+// Monthly usage of limited actions (e.g. key "import" = AI menu imports).
+// period is "YYYY-MM" (UTC).
+model UsageCounter {
+  id     String @id @default(cuid())
+  userId String
+  key    String
+  period String
+  count  Int    @default(0)
+
+  @@unique([userId, key, period])
 }

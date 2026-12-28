@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LCPThresholds, CLSThresholds, INPThresholds } from "web-vitals";
 import { prisma } from "@/lib/prisma";
-import { getPlan, priceCentsFor, PLAN_ORDER, PLANS, BillingInterval } from "@/lib/plans";
+import { getPlan, priceCentsFor, ALL_PLAN_KEYS, PLANS, BillingInterval } from "@/lib/plans";
 import { formatPrice } from "@/lib/currency";
 import { AdminAccountsTable, AdminAccountRow } from "@/components/admin/AdminAccountsTable";
 import { SignupsBarChart } from "@/components/admin/SignupsBarChart";
@@ -239,7 +239,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     const plan = getPlan(sub.plan);
     if (!plan) continue;
     const interval = (sub.interval as BillingInterval) ?? "monthly";
-    const cents = priceCentsFor(plan, interval);
+    const cents = priceCentsFor(plan, interval, sub.quantity);
     mrrCents += interval === "annual" ? Math.round(cents / 12) : cents;
   }
 
@@ -365,7 +365,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <div className="mt-4">
               <HorizontalBarChart
                 ariaLabel="Active subscriptions by plan"
-                data={PLAN_ORDER.map((key) => ({ label: PLANS[key].name, count: byPlan[key] ?? 0 }))}
+                data={ALL_PLAN_KEYS.filter((key) => !PLANS[key].legacy || byPlan[key]).map((key) => ({ label: `${PLANS[key].name}${PLANS[key].legacy ? " (legacy)" : ""}`, count: byPlan[key] ?? 0 }))}
               />
             </div>
           </div>

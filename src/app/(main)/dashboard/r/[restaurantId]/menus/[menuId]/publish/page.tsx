@@ -2,9 +2,10 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Languages } from "lucide-react";
 import { auth } from "@/lib/auth";
-import { requireOwnedRestaurant, requireOwnedMenu, getSubscription, isSubscriptionActive } from "@/lib/session";
+import { requireOwnedRestaurant, requireOwnedMenu, getSubscription } from "@/lib/session";
+import { getPlanCatalogue, isMenuWithinPlan, minimumPlanName, planForSubscription, upgradeTargetFor, UPGRADE_HREF } from "@/lib/entitlements";
 import { MenuStepsHeader } from "@/components/dashboard/MenuSteps";
-import { generateQrDataUrl } from "@/lib/qr";
+import { generateQrDataUrl, generateQrSvg } from "@/lib/qr";
 import { PublishPanel } from "@/components/dashboard/PublishPanel";
 import { getDashboardContent } from "@/lib/dashboard-content";
 
@@ -27,14 +28,26 @@ export default async function PublishPage({
   if (!menu || menu.restaurantId !== restaurantId) notFound();
 
   const subscription = await getSubscription(session.user.id);
-  const canPublish = isSubscriptionActive(subscription);
+  const plan = await planForSubscription(subscription);
+  const ent = plan.entitlements;
+  // Every plan publishes (Free in the original language); only menus past
+  // the plan's limits can't.
+  const canPublish = await isMenuWithinPlan(menu, session.user.id, ent);
+  const [translationPlan, pdfPlan, nextPlan, catalogue] = await Promise.all([
+    minimumPlanName("translation"),
+    minimumPlanName("pdf_export"),
+    upgradeTargetFor("max_menus", plan.code),
+    getPlanCatalogue(),
+  ]);
   // Payment happens here: the plan picker comes back to this page and publishes.
   const publishPath = `/dashboard/r/${restaurantId}/menus/${menuId}/publish`;
   const billingHref = `/dashboard/billing?from=publish&next=${encodeURIComponent(`${publishPath}?autopublish=1`)}`;
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const publicUrl = `${siteUrl}/m/${menu.slug}`;
-  const qrDataUrl = menu.isPublished ? await generateQrDataUrl(publicUrl) : null;
+  const [qrDataUrl, qrSvg] = menu.isPublished
+    ? await Promise.all([generateQrDataUrl(publicUrl), generateQrSvg(publicUrl)])
+    : [null, null];
 
   // Same rule as the builder: this menu's own source language.
   const dict = getDashboardContent(menu.defaultLanguage);
@@ -49,6 +62,13 @@ export default async function PublishPage({
           menuId={menu.id}
           isPublished={menu.isPublished}
           canPublish={canPublish}
+          paid={plan.code !== "free"}
+          translationLockedTitle={ent.translation ? null : dict.plan.lockedTitle.replace("{plan}", translationPlan)}
+          pdfLockedTitle={ent.pdf_export ? null : dict.plan.lockedTitle.replace("{plan}", pdfPlan)}
+          upgradeHref={UPGRADE_HREF}
+          overLimitTitle={dict.plan.lockedTitle.replace("{plan}", catalogue[nextPlan ?? "groups"].name)}
+          planDict={dict.plan}
+          qrSvg={qrSvg}
           eligibleForTrial={!subscription?.stripeCustomerId}
           billingHref={billingHref}
           autopublish={autopublish === "1"}
@@ -60,7 +80,7 @@ export default async function PublishPage({
           languageOptions={dict.newMenu.languageOptions}
         />
       </div>
-      {menu.isPublished && (
+      {menu.isPublished && ent.translation_edit && (
         <Link
           href={`/dashboard/r/${restaurantId}/menus/${menu.id}/translations`}
           className="mt-8 inline-flex items-center gap-2 rounded-full border border-ink/20 px-5 py-2.5 text-sm font-medium text-ink hover:border-amber hover:text-amber"

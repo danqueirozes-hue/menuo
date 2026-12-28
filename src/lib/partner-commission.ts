@@ -1,4 +1,4 @@
-import { getPlan, priceCentsFor, type BillingInterval, type PlanKey } from "@/lib/plans";
+import { getPlan, priceCentsFor, type BillingInterval, type PlanKey, type SellablePlanKey } from "@/lib/plans";
 
 /** Partner (representative) commission rules — the single source used by the
  * earnings sync, the rules page and the simulator. Client-safe (no Prisma).
@@ -36,8 +36,10 @@ export const MONTHLY_TIERS: { from: number; to: number; rate: number }[] = [
 export const ANNUAL_RATE = 40;
 
 export const BONUS_CENTS: Record<BillingInterval, Record<PlanKey, number>> = {
-  monthly: { essential: 0, business: 500, hospitality: 1000, "multi-location": 1500 },
-  annual: { essential: 0, business: 1000, hospitality: 1500, "multi-location": 2000 },
+  // 2027 plans. TODO(review): bonus values for Service, Hospitality and
+  // Grupos are placeholders pending the owner's decision.
+  monthly: { essential: 0, service: 1000, "hospitality-v2": 1500, groups: 1500, business: 500, hospitality: 1000, "multi-location": 1500 },
+  annual: { essential: 0, service: 1500, "hospitality-v2": 2000, groups: 2000, business: 1000, hospitality: 1500, "multi-location": 2000 },
 };
 
 /** Rate (%) for the n-th monthly payment (1-based); 0 after the 12th. */
@@ -55,10 +57,17 @@ export type CommissionLine = {
 
 /** Commission on one payment. `rate` is decided by the caller (installment
  * rules); the bonus only goes with the customer's first payment. */
-export function commissionLine(plan: string, interval: BillingInterval, rate: number, withBonus: boolean): CommissionLine | null {
+export function commissionLine(
+  plan: string,
+  interval: BillingInterval,
+  rate: number,
+  withBonus: boolean,
+  quantity?: number
+): CommissionLine | null {
   const p = getPlan(plan);
   if (!p) return null;
-  const baseCents = priceCentsFor(p, interval);
+  // Per-location plans: list price × locations (at least the minimum).
+  const baseCents = priceCentsFor(p, interval, p.perLocation ? (quantity ?? p.minQuantity ?? 1) : undefined);
   const commissionCents = Math.round((baseCents * rate) / 100);
   const bonusCents = withBonus ? BONUS_CENTS[interval][p.key] : 0;
   return { baseCents, rate, commissionCents, bonusCents, totalCents: commissionCents + bonusCents };
@@ -87,7 +96,7 @@ export function simulate(plan: PlanKey, interval: BillingInterval, paidPayments:
 }
 
 /** Sales mix for the projection: how many of each plan, per interval. */
-export type SalesMix = Record<BillingInterval, Record<PlanKey, number>>;
+export type SalesMix = Record<BillingInterval, Record<SellablePlanKey, number>>;
 
 export type ProjectionRow = {
   month: number;
@@ -114,7 +123,7 @@ export function project(mix: SalesMix, { months, repeat, retention }: { months: 
     const lastCohort = repeat ? month : 1;
     for (let cohort = 1; cohort <= lastCohort; cohort++) {
       const age = month - cohort + 1; // payment number for this cohort
-      for (const [plan, qty] of Object.entries(mix.monthly) as [PlanKey, number][]) {
+      for (const [plan, qty] of Object.entries(mix.monthly) as [SellablePlanKey, number][]) {
         if (!qty || age > retention) continue;
         const line = commissionLine(plan, "monthly", monthlyRate(age), age === 1)!;
         if (line.commissionCents > 0) paying += qty;
@@ -122,7 +131,7 @@ export function project(mix: SalesMix, { months, repeat, retention }: { months: 
         bonus += line.bonusCents * qty;
       }
       if (age === 1) {
-        for (const [plan, qty] of Object.entries(mix.annual) as [PlanKey, number][]) {
+        for (const [plan, qty] of Object.entries(mix.annual) as [SellablePlanKey, number][]) {
           if (!qty) continue;
           const line = commissionLine(plan, "annual", ANNUAL_RATE, true)!;
           paying += qty;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FileUp, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -9,9 +10,7 @@ import type { DashboardDict } from "@/lib/dashboard-content";
 import type { AllergenKey } from "@/lib/allergens";
 import type { ImportedMenu } from "@/lib/menu-import";
 
-const MAX_FILES = 4;
 const MAX_BYTES = 5 * 1024 * 1024;
-const MAX_PDF_BYTES = 20 * 1024 * 1024;
 // Pieces a large PDF is sent in (each under Netlify's ~6 MB request cap).
 const CHUNK_BYTES = 4 * 1024 * 1024;
 const POLL_MS = 3000;
@@ -27,6 +26,9 @@ export function MenuImporter({
   currency,
   allergenNames,
   resumeJobId,
+  maxPhotos,
+  maxPdfBytes,
+  upgradeHref,
 }: {
   dict: DashboardDict["menuImport"];
   menuId: string;
@@ -38,6 +40,11 @@ export function MenuImporter({
   allergenNames: Record<AllergenKey, string>;
   /** Import started earlier and not applied yet: picked up where it was. */
   resumeJobId?: string | null;
+  /** Plan limits for this account. */
+  maxPhotos: number;
+  maxPdfBytes: number;
+  /** Billing page, shown next to plan-limit errors (Free plan). */
+  upgradeHref: string | null;
 }) {
   const router = useRouter();
   const [files, setFiles] = useState<File[]>([]);
@@ -65,7 +72,7 @@ export function MenuImporter({
         setKeep(new Set(data.result.sections.map((_: unknown, i: number) => i)));
         setPhase("review");
       } else {
-        setError(data.status === "done" ? t.empty : data.error === "too_long" ? t.tooLong : t.failed);
+        setError(data.status === "done" ? t.empty : data.error === "too_long" ? t.tooLong : data.error === "too_many_dishes" ? t.tooManyDishes : t.failed);
         setPhase("pick");
       }
     }, POLL_MS);
@@ -76,7 +83,7 @@ export function MenuImporter({
     setError(null);
     const picked = Array.from(list ?? []);
     const pdf = picked.find((f) => f.type === "application/pdf");
-    setFiles(pdf ? [pdf] : picked.filter((f) => f.type.startsWith("image/")).slice(0, MAX_FILES));
+    setFiles(pdf ? [pdf] : picked.filter((f) => f.type.startsWith("image/")).slice(0, maxPhotos));
   }
 
   async function start() {
@@ -84,7 +91,7 @@ export function MenuImporter({
     const prepared = await Promise.all(files.map((f) => (f.type.startsWith("image/") ? resizeImageForUpload(f) : f)));
     const pdf = prepared.length === 1 && prepared[0].type === "application/pdf" ? prepared[0] : null;
     const total = prepared.reduce((n, f) => n + f.size, 0);
-    if (total > (pdf ? MAX_PDF_BYTES : MAX_BYTES)) return setError(t.tooLarge);
+    if (total > (pdf ? maxPdfBytes : MAX_BYTES)) return setError(t.tooLarge.replace("{mb}", String(Math.round(maxPdfBytes / 1024 / 1024))));
 
     const body = new FormData();
     body.append("menuId", menuId);
@@ -114,7 +121,7 @@ export function MenuImporter({
     if (!res.ok) {
       setPhase("pick");
       return setError(
-        data.error === "limit" ? t.limitReached : data.error === "too_large" ? t.tooLarge : data.error === "unavailable" ? t.unavailable : t.failed
+        data.error === "limit" ? t.limitReached : data.error === "too_many_pages" ? t.tooManyPages : data.error === "too_large" ? t.tooLarge.replace("{mb}", String(Math.round(maxPdfBytes / 1024 / 1024))) : data.error === "unavailable" ? t.unavailable : t.failed
       );
     }
     setLeft((n) => (n === null ? null : Math.max(0, n - 1)));
@@ -226,7 +233,14 @@ export function MenuImporter({
           <p className="mt-3 text-xs italic text-ink-soft">{t.readingCanLeave}</p>
         </div>
       ) : noneLeft ? (
-        <p className="text-sm text-ink-soft">{t.limitReached}</p>
+        <div>
+          <p className="text-sm text-ink-soft">{t.limitReached}</p>
+          {upgradeHref && (
+            <Link href={upgradeHref} prefetch={false} className="mt-3 inline-block text-sm font-semibold text-amber hover:underline">
+              {t.upgrade}
+            </Link>
+          )}
+        </div>
       ) : (
         <>
           <input
@@ -243,7 +257,7 @@ export function MenuImporter({
           >
             <FileUp size={28} />
             <span className="text-sm font-medium">{t.pick}</span>
-            <span className="text-xs">{t.hint}</span>
+            <span className="text-xs">{t.hint.replace("{photos}", String(maxPhotos)).replace("{mb}", String(Math.round(maxPdfBytes / 1024 / 1024)))}</span>
           </button>
           {files.length > 0 && (
             <p className="mt-3 text-sm text-ink">{t.selected.replace("{count}", String(files.length))}</p>
@@ -257,6 +271,11 @@ export function MenuImporter({
         </>
       )}
       {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+      {error && upgradeHref && (error === t.tooManyPages || error === t.tooManyDishes || error === t.limitReached) && (
+        <Link href={upgradeHref} prefetch={false} className="mt-2 inline-block text-sm font-semibold text-amber hover:underline">
+          {t.upgrade}
+        </Link>
+      )}
     </div>
   );
 }

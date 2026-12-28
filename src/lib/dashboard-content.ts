@@ -217,7 +217,7 @@ export type DashboardDict = {
     pendingTitle: string;
     pendingBody: string;
     pendingCta: string;
-    /** "{count}" = imports left. */
+    /** "{count}" = imports left this month. */
     remaining: string;
     limitReached: string;
     unavailable: string;
@@ -234,6 +234,35 @@ export type DashboardDict = {
     failed: string;
     tooLarge: string;
     tooLong: string;
+    /** Free plan: PDF has too many pages. */
+    tooManyPages: string;
+    /** Free plan: menu has too many dishes. */
+    tooManyDishes: string;
+    upgrade: string;
+  };
+  /** Plans and locked features. "{plan}" = plan name. */
+  plan: {
+    upgrade: string;
+    lockedTitle: string;
+    translationLocked: string;
+    allergensLocked: string;
+    aiPhotosLocked: string;
+    pdfLocked: string;
+    /** "{plan}" = current plan name. */
+    current: string;
+    /** "{used}" / "{max}". */
+    usageMenus: string;
+    usageEstablishments: string;
+    usageImports: string;
+    unlimited: string;
+    freePublishNote: string;
+    trialUpsellTitle: string;
+    trialUpsellBody: string;
+    trialUpsellCta: string;
+    qrPng: string;
+    qrSvg: string;
+    /** Menu past the plan's limit (kept, not shown to guests). */
+    hiddenByPlan: string;
   };
   contact: {
     email: string;
@@ -273,7 +302,7 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       billing: "Billing",
       activePlan: "{plan} plan",
       activeFallback: "Active plan",
-      noPlan: "No active plan",
+      noPlan: "Free plan",
       logout: "Log out",
       openMenu: "Open menu",
       closeMenu: "Close menu",
@@ -452,7 +481,7 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       back: "← Back to the menu",
       intro: "Upload a PDF or photos of your current menu. MENUO reads it and prepares a draft for you to review — nothing is added until you confirm.",
       pick: "Choose PDF or photos",
-      hint: "One PDF or up to 4 photos (JPG, PNG). Clear, straight photos work best.",
+      hint: "One PDF (up to {mb} MB) or up to {photos} photos (JPG, PNG). Clear, straight photos work best.",
       selected: "{count} file(s) selected",
       start: "Read my menu",
       reading: "Keep this window open — your menu is being imported.",
@@ -461,8 +490,8 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       pendingTitle: "Your imported menu is waiting for you",
       pendingBody: "We read the menu you sent. Review the dishes and add them to your menu with one click.",
       pendingCta: "Review imported menu",
-      remaining: "{count} imports left",
-      limitReached: "You've used all your imports. Add the dishes manually, or write to us and we'll help.",
+      remaining: "{count} imports left this month",
+      limitReached: "You've used this month's imports. Add the dishes manually, upgrade your plan, or wait until next month.",
       unavailable: "Import isn't available right now. Please add the dishes manually.",
       reviewTitle: "Review the draft",
       reviewHint: "Untick any section you don't want. Allergens found on your menu come in as “to confirm” — check each dish in the editor.",
@@ -474,9 +503,13 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       retry: "Try other files",
       empty: "We couldn't find dishes in these files. Try a clearer photo or the PDF.",
       failed: "We couldn't read the menu. Please try again.",
-      tooLarge: "The files are too large (a PDF up to 20 MB, or photos up to 5 MB in total).",
+      tooLarge: "The files are too large (a PDF up to {mb} MB, or photos up to 5 MB in total).",
       tooLong: "This menu is too long to import in one go. Try one page at a time.",
+      tooManyPages: "This PDF has more than 20 pages. On the Free plan, import a shorter PDF or upgrade.",
+      tooManyDishes: "This menu has more than 300 dishes, above the Free plan limit. Upgrade to import it whole.",
+      upgrade: "Upgrade plan",
     },
+    plan: {"upgrade":"Upgrade","lockedTitle":"Available from the {plan} plan","translationLocked":"Translate your menu into 22 languages so every guest reads it in their own.","allergensLocked":"Show allergens to guests and let them filter the menu.","aiPhotosLocked":"Create dish photos with AI.","pdfLocked":"Download a print-ready PDF of your menu in any language.","current":"Plan: {plan}","usageMenus":"{used} of {max} menus","usageEstablishments":"{used} of {max} establishments","usageImports":"{used} of {max} imports this month","unlimited":"unlimited","freePublishNote":"On the Free plan your menu goes online in its original language, with “Made with MENUO” at the bottom.","trialUpsellTitle":"Want your menu in 22 languages?","trialUpsellBody":"Paid plans translate the menu, show allergens and remove the MENUO branding. New customers get 14 days free.","trialUpsellCta":"See plans","qrPng":"QR code (PNG)","qrSvg":"QR code (SVG)","hiddenByPlan":"Hidden: above your plan's limit"},
     contact: { email: "Email us", instagram: "MENUO on Instagram", help: "Help", supportSubject: "MENUO Support" },
     translations: {"link":"Review translations","title":"Translations","intro":"Check and correct how your menu reads in each language. Your edits are kept until you change the dish itself.","back":"Back to the menu","language":"Language","keepNames":"Keep dish names in the original language","keepNamesHint":"Guests see “Carbonara” as you wrote it, with the description translated underneath. Turn off to translate the names too.","sections":"Sections","original":"Original","name":"Name","description":"Description","nameHint":"Shown only for dishes without a description (or when names are translated).","empty":"No translations yet. Use “Translate into 22 languages” (step 3) and MENUO will translate the menu into every language.","save":"Save translations","saving":"Saving…","saved":"Saved. Your guests see the new text right away.","error":"Could not save. Please try again.","resetHint":"Leave a field empty to let MENUO translate it again at the next publish."},
   },
@@ -488,7 +521,7 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       billing: "Faturação",
       activePlan: "Plano {plan}",
       activeFallback: "Plano ativo",
-      noPlan: "Sem plano ativo",
+      noPlan: "Plano Grátis",
       logout: "Terminar sessão",
       openMenu: "Abrir menu",
       closeMenu: "Fechar menu",
@@ -667,7 +700,7 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       back: "← Voltar ao menu",
       intro: "Envie um PDF ou fotografias do seu menu atual. O MENUO lê-o e prepara um rascunho para rever — nada é adicionado sem a sua confirmação.",
       pick: "Escolher PDF ou fotografias",
-      hint: "Um PDF ou até 4 fotografias (JPG, PNG). Fotografias nítidas e direitas dão melhor resultado.",
+      hint: "Um PDF (até {mb} MB) ou até {photos} fotografias (JPG, PNG). Fotografias nítidas e direitas dão melhor resultado.",
       selected: "{count} ficheiro(s) selecionado(s)",
       start: "Ler o meu menu",
       reading: "Mantenha esta janela aberta — o seu menu está a ser importado.",
@@ -676,8 +709,8 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       pendingTitle: "O seu menu importado está à sua espera",
       pendingBody: "Lemos o menu que enviou. Reveja os pratos e junte-os ao seu menu com um clique.",
       pendingCta: "Rever menu importado",
-      remaining: "Restam {count} importações",
-      limitReached: "Já usou todas as importações. Adicione os pratos manualmente ou escreva-nos e ajudamos.",
+      remaining: "Restam {count} importações este mês",
+      limitReached: "Já usou as importações deste mês. Adicione os pratos manualmente, faça upgrade do plano ou aguarde o próximo mês.",
       unavailable: "A importação não está disponível de momento. Adicione os pratos manualmente.",
       reviewTitle: "Reveja o rascunho",
       reviewHint: "Desmarque as secções que não quer. Os alergénios encontrados no menu entram como «a confirmar» — verifique cada prato no editor.",
@@ -689,9 +722,13 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       retry: "Tentar outros ficheiros",
       empty: "Não encontrámos pratos nestes ficheiros. Tente uma fotografia mais nítida ou o PDF.",
       failed: "Não foi possível ler o menu. Tente novamente.",
-      tooLarge: "Os ficheiros são demasiado grandes (um PDF até 20 MB, ou fotografias até 5 MB no total).",
+      tooLarge: "Os ficheiros são demasiado grandes (um PDF até {mb} MB, ou fotografias até 5 MB no total).",
       tooLong: "Este menu é demasiado longo para importar de uma vez. Tente uma página de cada vez.",
+      tooManyPages: "Este PDF tem mais de 20 páginas. No plano Grátis, importe um PDF mais curto ou faça upgrade.",
+      tooManyDishes: "Este menu tem mais de 300 pratos, acima do limite do plano Grátis. Faça upgrade para o importar inteiro.",
+      upgrade: "Fazer upgrade",
     },
+    plan: {"upgrade":"Fazer upgrade","lockedTitle":"Disponível a partir do plano {plan}","translationLocked":"Traduza o menu para 22 idiomas para que cada cliente o leia no seu.","allergensLocked":"Mostre os alergénios aos clientes e deixe-os filtrar o menu.","aiPhotosLocked":"Crie fotografias dos pratos com IA.","pdfLocked":"Descarregue um PDF do menu pronto a imprimir, em qualquer idioma.","current":"Plano: {plan}","usageMenus":"{used} de {max} menus","usageEstablishments":"{used} de {max} estabelecimentos","usageImports":"{used} de {max} importações este mês","unlimited":"ilimitado","freePublishNote":"No plano Grátis o menu fica online no idioma original, com “Feito com MENUO” no fim.","trialUpsellTitle":"Quer o menu em 22 idiomas?","trialUpsellBody":"Os planos pagos traduzem o menu, mostram os alergénios e retiram a marca MENUO. Novos clientes têm 14 dias grátis.","trialUpsellCta":"Ver planos","qrPng":"Código QR (PNG)","qrSvg":"Código QR (SVG)","hiddenByPlan":"Oculto: acima do limite do plano"},
     contact: { email: "Enviar e-mail", instagram: "MENUO no Instagram", help: "Ajuda", supportSubject: "Suporte MENUO" },
     translations: {"link":"Rever traduções","title":"Traduções","intro":"Confira e corrija como o seu menu aparece em cada idioma. As suas alterações ficam guardadas até mudar o próprio prato.","back":"Voltar ao menu","language":"Idioma","keepNames":"Manter o nome dos pratos no idioma original","keepNamesHint":"O cliente vê «Bacalhau à Brás» como escreveu, com a descrição traduzida por baixo. Desative para traduzir também os nomes.","sections":"Secções","original":"Original","name":"Nome","description":"Descrição","nameHint":"Aparece só nos pratos sem descrição (ou quando os nomes são traduzidos).","empty":"Ainda não há traduções. Use “Traduzir para 22 idiomas” (passo 3) e o MENUO traduz o menu para todos os idiomas.","save":"Guardar traduções","saving":"A guardar…","saved":"Guardado. Os clientes já veem o novo texto.","error":"Não foi possível guardar. Tente novamente.","resetHint":"Deixe um campo vazio para o MENUO voltar a traduzi-lo na próxima publicação."},
   },
@@ -703,7 +740,7 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       billing: "Abbonamento",
       activePlan: "Piano {plan}",
       activeFallback: "Piano attivo",
-      noPlan: "Nessun piano attivo",
+      noPlan: "Piano Gratuito",
       logout: "Esci",
       openMenu: "Apri menu",
       closeMenu: "Chiudi menu",
@@ -882,7 +919,7 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       back: "← Torna al menu",
       intro: "Carica un PDF o le foto del tuo menu attuale. MENUO lo legge e prepara una bozza da rivedere: nulla viene aggiunto finché non confermi.",
       pick: "Scegli PDF o foto",
-      hint: "Un PDF o fino a 4 foto (JPG, PNG). Foto nitide e dritte danno risultati migliori.",
+      hint: "Un PDF (fino a {mb} MB) o fino a {photos} foto (JPG, PNG). Foto nitide e dritte danno risultati migliori.",
       selected: "{count} file selezionati",
       start: "Leggi il mio menu",
       reading: "Tieni aperta questa finestra — il tuo menu è in fase di importazione.",
@@ -891,8 +928,8 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       pendingTitle: "Il tuo menu importato ti aspetta",
       pendingBody: "Abbiamo letto il menu che ci hai inviato. Controlla i piatti e aggiungili al tuo menu con un clic.",
       pendingCta: "Controlla il menu importato",
-      remaining: "Ti restano {count} importazioni",
-      limitReached: "Hai usato tutte le importazioni. Aggiungi i piatti a mano oppure scrivici e ti aiutiamo.",
+      remaining: "Ti restano {count} importazioni questo mese",
+      limitReached: "Hai usato le importazioni di questo mese. Aggiungi i piatti a mano, passa a un piano superiore o attendi il mese prossimo.",
       unavailable: "L'importazione non è disponibile al momento. Aggiungi i piatti a mano.",
       reviewTitle: "Rivedi la bozza",
       reviewHint: "Deseleziona le sezioni che non vuoi. Gli allergeni trovati nel menu vengono importati come «da confermare»: controlla ogni piatto nell'editor.",
@@ -904,9 +941,13 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       retry: "Prova altri file",
       empty: "Non abbiamo trovato piatti in questi file. Prova con una foto più nitida o con il PDF.",
       failed: "Impossibile leggere il menu. Riprova.",
-      tooLarge: "I file sono troppo grandi (un PDF fino a 20 MB, o foto fino a 5 MB in totale).",
+      tooLarge: "I file sono troppo grandi (un PDF fino a {mb} MB, o foto fino a 5 MB in totale).",
       tooLong: "Questo menu è troppo lungo da importare in una volta. Prova una pagina alla volta.",
+      tooManyPages: "Questo PDF ha più di 20 pagine. Con il piano Gratuito, importa un PDF più corto o passa a un piano superiore.",
+      tooManyDishes: "Questo menu ha più di 300 piatti, oltre il limite del piano Gratuito. Passa a un piano superiore per importarlo intero.",
+      upgrade: "Passa a un piano superiore",
     },
+    plan: {"upgrade":"Passa a un piano superiore","lockedTitle":"Disponibile dal piano {plan}","translationLocked":"Traduci il menu in 22 lingue, così ogni cliente lo legge nella propria.","allergensLocked":"Mostra gli allergeni ai clienti e lascia che filtrino il menu.","aiPhotosLocked":"Crea le foto dei piatti con l'IA.","pdfLocked":"Scarica un PDF del menu pronto da stampare, in qualsiasi lingua.","current":"Piano: {plan}","usageMenus":"{used} di {max} menu","usageEstablishments":"{used} di {max} locali","usageImports":"{used} di {max} importazioni questo mese","unlimited":"illimitati","freePublishNote":"Con il piano Gratuito il menu va online nella lingua originale, con “Fatto con MENUO” in fondo.","trialUpsellTitle":"Vuoi il menu in 22 lingue?","trialUpsellBody":"I piani a pagamento traducono il menu, mostrano gli allergeni e tolgono il marchio MENUO. I nuovi clienti hanno 14 giorni gratis.","trialUpsellCta":"Vedi i piani","qrPng":"Codice QR (PNG)","qrSvg":"Codice QR (SVG)","hiddenByPlan":"Nascosto: oltre il limite del piano"},
     contact: { email: "Scrivici", instagram: "MENUO su Instagram", help: "Aiuto", supportSubject: "Assistenza MENUO" },
     translations: {"link":"Rivedi le traduzioni","title":"Traduzioni","intro":"Controlla e correggi come si legge il tuo menu in ogni lingua. Le tue modifiche restano finché non cambi il piatto.","back":"Torna al menu","language":"Lingua","keepNames":"Mantieni i nomi dei piatti in lingua originale","keepNamesHint":"Il cliente vede “Carbonara” come l’hai scritto, con la descrizione tradotta sotto. Disattiva per tradurre anche i nomi.","sections":"Sezioni","original":"Originale","name":"Nome","description":"Descrizione","nameHint":"Compare solo per i piatti senza descrizione (o se i nomi vengono tradotti).","empty":"Ancora nessuna traduzione. Usa “Traduci in 22 lingue” (passo 3) e MENUO tradurrà il menu in tutte le lingue.","save":"Salva le traduzioni","saving":"Salvataggio…","saved":"Salvato. I tuoi clienti vedono subito il nuovo testo.","error":"Impossibile salvare. Riprova.","resetHint":"Lascia un campo vuoto perché MENUO lo traduca di nuovo alla prossima pubblicazione."},
   },
@@ -918,7 +959,7 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       billing: "Facturación",
       activePlan: "Plan {plan}",
       activeFallback: "Plan activo",
-      noPlan: "Sin plan activo",
+      noPlan: "Plan Gratis",
       logout: "Cerrar sesión",
       openMenu: "Abrir menú",
       closeMenu: "Cerrar menú",
@@ -1097,7 +1138,7 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       back: "← Volver al menú",
       intro: "Envía un PDF o fotos de tu carta actual. MENUO la lee y prepara un borrador para que lo revises: no se añade nada sin tu confirmación.",
       pick: "Elegir PDF o fotos",
-      hint: "Un PDF o hasta 4 fotos (JPG, PNG). Las fotos nítidas y rectas dan mejor resultado.",
+      hint: "Un PDF (hasta {mb} MB) o hasta {photos} fotos (JPG, PNG). Las fotos nítidas y rectas dan mejor resultado.",
       selected: "{count} archivo(s) seleccionado(s)",
       start: "Leer mi menú",
       reading: "Mantén esta ventana abierta — tu menú se está importando.",
@@ -1106,8 +1147,8 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       pendingTitle: "Tu menú importado te está esperando",
       pendingBody: "Hemos leído la carta que enviaste. Revisa los platos y añádelos a tu menú con un clic.",
       pendingCta: "Revisar menú importado",
-      remaining: "Quedan {count} importaciones",
-      limitReached: "Ya has usado todas las importaciones. Añade los platos a mano o escríbenos y te ayudamos.",
+      remaining: "Quedan {count} importaciones este mes",
+      limitReached: "Ya has usado las importaciones de este mes. Añade los platos a mano, mejora tu plan o espera al mes que viene.",
       unavailable: "La importación no está disponible en este momento. Añade los platos a mano.",
       reviewTitle: "Revisa el borrador",
       reviewHint: "Desmarca las secciones que no quieras. Los alérgenos encontrados en la carta entran como «por confirmar»: revisa cada plato en el editor.",
@@ -1119,9 +1160,13 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
       retry: "Probar con otros archivos",
       empty: "No hemos encontrado platos en estos archivos. Prueba con una foto más nítida o con el PDF.",
       failed: "No se pudo leer el menú. Inténtalo de nuevo.",
-      tooLarge: "Los archivos son demasiado grandes (un PDF de hasta 20 MB, o fotos de hasta 5 MB en total).",
+      tooLarge: "Los archivos son demasiado grandes (un PDF de hasta {mb} MB, o fotos de hasta 5 MB en total).",
       tooLong: "Esta carta es demasiado larga para importarla de una vez. Prueba con una página cada vez.",
+      tooManyPages: "Este PDF tiene más de 20 páginas. En el plan Gratis, importa un PDF más corto o mejora tu plan.",
+      tooManyDishes: "Esta carta tiene más de 300 platos, por encima del límite del plan Gratis. Mejora tu plan para importarla entera.",
+      upgrade: "Mejorar plan",
     },
+    plan: {"upgrade":"Mejorar plan","lockedTitle":"Disponible desde el plan {plan}","translationLocked":"Traduce la carta a 22 idiomas para que cada cliente la lea en el suyo.","allergensLocked":"Muestra los alérgenos a los clientes y deja que filtren la carta.","aiPhotosLocked":"Crea fotos de los platos con IA.","pdfLocked":"Descarga un PDF de la carta listo para imprimir, en cualquier idioma.","current":"Plan: {plan}","usageMenus":"{used} de {max} cartas","usageEstablishments":"{used} de {max} establecimientos","usageImports":"{used} de {max} importaciones este mes","unlimited":"ilimitado","freePublishNote":"En el plan Gratis la carta se publica en su idioma original, con “Hecho con MENUO” al final.","trialUpsellTitle":"¿Quieres la carta en 22 idiomas?","trialUpsellBody":"Los planes de pago traducen la carta, muestran los alérgenos y quitan la marca MENUO. Los nuevos clientes tienen 14 días gratis.","trialUpsellCta":"Ver planes","qrPng":"Código QR (PNG)","qrSvg":"Código QR (SVG)","hiddenByPlan":"Oculta: por encima del límite del plan"},
     contact: { email: "Enviar e-mail", instagram: "MENUO en Instagram", help: "Ayuda", supportSubject: "Soporte MENUO" },
     translations: {"link":"Revisar traducciones","title":"Traducciones","intro":"Comprueba y corrige cómo aparece tu menú en cada idioma. Tus cambios se mantienen hasta que modifiques el propio plato.","back":"Volver al menú","language":"Idioma","keepNames":"Mantener el nombre de los platos en el idioma original","keepNamesHint":"El cliente ve «Tortilla de patatas» tal como lo escribiste, con la descripción traducida debajo. Desactívalo para traducir también los nombres.","sections":"Secciones","original":"Original","name":"Nombre","description":"Descripción","nameHint":"Solo aparece en los platos sin descripción (o cuando se traducen los nombres).","empty":"Todavía no hay traducciones. Usa “Traducir a 22 idiomas” (paso 3) y MENUO traducirá el menú a todos los idiomas.","save":"Guardar traducciones","saving":"Guardando…","saved":"Guardado. Tus clientes ya ven el nuevo texto.","error":"No se pudo guardar. Inténtalo de nuevo.","resetHint":"Deja un campo vacío para que MENUO lo vuelva a traducir en la próxima publicación."},
   },

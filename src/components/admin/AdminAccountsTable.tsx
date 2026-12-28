@@ -2,7 +2,7 @@
 
 import { Fragment, useMemo, useState } from "react";
 import { Input } from "@/components/ui/Input";
-import { PLAN_ORDER, PLANS, PlanKey, BillingInterval } from "@/lib/plans";
+import { ALL_PLAN_KEYS, PLANS, PlanKey, BillingInterval } from "@/lib/plans";
 
 export type AdminAccountRow = {
   id: string;
@@ -190,9 +190,10 @@ export function AdminAccountsTable({ rows: initialRows }: { rows: AdminAccountRo
                                 setEditForm((f) => ({ ...f, plan: e.target.value as PlanKey }))
                               }
                             >
-                              {PLAN_ORDER.map((key) => (
+                              {ALL_PLAN_KEYS.map((key) => (
                                 <option key={key} value={key}>
                                   {PLANS[key].name}
+                                  {PLANS[key].legacy ? " (legacy)" : ""}
                                 </option>
                               ))}
                             </select>

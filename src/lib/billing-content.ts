@@ -5,7 +5,7 @@ import { LANDING_CONTENT, LandingDict, SiteLocale } from "@/lib/landing-content"
  * landing page's pricing section so both screens always say the same thing. */
 export type BillingPlansDict = Pick<
   LandingDict["pricing"],
-  "monthly" | "annual" | "annualNote" | "trialNote" | "mostPopular" | "price" | "plans"
+  "monthly" | "annual" | "annualNote" | "trialNote" | "mostPopular" | "price" | "plans" | "free" | "soonBadge"
 > & {
   /** BCP 47 locale for the "plan ends on" date. */
   dateLocale: string;
@@ -25,6 +25,14 @@ export type BillingPlansDict = Pick<
   noticePaid: string;
   noticeCanceled: string;
   checkoutError: string;
+  /** Grupos: number of locations. */
+  locations: string;
+  /** "{name}" = old plan name. */
+  legacyCurrent: string;
+  upgradeNow: string;
+  downgradeLater: string;
+  /** "{plan}" / "{date}": a downgrade waiting for the period end. */
+  scheduledChange: string;
 };
 
 type BillingPageDict = {
@@ -39,7 +47,7 @@ type BillingPageDict = {
   trialHighlight: string;
   /** Smaller line under the highlight. */
   trialCancelNote: string;
-  usage: (establishments: number, maxEstablishments: number, menus: number, maxMenus: number) => string;
+  usage: (establishments: number, maxEstablishments: number, menus: number, maxMenus: number | string) => string;
 };
 
 /** Page Stripe Checkout returns to after the card is added. */
@@ -88,6 +96,11 @@ const BILLING_TEXT: Record<SiteLocale, BillingText> = {
     noticePaid: "Payment received — your subscription is now active.",
     noticeCanceled: "Checkout was canceled — no changes were made.",
     checkoutError: "Could not start checkout.",
+    locations: "Locations",
+    legacyCurrent: "Your current plan: {name}. It's no longer sold, and you keep its price.",
+    upgradeNow: "Upgrades apply right away; you only pay the difference for the rest of the period.",
+    downgradeLater: "A smaller plan starts at the end of the period you've paid for. Nothing is deleted.",
+    scheduledChange: "Changes to {plan} on {date}.",
   },
   es: {
     page: {
@@ -126,6 +139,11 @@ const BILLING_TEXT: Record<SiteLocale, BillingText> = {
     noticePaid: "Pago recibido: tu suscripción ya está activa.",
     noticeCanceled: "Se canceló el pago: no se ha realizado ningún cambio.",
     checkoutError: "No se pudo iniciar el pago.",
+    locations: "Locales",
+    legacyCurrent: "Tu plan actual: {name}. Ya no se vende y mantienes su precio.",
+    upgradeNow: "Las mejoras se aplican al momento; solo pagas la diferencia del resto del período.",
+    downgradeLater: "Un plan menor empieza al final del período ya pagado. No se borra nada.",
+    scheduledChange: "Cambia a {plan} el {date}.",
   },
   pt: {
     page: {
@@ -164,6 +182,11 @@ const BILLING_TEXT: Record<SiteLocale, BillingText> = {
     noticePaid: "Pagamento recebido: a sua subscrição está ativa.",
     noticeCanceled: "O pagamento foi cancelado: não foi feita nenhuma alteração.",
     checkoutError: "Não foi possível iniciar o pagamento.",
+    locations: "Locais",
+    legacyCurrent: "O seu plano atual: {name}. Já não é vendido e mantém o seu preço.",
+    upgradeNow: "Os upgrades aplicam-se de imediato; só paga a diferença do resto do período.",
+    downgradeLater: "Um plano menor começa no fim do período já pago. Nada é apagado.",
+    scheduledChange: "Muda para {plan} a {date}.",
   },
   it: {
     page: {
@@ -201,6 +224,11 @@ const BILLING_TEXT: Record<SiteLocale, BillingText> = {
     noticePaid: "Pagamento ricevuto: il tuo abbonamento è attivo.",
     noticeCanceled: "Pagamento annullato: non è stata apportata alcuna modifica.",
     checkoutError: "Impossibile avviare il pagamento.",
+    locations: "Locali",
+    legacyCurrent: "Il tuo piano attuale: {name}. Non è più in vendita e mantieni il suo prezzo.",
+    upgradeNow: "I passaggi a un piano superiore valgono subito; paghi solo la differenza per il resto del periodo.",
+    downgradeLater: "Un piano inferiore parte alla fine del periodo già pagato. Non si cancella nulla.",
+    scheduledChange: "Passa a {plan} il {date}.",
   },
   de: {
     page: {
@@ -238,6 +266,11 @@ const BILLING_TEXT: Record<SiteLocale, BillingText> = {
     noticePaid: "Zahlung erhalten: Ihr Abonnement ist jetzt aktiv.",
     noticeCanceled: "Der Bezahlvorgang wurde abgebrochen: Es wurde nichts geändert.",
     checkoutError: "Der Bezahlvorgang konnte nicht gestartet werden.",
+    locations: "Standorte",
+    legacyCurrent: "Ihr aktueller Tarif: {name}. Er wird nicht mehr verkauft, und Sie behalten seinen Preis.",
+    upgradeNow: "Upgrades gelten sofort; Sie zahlen nur die Differenz für den Rest des Zeitraums.",
+    downgradeLater: "Ein kleinerer Tarif beginnt am Ende des bezahlten Zeitraums. Es wird nichts gelöscht.",
+    scheduledChange: "Wechselt am {date} zu {plan}.",
   },
   fr: {
     page: {
@@ -276,6 +309,11 @@ const BILLING_TEXT: Record<SiteLocale, BillingText> = {
     noticePaid: "Paiement reçu : votre abonnement est actif.",
     noticeCanceled: "Le paiement a été annulé : aucune modification n'a été effectuée.",
     checkoutError: "Impossible de lancer le paiement.",
+    locations: "Établissements",
+    legacyCurrent: "Votre formule actuelle : {name}. Elle n'est plus vendue et vous gardez son prix.",
+    upgradeNow: "Une formule supérieure s'applique tout de suite ; vous ne payez que la différence pour le reste de la période.",
+    downgradeLater: "Une formule inférieure commence à la fin de la période déjà payée. Rien n'est supprimé.",
+    scheduledChange: "Passe à {plan} le {date}.",
   },
 };
 
@@ -285,6 +323,6 @@ export function getBillingContent(locale: SiteLocale): {
   confirmed: BillingConfirmedDict;
 } {
   const { page, confirmed, ...text } = BILLING_TEXT[locale];
-  const { monthly, annual, annualNote, trialNote, mostPopular, price, plans } = LANDING_CONTENT[locale].pricing;
-  return { page, confirmed, plans: { monthly, annual, annualNote, trialNote, mostPopular, price, plans, ...text } };
+  const { monthly, annual, annualNote, trialNote, mostPopular, price, plans, free, soonBadge } = LANDING_CONTENT[locale].pricing;
+  return { page, confirmed, plans: { monthly, annual, annualNote, trialNote, mostPopular, price, plans, free, soonBadge, ...text } };
 }

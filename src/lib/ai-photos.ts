@@ -7,8 +7,7 @@ import Anthropic from "@anthropic-ai/sdk";
 /** Netlify Blobs store holding the generation jobs. */
 export const AI_PHOTO_STORE = "ai-photos";
 
-/** Photos an account can generate before it has an active plan, and with one. */
-export const AI_PHOTO_LIMIT_FREE = 40;
+/** AI photos an account can generate on a plan that includes them. */
 export const AI_PHOTO_LIMIT_PAID = 300;
 
 /** Dishes handled per click (keeps one background run well under 15 min). */

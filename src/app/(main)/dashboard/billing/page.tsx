@@ -24,7 +24,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   const eligibleForTrial = !subscription?.stripeCustomerId;
   // Only first-time customers: returning ones are charged at checkout.
   const showTrialHighlight = eligibleForTrial && !isSubscriptionActive(subscription);
-  const limits = getEffectiveLimits(subscription);
+  const limits = await getEffectiveLimits(subscription);
   const menuCount = restaurants.reduce((n, r) => n + r.menus.length, 0);
   const text = getBillingContent(locale);
 
@@ -56,7 +56,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
           restaurants.length,
           limits.maxEstablishments,
           menuCount,
-          limits.maxEstablishments * limits.maxMenusPerEstablishment
+          Number.isFinite(limits.maxMenusPerEstablishment) ? limits.maxEstablishments * limits.maxMenusPerEstablishment : "∞"
         )}
       </p>
 
@@ -81,6 +81,12 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
             cancelAtPeriodEnd={subscription?.cancelAtPeriodEnd ?? false}
             currentPeriodEnd={subscription?.currentPeriodEnd?.toISOString() ?? null}
             eligibleForTrial={eligibleForTrial}
+            quantity={subscription?.quantity ?? 1}
+            scheduled={
+              subscription?.scheduledPlan && subscription.scheduledAt
+                ? { plan: subscription.scheduledPlan, date: subscription.scheduledAt.toISOString() }
+                : null
+            }
           />
         </Suspense>
       </div>

@@ -75,12 +75,12 @@ export const es: LandingDict = {
     ...PRICING_SHARED.es,
     title: "Elige el plan que encaja con tu restaurante",
     subtitle:
-      "Todos los planes incluyen 22 idiomas, código QR, exportación en PDF, los 14 alérgenos de la UE y la importación desde foto o PDF.",
+      "Empieza gratis con 1 carta en su idioma original. Los planes de pago añaden 22 idiomas, los 14 alérgenos de la UE, fotos con IA y exportación en PDF.",
     planDesc: {
-      essential: "P. ej. tu carta principal",
-      business: "P. ej. comida, cena y carta de vinos",
-      hospitality: "P. ej. restaurante, bar, desayunos y room service",
-      "multi-location": "Para grupos con varios locales",
+      essential: "P. ej. comida, cena y carta de vinos",
+      service: "Restaurantes con servicio en mesa",
+      "hospitality-v2": "Hoteles: restaurante, bar, desayunos y room service",
+      groups: "Para grupos con 3 o más locales",
     },
     anchor: "Menos que dos cafés a la semana",
     fiscal: "Precios sin IVA · Factura a nombre de tu empresa (NIF/CIF)",

@@ -11,3 +11,13 @@ export async function generateQrDataUrl(url: string): Promise<string> {
     color: { dark: "#14120f", light: "#ffffffff" },
   });
 }
+
+/** Plain QR as SVG (for print shops and designers). */
+export async function generateQrSvg(url: string): Promise<string> {
+  return QRCode.toString(url, {
+    type: "svg",
+    margin: 2,
+    errorCorrectionLevel: "H",
+    color: { dark: "#14120f", light: "#ffffffff" },
+  });
+}

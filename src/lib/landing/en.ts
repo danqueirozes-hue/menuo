@@ -73,12 +73,13 @@ export const en: LandingDict = {
   pricing: {
     ...PRICING_SHARED.en,
     title: "Pick the plan that fits your restaurant",
-    subtitle: "Every plan includes 22 languages, QR codes, PDF export, all 14 EU allergens and AI import from photo or PDF.",
+    subtitle:
+      "Start free with 1 menu in its original language. Paid plans add 22 languages, all 14 EU allergens, AI photos and PDF export.",
     planDesc: {
-      essential: "E.g. your main menu",
-      business: "E.g. lunch, dinner and wine list",
-      hospitality: "E.g. restaurant, bar, breakfast and room service",
-      "multi-location": "For groups with several venues",
+      essential: "E.g. lunch, dinner and wine list",
+      service: "Restaurants with table service",
+      "hospitality-v2": "Hotels: restaurant, bar, breakfast and room service",
+      groups: "For groups with 3 or more venues",
     },
     anchor: "Less than a coffee a week",
     fiscal: "Prices exclude VAT · Invoice issued to your company",

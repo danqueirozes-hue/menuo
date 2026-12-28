@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/Button";
 import { SortableSection } from "./SortableSection";
 import { ItemEditor } from "./ItemEditor";
 import { AiPhotosPanel, useAiPhotos } from "./AiPhotos";
+import { PlanLock, type PlanLockInfo } from "./PlanLock";
 import { ClientSection, ClientItem } from "./types";
 import { DietaryFlags } from "@/lib/dietary-tags";
 import type { BuilderDict } from "@/lib/builder-content";
@@ -36,6 +37,7 @@ export function MenuBuilder({
   currency,
   dict,
   aiPhotosEnabled = false,
+  locks = {},
 }: {
   menuId: string;
   initialSections: ClientSection[];
@@ -43,6 +45,8 @@ export function MenuBuilder({
   dict: BuilderDict;
   /** Cloudflare is configured: offer AI illustrative photos. */
   aiPhotosEnabled?: boolean;
+  /** Features the plan doesn't include (padlock + "Fazer upgrade"). */
+  locks?: { aiPhotos?: PlanLockInfo; allergens?: PlanLockInfo };
 }) {
   const [sections, setSections] = useState<ClientSection[]>(initialSections);
   const [newSectionName, setNewSectionName] = useState("");
@@ -60,7 +64,7 @@ export function MenuBuilder({
   }, []);
   const ai = useAiPhotos(menuId, putAiPhoto);
   const missingPhotos = sections.reduce((n, s) => n + s.items.filter((i) => !i.photoUrl).length, 0);
-  const aiPhoto = aiPhotosEnabled
+  const aiPhoto = aiPhotosEnabled && !locks.aiPhotos
     ? { generating: ai.generating, busy: ai.busy, onGenerate: (item: ClientItem) => ai.start([item.id]) }
     : undefined;
 
@@ -173,7 +177,12 @@ export function MenuBuilder({
 
   return (
     <div className="space-y-8">
-      {aiPhotosEnabled && <AiPhotosPanel missing={missingPhotos} ai={ai} dict={dict.aiPhotos} />}
+      {aiPhotosEnabled &&
+        (locks.aiPhotos ? (
+          missingPhotos > 0 && <PlanLock {...locks.aiPhotos} compact />
+        ) : (
+          <AiPhotosPanel missing={missingPhotos} ai={ai} dict={dict.aiPhotos} />
+        ))}
       <DndContext
         id="sections-dnd"
         sensors={sensors}
@@ -229,6 +238,7 @@ export function MenuBuilder({
         <ItemEditor
           initial={itemEditor.item}
           dict={dict}
+          allergensLock={locks.allergens}
           onCancel={() => setItemEditor(null)}
           onSave={(data) => saveItem(itemEditor.sectionId, itemEditor.item, data)}
         />

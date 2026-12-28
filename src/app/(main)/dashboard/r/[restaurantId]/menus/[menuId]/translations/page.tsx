@@ -7,6 +7,8 @@ import { requireOwnedRestaurant } from "@/lib/session";
 import { getDashboardContent } from "@/lib/dashboard-content";
 import { LANGUAGES, isValidLanguage } from "@/lib/languages";
 import { TranslationsEditor } from "@/components/dashboard/TranslationsEditor";
+import { PlanLock } from "@/components/dashboard/PlanLock";
+import { minimumPlanName, planForUser, UPGRADE_HREF } from "@/lib/entitlements";
 
 export default async function TranslationsPage({
   params,
@@ -54,6 +56,8 @@ export default async function TranslationsPage({
 
   const dashboard = getDashboardContent(menu.defaultLanguage);
   const dict = dashboard.translations;
+  const plan = await planForUser(session.user.id);
+  const lockedPlan = plan.entitlements.translation_edit ? null : await minimumPlanName("translation_edit");
   const languages = dashboard.newMenu.languageOptions.filter((o) => targets.includes(o.code));
 
   return (
@@ -66,6 +70,16 @@ export default async function TranslationsPage({
       </Link>
       <h1 className="font-display mt-4 text-3xl text-ink">{dict.title}</h1>
       <p className="mt-2 text-ink-soft">{dict.intro}</p>
+      {lockedPlan ? (
+        <div className="mt-8 max-w-xl">
+          <PlanLock
+            title={dashboard.plan.lockedTitle.replace("{plan}", lockedPlan)}
+            body={dashboard.plan.translationLocked}
+            cta={dashboard.plan.upgrade}
+            href={UPGRADE_HREF}
+          />
+        </div>
+      ) : (
       <TranslationsEditor
         key={lang}
         menuId={full.id}
@@ -86,6 +100,7 @@ export default async function TranslationsPage({
         }))}
         dict={dict}
       />
+      )}
     </div>
   );
 }

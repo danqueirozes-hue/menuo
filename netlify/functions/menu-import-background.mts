@@ -91,6 +91,11 @@ export default async (req: Request) => {
       `[menu-import] ${jobId}: ${parsed.data.sections.length} sections, model ${response.model}, ` +
         `tokens in ${response.usage.input_tokens} / out ${response.usage.output_tokens}`
     );
+    const dishes = parsed.data.sections.reduce((n, s) => n + s.items.length, 0);
+    if (job.maxDishes && dishes > job.maxDishes) {
+      await finish({ status: "error", error: "too_many_dishes" });
+      return new Response(null, { status: 200 });
+    }
     await finish({ status: "done", result: parsed.data });
   } catch (err) {
     console.error(`[menu-import] ${jobId} failed:`, err);

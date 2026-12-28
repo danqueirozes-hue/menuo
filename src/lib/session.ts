@@ -1,6 +1,6 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getPlan, UNSUBSCRIBED_LIMITS } from "@/lib/plans";
+import { planForSubscription } from "@/lib/entitlements";
 
 export async function getCurrentUserId(): Promise<string | null> {
   const session = await auth();
@@ -24,15 +24,15 @@ export function isSubscriptionActive(
   return subscription?.status === "active" || subscription?.status === "trialing";
 }
 
-/** Plan limits currently in force for this account — the real plan if
- * subscribed, otherwise the free ceiling (1 establishment, 1 menu, can
- * build but not publish). */
-export function getEffectiveLimits(subscription: { plan: string; status: string } | null) {
-  if (isSubscriptionActive(subscription)) {
-    const plan = getPlan(subscription!.plan);
-    if (plan) return { maxEstablishments: plan.maxEstablishments, maxMenusPerEstablishment: plan.maxMenusPerEstablishment };
-  }
-  return UNSUBSCRIBED_LIMITS;
+/** Menu and establishment limits in force for this account (see
+ * src/lib/entitlements.ts). Unlimited menus come back as Infinity. */
+export async function getEffectiveLimits(subscription: { plan: string; status: string; quantity?: number | null } | null) {
+  const { code, entitlements } = await planForSubscription(subscription);
+  return {
+    plan: code,
+    maxEstablishments: entitlements.max_establishments,
+    maxMenusPerEstablishment: entitlements.max_menus ?? Number.POSITIVE_INFINITY,
+  };
 }
 
 export async function getUserRestaurants(userId: string) {

@@ -12,16 +12,18 @@ import { ANNUAL_RATE, commissionLine, monthlyRate } from "@/lib/partner-commissi
 const SYNC_EVERY_MS = 10 * 60 * 1000;
 const YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 
-type PaidInvoice = { id: string; paidAt: Date; plan: string; interval: BillingInterval };
+type PaidInvoice = { id: string; paidAt: Date; plan: string; interval: BillingInterval; quantity: number };
 
-function invoicePlan(inv: Stripe.Invoice, fallbackPlan: string | null): { plan: string; interval: BillingInterval } | null {
+function invoicePlan(inv: Stripe.Invoice, fallbackPlan: string | null): { plan: string; interval: BillingInterval; quantity: number } | null {
   // Checkout puts { plan, interval } on the subscription's metadata; Stripe
   // copies it onto each of its invoices.
   const meta = inv.parent?.subscription_details?.metadata ?? {};
   const plan = meta.plan || fallbackPlan;
   if (!plan || !getPlan(plan)) return null;
   const interval: BillingInterval = meta.interval === "annual" ? "annual" : "monthly";
-  return { plan, interval };
+  // Grupos: priced per location.
+  const quantity = Math.max(1, Number(meta.quantity) || 1);
+  return { plan, interval, quantity };
 }
 
 async function paidInvoices(stripe: Stripe, customerId: string, fallbackPlan: string | null): Promise<PaidInvoice[]> {
@@ -79,7 +81,7 @@ export async function syncDealCommissions(dealId: string, { force = false } = {}
 
   const keep = new Set<string>();
   for (const r of rows) {
-    const line = commissionLine(r.invoice.plan, r.invoice.interval, r.rate, r.bonus);
+    const line = commissionLine(r.invoice.plan, r.invoice.interval, r.rate, r.bonus, r.invoice.quantity);
     if (!line || line.totalCents <= 0) continue;
     keep.add(r.invoice.id);
     const data = {

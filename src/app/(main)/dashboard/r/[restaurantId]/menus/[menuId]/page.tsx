@@ -10,6 +10,7 @@ import { MenuSettingsBar } from "@/components/dashboard/MenuSettingsBar";
 import { getBuilderContent } from "@/lib/builder-content";
 import { MenuStepsHeader } from "@/components/dashboard/MenuSteps";
 import { aiPhotosConfigured } from "@/lib/ai-photos";
+import { minimumPlanName, planForUser, UPGRADE_HREF } from "@/lib/entitlements";
 
 export default async function MenuBuilderPage({
   params,
@@ -73,6 +74,20 @@ export default async function MenuBuilderPage({
   }));
 
   const dashboardText = getDashboardContent(menu.defaultLanguage);
+  const plan = await planForUser(session.user.id);
+  const lockFor = async (feature: "ai_images" | "allergens", body: string) =>
+    plan.entitlements[feature]
+      ? undefined
+      : {
+          title: dashboardText.plan.lockedTitle.replace("{plan}", await minimumPlanName(feature)),
+          body,
+          cta: dashboardText.plan.upgrade,
+          href: UPGRADE_HREF,
+        };
+  const locks = {
+    aiPhotos: await lockFor("ai_images", dashboardText.plan.aiPhotosLocked),
+    allergens: await lockFor("allergens", dashboardText.plan.allergensLocked),
+  };
   const importText = dashboardText.menuImport;
   const importHref = `/dashboard/r/${restaurantId}/menus/${menu.id}/import`;
   const menuIsEmpty = sections.every((s) => s.items.length === 0);
@@ -180,6 +195,7 @@ export default async function MenuBuilderPage({
         currency={restaurant.currency}
         dict={dict}
         aiPhotosEnabled={aiPhotosConfigured()}
+        locks={locks}
       />
     </div>
   );

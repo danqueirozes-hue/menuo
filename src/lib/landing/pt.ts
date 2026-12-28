@@ -75,12 +75,12 @@ export const pt: LandingDict = {
     ...PRICING_SHARED.pt,
     title: "Escolha o plano certo para o seu restaurante",
     subtitle:
-      "Todos os planos incluem 22 idiomas, QR code, exportação em PDF, os 14 alergénios da UE e a importação por foto ou PDF.",
+      "Comece grátis com 1 menu no idioma original. Os planos pagos juntam 22 idiomas, os 14 alergénios da UE, fotografias com IA e exportação em PDF.",
     planDesc: {
-      essential: "Por ex. o menu principal",
-      business: "Por ex. almoço, jantar e carta de vinhos",
-      hospitality: "Por ex. restaurante, bar, pequeno-almoço e room service",
-      "multi-location": "Para grupos com vários espaços",
+      essential: "Por ex. almoço, jantar e carta de vinhos",
+      service: "Restaurantes com serviço à mesa",
+      "hospitality-v2": "Hotéis: restaurante, bar, pequeno-almoço e room service",
+      groups: "Para grupos com 3 ou mais espaços",
     },
     anchor: "Menos de 35 cêntimos por dia",
     fiscal: "Preços sem IVA · Fatura em nome da sua empresa (NIF)",

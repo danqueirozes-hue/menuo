@@ -9,8 +9,8 @@ const labelCls = "mb-1 block text-xs font-medium uppercase tracking-wide text-in
 const PRICE_LABELS = { locale: "pt-PT", from: "A partir de", perMonth: "/mês", perYear: "/ano" };
 
 const initialMix = (): SalesMix => ({
-  monthly: { essential: 0, business: 2, hospitality: 1, "multi-location": 0 },
-  annual: { essential: 0, business: 1, hospitality: 0, "multi-location": 0 },
+  monthly: { essential: 2, service: 1, "hospitality-v2": 0, groups: 0 },
+  annual: { essential: 1, service: 0, "hospitality-v2": 0, groups: 0 },
 });
 
 function Stat({ label, value, hint, accent }: { label: string; value: string; hint?: string; accent?: boolean }) {

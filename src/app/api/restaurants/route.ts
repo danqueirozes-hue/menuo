@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { upgradeTargetFor } from "@/lib/entitlements";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId, getSubscription, getEffectiveLimits, getUserRestaurants } from "@/lib/session";
@@ -16,15 +17,18 @@ export async function POST(req: Request) {
     getSubscription(userId),
     getUserRestaurants(userId),
   ]);
-  const limits = getEffectiveLimits(subscription);
+  const limits = await getEffectiveLimits(subscription);
 
   if (restaurants.length >= limits.maxEstablishments) {
     return NextResponse.json(
       {
         error:
           limits.maxEstablishments === 1
-            ? "Your plan supports a single establishment. Upgrade to Multi-location to add more."
+            ? "Your plan supports a single establishment. Upgrade to Groups to add more."
             : `Your plan supports up to ${limits.maxEstablishments} establishments.`,
+        code: "plan_limit",
+        feature: "max_establishments",
+        upgradeTo: await upgradeTargetFor("max_establishments", limits.plan),
       },
       { status: 403 }
     );

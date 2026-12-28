@@ -82,12 +82,12 @@ export const fr: LandingDict = {
     ...PRICING_SHARED.fr,
     title: "Choisissez la formule adaptée à votre restaurant",
     subtitle:
-      "Toutes les formules incluent 22 langues, les QR codes, l'export PDF, les 14 allergènes UE et l'import depuis une photo ou un PDF.",
+      "Commencez gratuitement avec 1 menu dans sa langue d'origine. Les formules payantes ajoutent 22 langues, les 14 allergènes UE, les photos par IA et l'export PDF.",
     planDesc: {
-      essential: "Par ex. votre carte principale",
-      business: "Par ex. déjeuner, dîner et carte des vins",
-      hospitality: "Par ex. restaurant, bar, petit-déjeuner et room service",
-      "multi-location": "Pour les groupes à plusieurs établissements",
+      essential: "Par ex. déjeuner, dîner et carte des vins",
+      service: "Restaurants avec service à table",
+      "hospitality-v2": "Hôtels : restaurant, bar, petit-déjeuner et room service",
+      groups: "Pour les groupes de 3 établissements ou plus",
     },
     anchor: "Moins de deux cafés par semaine",
     fiscal: "Prix HT · Facture au nom de votre entreprise (n° de TVA)",

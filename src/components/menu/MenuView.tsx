@@ -8,7 +8,7 @@ import { getLanguage } from "@/lib/languages";
 import { Logo } from "@/components/ui/Logo";
 import { DIETARY_TAGS, DietaryKey, dietaryLabel } from "@/lib/dietary-tags";
 import { AllergenKey, allergenLabels, normalizeAllergens } from "@/lib/allergens";
-import { menuString } from "@/lib/menu-strings";
+import { madeWithParts, menuString } from "@/lib/menu-strings";
 import { FilterSheet, FilterTrigger } from "@/components/menu/DietaryFilter";
 import { LanguageSwitch } from "@/components/menu/LanguageSwitch";
 import { SectionNav } from "@/components/menu/SectionNav";
@@ -87,14 +87,36 @@ function variantLabel(variant: ItemVariant, lang: string, defaultLang: string) {
   return variant.translations.find((t) => t.language === lang)?.label ?? variant.label;
 }
 
+export type MenuFeatures = { languages: boolean; allergens: boolean; branding: boolean };
+const FULL_FEATURES: MenuFeatures = { languages: true, allergens: true, branding: false };
+
+function MadeWith({ lang }: { lang: string }) {
+  const [before, after] = madeWithParts(lang);
+  return (
+    <a
+      href={`https://menuoglobal.com/?utm_source=menu&utm_medium=footer&utm_campaign=made_with`}
+      target="_blank"
+      rel="noopener"
+      className="inline-flex items-center gap-1 hover:text-ink"
+    >
+      {before}
+      <span className="font-semibold tracking-wide">MENUO</span>
+      {after}
+    </a>
+  );
+}
+
 export function MenuView({
   restaurant,
   lang,
   print = false,
+  features = FULL_FEATURES,
 }: {
   restaurant: Restaurant;
   lang: string;
   print?: boolean;
+  /** What the owner's plan shows guests (Free: one language, no allergens, MENUO branding). */
+  features?: MenuFeatures;
 }) {
   const language = getLanguage(lang);
   const location = [restaurant.city, restaurant.country].filter(Boolean).join(", ");
@@ -200,11 +222,15 @@ export function MenuView({
         <h1 className="font-display mt-5 text-3xl">{restaurant.name}</h1>
         {location && <p className="mt-2 text-sm text-paper/60">{location}</p>}
         {print ? (
-          <p className="mt-5 flex items-center gap-1.5 text-xs text-paper/50">
-            Powered by <Logo variant="negative" className="h-3.5" />
-          </p>
+          features.branding && (
+            <p className="mt-5 flex items-center gap-1.5 text-xs text-paper/50">
+              Powered by <Logo variant="negative" className="h-3.5" />
+            </p>
+          )
         ) : (
-          <LanguageSwitch slug={restaurant.slug} basePath={restaurant.basePath} lang={lang} variant="hero" />
+          features.languages && (
+            <LanguageSwitch slug={restaurant.slug} basePath={restaurant.basePath} lang={lang} variant="hero" />
+          )
         )}
       </header>
 
@@ -218,12 +244,16 @@ export function MenuView({
           onSelect={scrollToSection}
           leading={
             <>
-              <LanguageSwitch slug={restaurant.slug} basePath={restaurant.basePath} lang={lang} variant="compact" />
-              <FilterTrigger
-                lang={lang}
-                activeCount={activeFilterCount}
-                onOpen={() => setFilterOpen(true)}
-              />
+              {features.languages && (
+                <LanguageSwitch slug={restaurant.slug} basePath={restaurant.basePath} lang={lang} variant="compact" />
+              )}
+              {features.allergens && (
+                <FilterTrigger
+                  lang={lang}
+                  activeCount={activeFilterCount}
+                  onOpen={() => setFilterOpen(true)}
+                />
+              )}
             </>
           }
         />
@@ -338,7 +368,7 @@ export function MenuView({
                           {text.description}
                         </p>
                       )}
-                      {(item.allergens.length > 0 || item.allergensConfirmed) && (
+                      {features.allergens && (item.allergens.length > 0 || item.allergensConfirmed) && (
                         <div className="mt-2 flex flex-wrap gap-1.5">
                           {item.allergens.length > 0 ? (
                             normalizeAllergens(item.allergens).map((key) => (
@@ -371,11 +401,13 @@ export function MenuView({
         ))}
       </main>
 
-      <footer className="pb-6 text-center text-xs text-ink-soft/60">
-        Powered by MENUO
-      </footer>
+      {features.branding && (
+        <footer className="pb-6 text-center text-xs text-ink-soft/70">
+          <MadeWith lang={lang} />
+        </footer>
+      )}
 
-      {!print && (
+      {!print && features.allergens && (
         <FilterSheet
           lang={lang}
           open={filterOpen}

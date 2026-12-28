@@ -1,15 +1,12 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import {
-  getCurrentUserId,
-  getSubscription,
-  isSubscriptionActive,
-  requireOwnedMenu,
-} from "@/lib/session";
+import { getCurrentUserId, requireOwnedMenu } from "@/lib/session";
+import { isMenuWithinPlan, planForUser, planLimitBody } from "@/lib/entitlements";
 import { countPendingTranslations } from "@/lib/translation-progress";
 
 // Publishing itself is instant — it just flips a flag once the menu has
-// content and an active plan. Translating into 22 languages is separate,
+// content. Every plan can publish (Free: original language only, with
+// MENUO branding); menus past the plan's limits can't. Translating into 22 languages is separate,
 // bounded, repeatable work handled by POST /api/publish/translate so a
 // single request never has to carry the whole menu's translation load (see
 // src/lib/translation-progress.ts for why that matters at scale).
@@ -31,11 +28,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ isPublished: updated.isPublished });
   }
 
-  const subscription = await getSubscription(userId);
-  if (!isSubscriptionActive(subscription)) {
+  const plan = await planForUser(userId);
+  if (!(await isMenuWithinPlan(menu, userId, plan.entitlements))) {
     return NextResponse.json(
-      { error: "Subscribe to a plan to publish your menu.", code: "SUBSCRIPTION_REQUIRED" },
-      { status: 402 }
+      await planLimitBody("max_menus", "This menu is past your plan's limit. Upgrade to publish it.", plan.code),
+      { status: 403 }
     );
   }
 
@@ -51,7 +48,7 @@ export async function POST(req: Request) {
     data: { isPublished: true, publishedAt: new Date() },
   });
 
-  const pendingTranslations = await countPendingTranslations(menu);
+  const pendingTranslations = plan.entitlements.translation ? await countPendingTranslations(menu) : 0;
 
   return NextResponse.json({
     isPublished: updated.isPublished,

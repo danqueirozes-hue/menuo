@@ -8,11 +8,19 @@ import type { DashboardDict } from "@/lib/dashboard-content";
 import { drawQrCard, canvasToPngBlob } from "@/lib/qr-card";
 import { TranslationProgress } from "@/components/dashboard/TranslationProgress";
 import { useTranslationRunner } from "@/components/dashboard/useTranslationRunner";
+import { PlanLock } from "@/components/dashboard/PlanLock";
 
 export function PublishPanel({
   menuId,
   isPublished,
   canPublish,
+  paid,
+  translationLockedTitle,
+  pdfLockedTitle,
+  upgradeHref,
+  overLimitTitle,
+  planDict,
+  qrSvg,
   eligibleForTrial,
   billingHref,
   autopublish,
@@ -25,7 +33,18 @@ export function PublishPanel({
 }: {
   menuId: string;
   isPublished: boolean;
+  /** False only when the menu is past the plan's limits. */
   canPublish: boolean;
+  /** On a paid plan (or trial); false = Free. */
+  paid: boolean;
+  /** Set when the plan lacks the feature ("Disponível a partir do plano …"). */
+  translationLockedTitle: string | null;
+  pdfLockedTitle: string | null;
+  upgradeHref: string;
+  /** Shown instead of "Publicar" when the menu is past the plan's limits. */
+  overLimitTitle: string;
+  planDict: DashboardDict["plan"];
+  qrSvg: string | null;
   /** First-time customer: Stripe adds the 14-day free trial. */
   eligibleForTrial: boolean;
   /** Plan picker, coming back here with ?autopublish=1 after checkout. */
@@ -49,10 +68,11 @@ export function PublishPanel({
   const [pdfError, setPdfError] = useState<string | null>(null);
   const { translating, percent, snag, run: runTranslationBatches } = useTranslationRunner(menuId);
   const [gaveUp, setGaveUp] = useState(false);
-  const confirming = autopublish && !isPublished && !canPublish && !gaveUp;
+  const confirming = autopublish && !isPublished && !paid && !gaveUp;
   const autoStarted = useRef(false);
   const cardCanvasRef = useRef<HTMLCanvasElement>(null);
   const [cardReady, setCardReady] = useState(false);
+  const slugName = restaurantName.toLowerCase().replace(/\s+/g, "-");
 
   useEffect(() => {
     if (!qrDataUrl || !cardCanvasRef.current) return;
@@ -88,7 +108,7 @@ export function PublishPanel({
       });
       const data = await res.json();
       if (!res.ok) {
-        if (data.code === "SUBSCRIPTION_REQUIRED") {
+        if (data.code === "SUBSCRIPTION_REQUIRED" || data.code === "plan_limit") {
           goToBilling();
           return;
         }
@@ -115,10 +135,10 @@ export function PublishPanel({
   }
 
   // Back from Stripe: the webhook may take a few seconds to activate the
-  // plan, so refresh until it does, then publish once.
+  // paid plan, so refresh until it does, then publish once (translated).
   useEffect(() => {
     if (!autopublish || isPublished || autoStarted.current) return;
-    if (canPublish) {
+    if (paid) {
       // Deferred out of the effect body; the ref guards a second run.
       const start = setTimeout(() => {
         if (autoStarted.current) return;
@@ -140,7 +160,7 @@ export function PublishPanel({
     return () => clearInterval(timer);
     // togglePublish is recreated every render; the ref guards repeats.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autopublish, canPublish, isPublished]);
+  }, [autopublish, paid, isPublished]);
 
   async function copyLink() {
     await navigator.clipboard.writeText(publicUrl);
@@ -177,19 +197,27 @@ export function PublishPanel({
           {confirming ? (
             <p className="text-sm text-ink-soft">{dict.confirming}</p>
           ) : !canPublish ? (
-            // Payment only happens here, at publish time.
-            <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber text-navy">
-                <Gift size={20} />
-              </span>
-              <div>
-                <p className="font-display text-lg text-ink">{dict.trialTitle}</p>
-                <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-                  {eligibleForTrial ? dict.trialBody : dict.noTrialBody}
-                </p>
-                <Button variant="amber" className="mt-5" onClick={goToBilling}>
-                  {eligibleForTrial ? dict.trialCta : dict.publishCta}
-                </Button>
+            <PlanLock title={overLimitTitle} cta={planDict.upgrade} href={upgradeHref} compact />
+          ) : !paid ? (
+            // Free: publish now in the original language, or start a trial.
+            <div>
+              <p className="text-sm text-ink-soft">{planDict.freePublishNote}</p>
+              <Button variant="amber" className="mt-5" onClick={() => togglePublish(true)} disabled={loading}>
+                {loading ? dict.publishing : dict.publishCta}
+              </Button>
+              <div className="mt-6 flex items-start gap-3 border-t border-border pt-5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber text-navy">
+                  <Gift size={20} />
+                </span>
+                <div>
+                  <p className="font-display text-lg text-ink">{planDict.trialUpsellTitle}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-ink-soft">
+                    {eligibleForTrial ? dict.trialBody : planDict.trialUpsellBody}
+                  </p>
+                  <Button variant="outline" className="mt-4" onClick={goToBilling}>
+                    {eligibleForTrial ? dict.trialCta : planDict.trialUpsellCta}
+                  </Button>
+                </div>
               </div>
             </div>
           ) : (
@@ -225,6 +253,20 @@ export function PublishPanel({
               >
                 <Download size={16} /> {dict.downloadCard}
               </button>
+              <div className="mt-2 flex flex-wrap justify-center gap-4">
+                <a href={qrDataUrl} download={`${slugName}-qr.png`} className="inline-flex items-center gap-2 text-sm text-amber hover:underline">
+                  <Download size={16} /> {planDict.qrPng}
+                </a>
+                {qrSvg && (
+                  <a
+                    href={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrSvg)}`}
+                    download={`${slugName}-qr.svg`}
+                    className="inline-flex items-center gap-2 text-sm text-amber hover:underline"
+                  >
+                    <Download size={16} /> {planDict.qrSvg}
+                  </a>
+                )}
+              </div>
             </div>
           )}
 
@@ -252,7 +294,9 @@ export function PublishPanel({
               {dict.translationsHint}
             </p>
             <div className="mt-4">
-              {percent !== null ? (
+              {translationLockedTitle ? (
+                <PlanLock title={translationLockedTitle} body={planDict.translationLocked} cta={planDict.upgrade} href={upgradeHref} compact />
+              ) : percent !== null ? (
                 <TranslationProgress percent={percent} label={dict.progress} />
               ) : (
                 <Button variant="outline" onClick={() => togglePublish(true)} disabled={loading || translating}>
@@ -271,6 +315,11 @@ export function PublishPanel({
             <p className="mt-1 text-xs text-ink-soft">
               {dict.printHint}
             </p>
+            {pdfLockedTitle ? (
+              <div className="mt-4">
+                <PlanLock title={pdfLockedTitle} body={planDict.pdfLocked} cta={planDict.upgrade} href={upgradeHref} compact />
+              </div>
+            ) : (
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <select
                 value={pdfLang}
@@ -287,6 +336,7 @@ export function PublishPanel({
                 <Download size={16} /> {downloadingPdf ? dict.generating : dict.downloadPdf}
               </Button>
             </div>
+            )}
             {pdfError && <p className="mt-2 text-sm text-red-600">{pdfError}</p>}
           </div>
 

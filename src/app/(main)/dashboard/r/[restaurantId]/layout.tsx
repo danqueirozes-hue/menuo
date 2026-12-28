@@ -116,7 +116,7 @@ export default async function EstablishmentLayout({
 
   // Build first, pay at publish time: no plan is needed to use the dashboard.
   const subscription = await getSubscription(session.user.id);
-  const limits = getEffectiveLimits(subscription);
+  const limits = await getEffectiveLimits(subscription);
   const plan = subscription ? getPlan(subscription.plan) : null;
   const active = isSubscriptionActive(subscription);
   const content = getDashboardContent(current.menus[0]?.defaultLanguage);

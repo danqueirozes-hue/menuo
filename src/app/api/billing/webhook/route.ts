@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
-import { getStripe } from "@/lib/stripe";
-import { isSubscriptionActive } from "@/lib/session";
+import { planForStripePrice, getStripe } from "@/lib/stripe";
 import { getPlan } from "@/lib/plans";
 import { sendEmail, hasEmailProvider } from "@/lib/email";
 import { buildTrialWelcomeEmail } from "@/lib/onboarding-email";
@@ -85,22 +84,6 @@ function getPeriodEnd(sub: Stripe.Subscription): number | undefined {
   return sub.items.data[0]?.current_period_end;
 }
 
-/** Takes every currently-published menu for this account offline — used
- * when a subscription lapses (trial ended with no payment collected, a
- * renewal charge failed, or the plan was fully canceled). Guests scanning
- * an already-printed QR code should stop seeing a menu the restaurant isn't
- * paying for, the same way a fresh publish is already blocked in that
- * state. Doesn't touch translations or publishedAt, so re-publishing once
- * they're paying again is instant. */
-async function unpublishAllMenusForUser(userId: string) {
-  const { count } = await prisma.menu.updateMany({
-    where: { restaurant: { ownerId: userId }, isPublished: true },
-    data: { isPublished: false },
-  });
-  if (count > 0) {
-    console.log(`[stripe webhook] unpublished ${count} menu(s) for user ${userId} — subscription is no longer active`);
-  }
-}
 
 export async function POST(req: Request) {
   const stripe = getStripe();
@@ -126,6 +109,7 @@ export async function POST(req: Request) {
       const userId = checkoutSession.metadata?.userId ?? checkoutSession.client_reference_id;
       const plan = checkoutSession.metadata?.plan;
       const interval = checkoutSession.metadata?.interval === "annual" ? "annual" : "monthly";
+      const quantity = Math.max(1, Number(checkoutSession.metadata?.quantity) || 1);
       if (userId && plan) {
         // Don't assume "active" — a checkout with a trial comes back as a
         // real Stripe subscription in "trialing" status, not "active", and
@@ -152,6 +136,7 @@ export async function POST(req: Request) {
             userId,
             plan,
             interval,
+            quantity,
             status,
             stripeCustomerId: (checkoutSession.customer as string) ?? undefined,
             stripeSubscriptionId,
@@ -159,6 +144,9 @@ export async function POST(req: Request) {
             currentPeriodEnd,
           },
           update: {
+            quantity,
+            scheduledPlan: null,
+            scheduledAt: null,
             plan,
             interval,
             status,
@@ -188,26 +176,26 @@ export async function POST(req: Request) {
       });
       if (existing) {
         const periodEnd = getPeriodEnd(stripeSub);
+        // The plan follows the subscription's price: this is how a scheduled
+        // downgrade (or a change made in Stripe) reaches the account.
+        const item = stripeSub.items?.data?.[0];
+        const fromPrice = item ? planForStripePrice(item.price.id) : null;
+        const planChanged = fromPrice && fromPrice.plan !== existing.plan;
         await prisma.subscription.update({
           where: { id: existing.id },
           data: {
             status: stripeSub.status,
             currentPeriodEnd: periodEnd ? new Date(periodEnd * 1000) : undefined,
             cancelAtPeriodEnd: stripeSub.cancel_at_period_end ?? false,
+            ...(fromPrice ? { plan: fromPrice.plan, interval: fromPrice.interval } : {}),
+            ...(item?.quantity ? { quantity: item.quantity } : {}),
+            ...(planChanged && existing.scheduledPlan === fromPrice.plan ? { scheduledPlan: null, scheduledAt: null } : {}),
           },
         });
-
-        // Covers every way a subscription stops being active: the trial
-        // ended and the first charge failed (-> past_due), retries were
-        // exhausted (-> unpaid), or it was fully canceled (-> canceled /
-        // this same event as "deleted"). Doesn't fire for the routine
-        // trialing -> active transition, or while cancel_at_period_end is
-        // pending but the period hasn't ended yet — Stripe only reports the
-        // subscription's own status as no-longer-active once that period
-        // genuinely ends.
-        if (!isSubscriptionActive({ status: stripeSub.status })) {
-          await unpublishAllMenusForUser(existing.userId);
-        }
+        // When a subscription stops (trial without card, failed payments,
+        // canceled) the account falls back to Free: its menus stay online in
+        // the original language with MENUO branding; nothing is unpublished
+        // or deleted.
       }
       break;
     }

@@ -74,6 +74,38 @@ export const MENU_STRINGS: Record<string, Record<BaseKey, string>> = {
   sw: { filterLabel: "Chuja", clearFilters: "Futa vichujio", noMatches: "Hakuna sahani zinazolingana na vichujio vyako." },
 };
 
+/** "Feito com MENUO" footer on the Free plan; "{brand}" = the MENUO logo/link. */
+const MADE_WITH: Record<string, string> = {
+  en: "Made with {brand}",
+  fr: "Fait avec {brand}",
+  de: "Erstellt mit {brand}",
+  es: "Hecho con {brand}",
+  ca: "Fet amb {brand}",
+  it: "Fatto con {brand}",
+  pt: "Feito com {brand}",
+  "pt-BR": "Feito com {brand}",
+  nl: "Gemaakt met {brand}",
+  pl: "Stworzone w {brand}",
+  sv: "Skapad med {brand}",
+  el: "Δημιουργήθηκε με {brand}",
+  ru: "Создано в {brand}",
+  tr: "{brand} ile yapıldı",
+  ar: "صُنع باستخدام {brand}",
+  zh: "由 {brand} 制作",
+  ja: "{brand} で作成",
+  ko: "{brand}로 제작",
+  hi: "{brand} से बनाया गया",
+  th: "สร้างด้วย {brand}",
+  vi: "Được tạo bằng {brand}",
+  sw: "Imetengenezwa kwa {brand}",
+};
+
+/** Splits "Feito com {brand}" around the brand, for rendering a link in it. */
+export function madeWithParts(lang: string): [string, string] {
+  const [before = "", after = ""] = (MADE_WITH[lang] ?? MADE_WITH.en).split("{brand}");
+  return [before, after];
+}
+
 export function menuString(key: MenuStringKey, lang: string): string {
   const uiIndex = ALLERGEN_UI_KEYS.indexOf(key as AllergenUiKey);
   if (uiIndex !== -1) return (ALLERGEN_UI[lang] ?? ALLERGEN_UI.en)[uiIndex];

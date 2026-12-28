@@ -13,7 +13,7 @@ export default async function NewEstablishmentPage() {
     getSubscription(session.user.id),
     getUserRestaurants(session.user.id),
   ]);
-  const limits = getEffectiveLimits(subscription);
+  const limits = await getEffectiveLimits(subscription);
 
   if (restaurants.length >= limits.maxEstablishments) {
     redirect("/dashboard/billing");

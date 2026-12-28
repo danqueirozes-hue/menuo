@@ -1,82 +1,59 @@
-export type PlanKey = "essential" | "business" | "hospitality" | "multi-location";
+/** Plans as sold and billed (Stripe metadata and Subscription.plan keys).
+ * What each plan unlocks lives in src/lib/entitlements.ts; this file only
+ * knows names and prices, so client components can import it.
+ *
+ * Since the 2027 plans: Grátis (no subscription) · Essential · Service ·
+ * Hospitality · Grupos (per location, minimum 3). Pre-2027 keys stay valid
+ * for the customers on them, at the price they signed up for. */
+export type SellablePlanKey = "essential" | "service" | "hospitality-v2" | "groups";
+export type LegacyPlanKey = "business" | "hospitality" | "multi-location";
+export type PlanKey = SellablePlanKey | LegacyPlanKey;
 export type BillingInterval = "monthly" | "annual";
 
 export type Plan = {
   key: PlanKey;
   name: string;
-  priceCents: number; // monthly price, in cents
-  isFromPrice?: boolean; // shows "From €X" instead of "€X" (multi-location scales with locations)
-  maxEstablishments: number;
-  maxMenusPerEstablishment: number;
-  tagline: string;
-  features: string[];
+  priceCents: number; // monthly price, in cents (per location when perLocation)
+  /** Grupos: priced per location, with a minimum number of locations. */
+  perLocation?: boolean;
+  minQuantity?: number;
+  /** Shows "From €X" (legacy Multi-location). */
+  isFromPrice?: boolean;
+  /** No longer sold; kept for the customers on it. */
+  legacy?: boolean;
 };
 
 export const PLANS: Record<PlanKey, Plan> = {
-  essential: {
-    key: "essential",
-    name: "Essential",
-    priceCents: 990,
-    maxEstablishments: 1,
-    maxMenusPerEstablishment: 1,
-    tagline: "1 menu · 1 establishment",
-    features: [
-      "1 digital menu",
-      "1 establishment",
-      "22 languages, QR code, PDF export",
-    ],
-  },
-  business: {
-    key: "business",
-    name: "Business",
-    priceCents: 1990,
-    maxEstablishments: 1,
-    maxMenusPerEstablishment: 3,
-    tagline: "Up to 3 menus · 1 establishment",
-    features: [
-      "Up to 3 digital menus",
-      "1 establishment",
-      "22 languages, QR code, PDF export",
-    ],
-  },
-  hospitality: {
-    key: "hospitality",
-    name: "Hospitality",
-    priceCents: 3490,
-    maxEstablishments: 1,
-    maxMenusPerEstablishment: 10,
-    tagline: "Up to 10 menus · 1 establishment",
-    features: [
-      "Up to 10 digital menus",
-      "1 establishment",
-      "22 languages, QR code, PDF export",
-    ],
-  },
-  "multi-location": {
-    key: "multi-location",
-    name: "Multi-location",
-    priceCents: 6990,
-    isFromPrice: true,
-    maxEstablishments: 5,
-    maxMenusPerEstablishment: 5,
-    tagline: "Up to 5 establishments · up to 5 menus each",
-    features: [
-      "Up to 5 establishments",
-      "Up to 5 menus per establishment",
-      "22 languages, QR code, PDF export",
-    ],
-  },
+  essential: { key: "essential", name: "Essential", priceCents: 990 },
+  service: { key: "service", name: "Service", priceCents: 2990 },
+  "hospitality-v2": { key: "hospitality-v2", name: "Hospitality", priceCents: 4990 },
+  groups: { key: "groups", name: "Groups", priceCents: 2490, perLocation: true, minQuantity: 3 },
+  business: { key: "business", name: "Business", priceCents: 1990, legacy: true },
+  hospitality: { key: "hospitality", name: "Hospitality", priceCents: 3490, legacy: true },
+  "multi-location": { key: "multi-location", name: "Multi-location", priceCents: 6990, isFromPrice: true, legacy: true },
 };
 
-export const PLAN_ORDER: PlanKey[] = ["essential", "business", "hospitality", "multi-location"];
+/** Plans on sale, in display order. */
+export const PLAN_ORDER: SellablePlanKey[] = ["essential", "service", "hospitality-v2", "groups"];
+/** Every key a subscription can carry (admin, partner deals). */
+export const ALL_PLAN_KEYS: PlanKey[] = [...PLAN_ORDER, "business", "hospitality", "multi-location"];
 
 export function getPlan(key: string): Plan | null {
   return (PLANS as Record<string, Plan>)[key] ?? null;
 }
 
-/** Annual billing charges 10x the monthly price — 2 months free. */
-export function priceCentsFor(plan: Plan, interval: BillingInterval): number {
-  return interval === "annual" ? plan.priceCents * 10 : plan.priceCents;
+export function isSellablePlan(key: string): key is SellablePlanKey {
+  return (PLAN_ORDER as string[]).includes(key);
+}
+
+/** Annual: 20% off twelve months on the current plans; legacy plans kept
+ * their "10x the monthly price". Per-location plans multiply by quantity. */
+/** quantity: locations on a per-location plan (at least its minimum); omitted = the price of one location. */
+export function priceCentsFor(plan: Plan, interval: BillingInterval, quantity?: number): number {
+  const units = plan.perLocation && quantity !== undefined ? Math.max(quantity, plan.minQuantity ?? 1) : 1;
+  const monthly = plan.priceCents * units;
+  if (interval === "monthly") return monthly;
+  return plan.legacy ? monthly * 10 : Math.round(monthly * 12 * 0.8);
 }
 
 function formatAmount(cents: number): string {
@@ -90,9 +67,11 @@ export type PriceLabels = {
   from: string;
   perMonth: string;
   perYear: string;
+  /** Grupos: "/location". */
+  perLocation?: string;
 };
 
-const DEFAULT_PRICE_LABELS: PriceLabels = { from: "From", perMonth: "/mo", perYear: "/yr" };
+const DEFAULT_PRICE_LABELS: PriceLabels = { from: "From", perMonth: "/mo", perYear: "/yr", perLocation: " per location" };
 
 export function formatPlanPrice(
   plan: Plan,
@@ -101,7 +80,7 @@ export function formatPlanPrice(
 ): string {
   const cents = priceCentsFor(plan, interval);
   const prefix = plan.isFromPrice ? `${labels.from} ` : "";
-  const suffix = interval === "annual" ? labels.perYear : labels.perMonth;
+  const suffix = (plan.perLocation ? (labels.perLocation ?? "") : "") + (interval === "annual" ? labels.perYear : labels.perMonth);
   const amount = labels.locale
     ? new Intl.NumberFormat(labels.locale, {
         style: "currency",
@@ -111,11 +90,3 @@ export function formatPlanPrice(
     : `€${formatAmount(cents)}`;
   return `${prefix}${amount}${suffix}`;
 }
-
-/** Ceiling applied to accounts with no active paid subscription: they can
- * still build a single menu for a single establishment, they just can't
- * publish it (see requireActiveSubscription in session.ts). */
-export const UNSUBSCRIBED_LIMITS = {
-  maxEstablishments: 1,
-  maxMenusPerEstablishment: 1,
-};

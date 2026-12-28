@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { isValidLanguage } from "@/lib/languages";
 import { LanguagePicker } from "@/components/menu/LanguagePicker";
 import { MenuView } from "@/components/menu/MenuView";
+import { isMenuWithinPlan, planForUser } from "@/lib/entitlements";
 
 export default async function PublicMenuPage({
   params,
@@ -12,7 +13,7 @@ export default async function PublicMenuPage({
   searchParams: Promise<{ lang?: string; print?: string }>;
 }) {
   const { slug } = await params;
-  const { lang, print } = await searchParams;
+  const { lang: requestedLang, print } = await searchParams;
 
   const menu = await prisma.menu.findUnique({
     where: { slug },
@@ -36,6 +37,24 @@ export default async function PublicMenuPage({
   });
 
   if (!menu || !menu.isPublished) notFound();
+
+  // What guests see depends on the owner's plan. After a downgrade nothing
+  // is deleted: menus past the limits are hidden, and Free shows only the
+  // original language, without allergens or AI photos, with MENUO branding.
+  const plan = await planForUser(menu.restaurant.ownerId);
+  const ent = plan.entitlements;
+  if (!(await isMenuWithinPlan(menu, menu.restaurant.ownerId, ent))) notFound();
+  const lang = ent.translation ? requestedLang : menu.defaultLanguage;
+  const features = { languages: ent.translation, allergens: ent.allergens, branding: !ent.remove_branding };
+  const sections = menu.sections.map((section) => ({
+    ...section,
+    items: section.items.map((item) => ({
+      ...item,
+      photoUrl: item.photoAi && !ent.ai_images ? null : item.photoUrl,
+      allergens: ent.allergens ? item.allergens : [],
+      allergensConfirmed: ent.allergens && item.allergensConfirmed,
+    })),
+  }));
 
   // MENUO's brand font (Manrope) only covers Latin script. A guest's own
   // browser silently falls back to a system font for Arabic/CJK/Thai/
@@ -72,13 +91,13 @@ export default async function PublicMenuPage({
     defaultLanguage: menu.defaultLanguage,
     keepOriginalNames: menu.keepOriginalNames,
     slug: menu.slug,
-    sections: menu.sections,
+    sections,
   };
 
   return (
     <>
       {nonLatinFontLink}
-      <MenuView restaurant={restaurant} lang={lang} print={print === "1"} />
+      <MenuView restaurant={restaurant} lang={lang} print={print === "1"} features={features} />
     </>
   );
 }

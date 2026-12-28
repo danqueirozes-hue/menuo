@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { upgradeTargetFor } from "@/lib/entitlements";
 import { prisma } from "@/lib/prisma";
 import { slugify, withRandomSuffix } from "@/lib/slug";
 import { getCurrentUserId, getSubscription, getEffectiveLimits, requireOwnedMenu } from "@/lib/session";
@@ -19,7 +20,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!source) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const subscription = await getSubscription(userId);
-  const limits = getEffectiveLimits(subscription);
+  const limits = await getEffectiveLimits(subscription);
   const menuCount = await prisma.menu.count({ where: { restaurantId: source.restaurantId } });
 
   if (menuCount >= limits.maxMenusPerEstablishment) {
@@ -29,7 +30,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           limits.maxMenusPerEstablishment === 1
             ? "Your plan supports a single menu for this establishment. Upgrade to duplicate menus."
             : `Your plan supports up to ${limits.maxMenusPerEstablishment} menus per establishment.`,
-        code: "MENU_LIMIT_REACHED",
+        code: "plan_limit",
+        feature: "max_menus",
+        upgradeTo: await upgradeTargetFor("max_menus", limits.plan),
       },
       { status: 403 }
     );

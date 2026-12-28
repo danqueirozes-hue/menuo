@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId, requireMenuIdOwnership } from "@/lib/session";
 import { isValidLanguage } from "@/lib/languages";
+import { planForUser, planLimitBody } from "@/lib/entitlements";
 
 const text = z.string().max(2000);
 const schema = z.object({
@@ -18,6 +19,11 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const userId = await getCurrentUserId();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (!(await requireMenuIdOwnership(id, userId))) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+  const plan = await planForUser(userId);
+  if (!plan.entitlements.translation_edit) {
+    return NextResponse.json(await planLimitBody("translation_edit", "Editing translations isn't included in your plan.", plan.code), { status: 403 });
+  }
 
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid payload" }, { status: 400 });

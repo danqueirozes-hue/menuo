@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { ClientItem } from "./types";
 import { DIET_TAGS, HIGHLIGHT_TAGS, DietaryKey, DietaryFlags } from "@/lib/dietary-tags";
 import { ALLERGEN_KEYS, AllergenKey, normalizeAllergens } from "@/lib/allergens";
+import { PlanLock, type PlanLockInfo } from "./PlanLock";
 import { resizeImageForUpload } from "@/lib/resize-image";
 import type { BuilderDict } from "@/lib/builder-content";
 
@@ -19,11 +20,14 @@ const MAX_VARIANTS = 3;
 export function ItemEditor({
   initial,
   dict,
+  allergensLock,
   onSave,
   onCancel,
 }: {
   initial?: ClientItem;
   dict: BuilderDict;
+  /** Plan without allergens: padlock instead of the allergen picker. */
+  allergensLock?: PlanLockInfo;
   onSave: (data: {
     name: string;
     description: string;
@@ -177,9 +181,15 @@ export function ItemEditor({
           </div>
           <div>
             <Label>{t.allergensTitle}</Label>
-            <p className="-mt-1 mb-2 text-xs text-ink-soft">{t.allergensHint}</p>
+            {allergensLock ? (
+              <div className="mb-3">
+                <PlanLock {...allergensLock} compact />
+              </div>
+            ) : (
+              <p className="-mt-1 mb-2 text-xs text-ink-soft">{t.allergensHint}</p>
+            )}
             <div className="grid grid-cols-2 gap-2">
-              {ALLERGEN_KEYS.map((key) => {
+              {!allergensLock && ALLERGEN_KEYS.map((key) => {
                 const active = allergens.includes(key);
                 return (
                   <button
@@ -210,6 +220,7 @@ export function ItemEditor({
                 </ToggleChip>
               ))}
             </div>
+            {!allergensLock && (
             <label className="mt-3 flex items-center gap-2 text-sm text-ink">
               <input
                 type="checkbox"
@@ -219,6 +230,7 @@ export function ItemEditor({
               />
               {t.confirmNoOthers}
             </label>
+            )}
           </div>
           <div>
             <Label>{t.highlights}</Label>

@@ -79,12 +79,12 @@ export const de: LandingDict = {
     ...PRICING_SHARED.de,
     title: "Wählen Sie den passenden Tarif für Ihr Restaurant",
     subtitle:
-      "Alle Tarife enthalten 22 Sprachen, QR-Codes, PDF-Export, alle 14 EU-Allergene und den KI-Import aus Foto oder PDF.",
+      "Starten Sie kostenlos mit 1 Speisekarte in der Originalsprache. Bezahlte Tarife bringen 22 Sprachen, alle 14 EU-Allergene, KI-Fotos und PDF-Export.",
     planDesc: {
-      essential: "Z. B. Ihre Hauptkarte",
-      business: "Z. B. Mittag, Abend und Weinkarte",
-      hospitality: "Z. B. Restaurant, Bar, Frühstück und Room Service",
-      "multi-location": "Für Gruppen mit mehreren Standorten",
+      essential: "Z. B. Mittag, Abend und Weinkarte",
+      service: "Restaurants mit Tischservice",
+      "hospitality-v2": "Hotels: Restaurant, Bar, Frühstück und Room Service",
+      groups: "Für Gruppen mit 3 oder mehr Standorten",
     },
     anchor: "Weniger als ein Kaffee pro Woche",
     fiscal: "Preise zzgl. MwSt. · Rechnung auf Ihre Firma (USt-IdNr.)",

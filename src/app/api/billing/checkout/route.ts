@@ -4,7 +4,7 @@ import { z } from "zod";
 import { PUBLISH_RETURN_PATH } from "@/lib/publish-return";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getPlan, PLAN_ORDER } from "@/lib/plans";
+import { getPlan, PLAN_ORDER, PLANS, priceCentsFor, type BillingInterval, type SellablePlanKey } from "@/lib/plans";
 import { getStripe, getStripePriceId } from "@/lib/stripe";
 import { getRequestLocale } from "@/lib/request-locale";
 import type { SiteLocale } from "@/lib/landing-content";
@@ -29,6 +29,8 @@ const TRIAL_PERIOD_DAYS = 14;
 const schema = z.object({
   plan: z.enum(PLAN_ORDER as [string, ...string[]]),
   interval: z.enum(["monthly", "annual"]).default("monthly"),
+  /** Grupos: number of locations (minimum 3). */
+  quantity: z.number().int().min(1).max(99).default(1),
   // Dashboard path to land on after checkout — the publish page, which then
   // publishes on its own. Only our own publish pages are accepted.
   next: z
@@ -46,13 +48,21 @@ export async function POST(req: Request) {
 
   const parsed = schema.safeParse(await req.json());
   if (!parsed.success) return NextResponse.json({ error: "Invalid plan" }, { status: 400 });
-  const plan = getPlan(parsed.data.plan);
-  if (!plan) return NextResponse.json({ error: "Invalid plan" }, { status: 400 });
+  const planKey = parsed.data.plan as SellablePlanKey;
+  const plan = PLANS[planKey];
   const { interval, next } = parsed.data;
+  const quantity = plan.perLocation ? Math.max(parsed.data.quantity, plan.minQuantity ?? 1) : 1;
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const stripe = getStripe();
-  const priceId = getStripePriceId(plan.key, interval);
+  const priceId = getStripePriceId(planKey, interval);
+
+  if (stripe && !priceId) {
+    // Live Stripe but this price isn't configured: never fall back to the
+    // free dev activation below.
+    console.error(`[checkout] missing Stripe price for ${planKey}/${interval}`);
+    return NextResponse.json({ error: "This plan isn't available yet." }, { status: 503 });
+  }
 
   if (!stripe || !priceId) {
     // No payment processor configured yet: activate the subscription
@@ -61,13 +71,22 @@ export async function POST(req: Request) {
     // real Stripe keys + price IDs to replace this with real billing.
     await prisma.subscription.upsert({
       where: { userId },
-      create: { userId, plan: plan.key, interval, status: "active" },
-      update: { plan: plan.key, interval, status: "active" },
+      create: { userId, plan: plan.key, interval, quantity, status: "active" },
+      update: { plan: plan.key, interval, quantity, status: "active", scheduledPlan: null, scheduledAt: null },
     });
     return NextResponse.json({ devMode: true, url: next ? `${siteUrl}${next}` : `${siteUrl}/dashboard/billing?activated=1` });
   }
 
   const existing = await prisma.subscription.findUnique({ where: { userId } });
+
+  // Already subscribed: change the plan on the same Stripe subscription
+  // instead of opening a second one. Upgrades apply now (prorated);
+  // downgrades wait for the end of the period that's already paid.
+  if (existing?.stripeSubscriptionId && (existing.status === "active" || existing.status === "trialing")) {
+    const result = await changePlan(stripe, existing, planKey, interval, quantity, priceId);
+    return NextResponse.json({ devMode: false, changed: true, ...result });
+  }
+
   const locale = await getRequestLocale();
   const isFirstTimeCustomer = !existing?.stripeCustomerId;
 
@@ -75,19 +94,19 @@ export async function POST(req: Request) {
     mode: "subscription",
     customer: existing?.stripeCustomerId ?? undefined,
     customer_email: existing?.stripeCustomerId ? undefined : session.user.email,
-    line_items: [{ price: priceId, quantity: 1 }],
+    line_items: [{ price: priceId, quantity }],
     adaptive_pricing: { enabled: true },
     // Dedicated confirmation page so Google Ads can count a conversion by URL.
     success_url: `${siteUrl}/dashboard/billing/confirmado${next ? `?next=${encodeURIComponent(next)}` : ""}`,
     cancel_url: `${siteUrl}/dashboard/billing?canceled=1`,
     client_reference_id: userId,
-    metadata: { userId, plan: plan.key, interval },
+    metadata: { userId, plan: plan.key, interval, quantity: String(quantity) },
     // Card is always collected, trial included (Stripe's default for
     // subscription mode, made explicit since the whole signup flow now
     // depends on it).
     payment_method_collection: "always",
     subscription_data: {
-      metadata: { userId, plan: plan.key, interval },
+      metadata: { userId, plan: plan.key, interval, quantity: String(quantity) },
       ...(isFirstTimeCustomer
         ? {
             trial_period_days: TRIAL_PERIOD_DAYS,
@@ -124,4 +143,80 @@ export async function POST(req: Request) {
   }
 
   return NextResponse.json({ devMode: false, url: checkoutSession.url });
+}
+
+/** Monthly-equivalent list price, to tell an upgrade from a downgrade. */
+function monthlyValue(planKey: string, interval: BillingInterval, quantity: number): number {
+  const p = getPlan(planKey);
+  if (!p) return 0;
+  const cents = priceCentsFor(p, interval, quantity);
+  return interval === "annual" ? cents / 12 : cents;
+}
+
+async function changePlan(
+  stripe: Stripe,
+  existing: { id: string; userId: string; plan: string; interval: string; quantity: number; stripeSubscriptionId: string | null },
+  planKey: SellablePlanKey,
+  interval: BillingInterval,
+  quantity: number,
+  priceId: string
+): Promise<{ scheduledAt?: string }> {
+  const sub = await stripe.subscriptions.retrieve(existing.stripeSubscriptionId!);
+  const item = sub.items.data[0];
+  if (!item) throw new Error("Subscription has no items");
+  const metadata = { userId: existing.userId, plan: planKey, interval, quantity: String(quantity) };
+  const currentInterval: BillingInterval = existing.interval === "annual" ? "annual" : "monthly";
+  const isUpgrade =
+    monthlyValue(planKey, interval, quantity) >= monthlyValue(existing.plan, currentInterval, existing.quantity) &&
+    !(currentInterval === "annual" && interval === "monthly");
+
+  if (isUpgrade) {
+    // A pending downgrade is dropped: the new plan replaces it.
+    if (sub.schedule) {
+      const scheduleId = typeof sub.schedule === "string" ? sub.schedule : sub.schedule.id;
+      await stripe.subscriptionSchedules.release(scheduleId);
+    }
+    await stripe.subscriptions.update(sub.id, {
+      items: [{ id: item.id, price: priceId, quantity }],
+      proration_behavior: "always_invoice",
+      cancel_at_period_end: false,
+      metadata,
+    });
+    // Applied right away: the next request already sees the new plan.
+    await prisma.subscription.update({
+      where: { id: existing.id },
+      data: { plan: planKey, interval, quantity, cancelAtPeriodEnd: false, scheduledPlan: null, scheduledAt: null },
+    });
+    return {};
+  }
+
+  // Downgrade: a schedule switches the price when the paid period ends.
+  const periodEnd = item.current_period_end;
+  const scheduleId = sub.schedule
+    ? typeof sub.schedule === "string"
+      ? sub.schedule
+      : sub.schedule.id
+    : (await stripe.subscriptionSchedules.create({ from_subscription: sub.id })).id;
+  const schedule = await stripe.subscriptionSchedules.retrieve(scheduleId);
+  const currentPhase = schedule.phases[0];
+  await stripe.subscriptionSchedules.update(scheduleId, {
+    end_behavior: "release",
+    phases: [
+      {
+        items: [{ price: item.price.id, quantity: item.quantity ?? 1 }],
+        start_date: currentPhase?.start_date ?? item.current_period_start,
+        end_date: periodEnd,
+        metadata: sub.metadata,
+      },
+      {
+        items: [{ price: priceId, quantity }],
+        duration: { interval: interval === "annual" ? "year" : "month", interval_count: 1 },
+        proration_behavior: "none",
+        metadata,
+      },
+    ],
+  });
+  const scheduledAt = new Date(periodEnd * 1000);
+  await prisma.subscription.update({ where: { id: existing.id }, data: { scheduledPlan: planKey, scheduledAt } });
+  return { scheduledAt: scheduledAt.toISOString() };
 }

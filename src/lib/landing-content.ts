@@ -1,4 +1,4 @@
-import type { PlanKey } from "./plans";
+import type { SellablePlanKey } from "./plans";
 import type { PricingShared } from "./landing/pricing-shared";
 import { en } from "./landing/en";
 import { it } from "./landing/it";
@@ -78,7 +78,7 @@ export type LandingDict = {
   pricing: PricingShared & {
     title: string;
     subtitle: string;
-    planDesc: Record<PlanKey, string>;
+    planDesc: Record<SellablePlanKey, string>;
     /** Price anchor under the Essential plan (checked per market). */
     anchor: string;
     fiscal: string;

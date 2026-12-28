@@ -1,5 +1,14 @@
-import type { PlanKey, PriceLabels } from "../plans";
+import type { PriceLabels, SellablePlanKey } from "../plans";
 import type { SiteLocale } from "../landing-content";
+
+export type PlanText = {
+  name: string;
+  tagline: string;
+  /** What the plan includes today. */
+  features: string[];
+  /** Announced, not built yet: shown with the "soon" badge. */
+  soon: string[];
+};
 
 /** Pricing strings shared by the landing page and the in-app billing screen
  * (BillingPlans), so both always say the same thing. */
@@ -9,337 +18,335 @@ export type PricingShared = {
   annualNote: string;
   trialNote: string;
   mostPopular: string;
+  soonBadge: string;
   price: PriceLabels;
-  plans: Record<PlanKey, { tagline: string; features: string[] }>;
+  /** "Grátis": no subscription, no card. */
+  free: PlanText & { price: string; cta: string };
+  plans: Record<SellablePlanKey, PlanText>;
 };
 
 export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
   en: {
     monthly: "Monthly",
     annual: "Annual",
-    annualNote: "2 months free",
+    annualNote: "20% off",
     trialNote: "14-day free trial",
     mostPopular: "Most popular",
-    price: {
-      from: "From",
-      perMonth: "/mo",
-      perYear: "/yr",
+    soonBadge: "soon",
+    price: { from: "From", perMonth: "/mo", perYear: "/yr", perLocation: " per location" },
+    free: {
+      name: "Free",
+      price: "€0",
+      tagline: "1 menu, in its original language",
+      features: [
+        "1 digital menu with QR code (PNG and SVG)",
+        "1 AI import a month (PDF or up to 5 photos)",
+        "Original language only",
+        "“Made with MENUO” at the bottom",
+      ],
+      soon: [],
+      cta: "Start free",
     },
     plans: {
       essential: {
-        tagline: "1 menu · 1 establishment",
-        features: [
-          "1 digital menu",
-          "1 establishment",
-          "22 languages, QR code, PDF export",
-          "All 14 EU allergens, in every language",
-          "Menu import from a photo or PDF (AI)",
-        ],
-      },
-      business: {
+        name: "Essential",
         tagline: "Up to 3 menus · 1 establishment",
         features: [
           "Up to 3 digital menus",
-          "1 establishment",
-          "22 languages, QR code, PDF export",
+          "22 languages, with your own corrections",
           "All 14 EU allergens, in every language",
-          "Menu import from a photo or PDF (AI)",
+          "AI dish photos and PDF export",
+          "No MENUO branding",
         ],
+        soon: [],
       },
-      hospitality: {
-        tagline: "Up to 10 menus · 1 establishment",
-        features: [
-          "Up to 10 digital menus",
-          "1 establishment",
-          "22 languages, QR code, PDF export",
-          "All 14 EU allergens, in every language",
-          "Menu import from a photo or PDF (AI)",
-        ],
+      service: {
+        name: "Service",
+        tagline: "Unlimited menus · 1 establishment",
+        features: ["Unlimited menus", "Everything in Essential"],
+        soon: ["Glossary for your own terms", "Call the waiter and ask for the bill", "Table ordering, kitchen display and 1 printer", "Language report and review requests"],
       },
-      "multi-location": {
-        tagline: "Up to 5 establishments · up to 5 menus each",
-        features: [
-          "Up to 5 establishments",
-          "Up to 5 menus per establishment",
-          "22 languages, QR code, PDF export",
-          "All 14 EU allergens, in every language",
-          "Menu import from a photo or PDF (AI)",
-        ],
+      "hospitality-v2": {
+        name: "Hospitality",
+        tagline: "Hotels and large venues",
+        features: ["Unlimited menus", "Everything in Service"],
+        soon: ["Stations and spaces (bar, terrace, room service)", "Unlimited printers", "Human translation review included"],
+      },
+      groups: {
+        name: "Groups",
+        tagline: "From 3 establishments",
+        features: ["Everything in Service, for each location", "From 3 establishments"],
+        soon: ["Central management for all locations", "Glossary shared by the group"],
       },
     },
   },
   es: {
     monthly: "Mensual",
     annual: "Anual",
-    annualNote: "2 meses gratis",
+    annualNote: "20% de descuento",
     trialNote: "Prueba gratis de 14 días",
     mostPopular: "Más popular",
-    price: {
-      locale: "es-ES",
-      from: "Desde",
-      perMonth: "/mes",
-      perYear: "/año",
+    soonBadge: "pronto",
+    price: { locale: "es-ES", from: "Desde", perMonth: "/mes", perYear: "/año", perLocation: " por local" },
+    free: {
+      name: "Gratis",
+      price: "0 €",
+      tagline: "1 carta, en su idioma original",
+      features: [
+        "1 carta digital con código QR (PNG y SVG)",
+        "1 importación con IA al mes (PDF o hasta 5 fotos)",
+        "Solo el idioma original",
+        "«Hecho con MENUO» al final",
+      ],
+      soon: [],
+      cta: "Empezar gratis",
     },
     plans: {
       essential: {
-        tagline: "1 menú · 1 establecimiento",
+        name: "Essential",
+        tagline: "Hasta 3 cartas · 1 establecimiento",
         features: [
-          "1 menú digital",
-          "1 establecimiento",
-          "22 idiomas, código QR, exportación en PDF",
+          "Hasta 3 cartas digitales",
+          "22 idiomas, con tus propias correcciones",
           "Los 14 alérgenos de la UE, en todos los idiomas",
-          "Importación de la carta desde foto o PDF (IA)",
+          "Fotos de platos con IA y exportación en PDF",
+          "Sin la marca MENUO",
         ],
+        soon: [],
       },
-      business: {
-        tagline: "Hasta 3 menús · 1 establecimiento",
-        features: [
-          "Hasta 3 menús digitales",
-          "1 establecimiento",
-          "22 idiomas, código QR, exportación en PDF",
-          "Los 14 alérgenos de la UE, en todos los idiomas",
-          "Importación de la carta desde foto o PDF (IA)",
-        ],
+      service: {
+        name: "Service",
+        tagline: "Cartas ilimitadas · 1 establecimiento",
+        features: ["Cartas ilimitadas", "Todo lo de Essential"],
+        soon: ["Glosario con tus propios términos", "Llamar al camarero y pedir la cuenta", "Pedidos en mesa, pantalla de cocina y 1 impresora", "Informe de idiomas y petición de reseñas"],
       },
-      hospitality: {
-        tagline: "Hasta 10 menús · 1 establecimiento",
-        features: [
-          "Hasta 10 menús digitales",
-          "1 establecimiento",
-          "22 idiomas, código QR, exportación en PDF",
-          "Los 14 alérgenos de la UE, en todos los idiomas",
-          "Importación de la carta desde foto o PDF (IA)",
-        ],
+      "hospitality-v2": {
+        name: "Hospitality",
+        tagline: "Hoteles y locales grandes",
+        features: ["Cartas ilimitadas", "Todo lo de Service"],
+        soon: ["Estaciones y espacios (bar, terraza, room service)", "Impresoras ilimitadas", "Revisión humana de las traducciones incluida"],
       },
-      "multi-location": {
-        tagline: "Hasta 5 establecimientos · hasta 5 menús cada uno",
-        features: [
-          "Hasta 5 establecimientos",
-          "Hasta 5 menús por establecimiento",
-          "22 idiomas, código QR, exportación en PDF",
-          "Los 14 alérgenos de la UE, en todos los idiomas",
-          "Importación de la carta desde foto o PDF (IA)",
-        ],
+      groups: {
+        name: "Grupos",
+        tagline: "Desde 3 establecimientos",
+        features: ["Todo lo de Service, en cada local", "Desde 3 establecimientos"],
+        soon: ["Gestión central de todos los locales", "Glosario compartido por el grupo"],
       },
     },
   },
   pt: {
     monthly: "Mensal",
     annual: "Anual",
-    annualNote: "2 meses grátis",
+    annualNote: "20% de desconto",
     trialNote: "Teste grátis de 14 dias",
     mostPopular: "Mais popular",
-    price: {
-      locale: "pt-PT",
-      from: "A partir de",
-      perMonth: "/mês",
-      perYear: "/ano",
+    soonBadge: "em breve",
+    price: { locale: "pt-PT", from: "A partir de", perMonth: "/mês", perYear: "/ano", perLocation: " por local" },
+    free: {
+      name: "Grátis",
+      price: "0 €",
+      tagline: "1 menu, no idioma original",
+      features: [
+        "1 menu digital com código QR (PNG e SVG)",
+        "1 importação com IA por mês (PDF ou até 5 fotografias)",
+        "Só o idioma original",
+        "“Feito com MENUO” no fim",
+      ],
+      soon: [],
+      cta: "Começar grátis",
     },
     plans: {
       essential: {
-        tagline: "1 menu · 1 estabelecimento",
-        features: [
-          "1 menu digital",
-          "1 estabelecimento",
-          "22 idiomas, código QR, exportação em PDF",
-          "Os 14 alergénios da UE, em todos os idiomas",
-          "Importação do menu por fotografia ou PDF (IA)",
-        ],
-      },
-      business: {
+        name: "Essential",
         tagline: "Até 3 menus · 1 estabelecimento",
         features: [
           "Até 3 menus digitais",
-          "1 estabelecimento",
-          "22 idiomas, código QR, exportação em PDF",
+          "22 idiomas, com as suas correções",
           "Os 14 alergénios da UE, em todos os idiomas",
-          "Importação do menu por fotografia ou PDF (IA)",
+          "Fotografias dos pratos com IA e exportação em PDF",
+          "Sem a marca MENUO",
         ],
+        soon: [],
       },
-      hospitality: {
-        tagline: "Até 10 menus · 1 estabelecimento",
-        features: [
-          "Até 10 menus digitais",
-          "1 estabelecimento",
-          "22 idiomas, código QR, exportação em PDF",
-          "Os 14 alergénios da UE, em todos os idiomas",
-          "Importação do menu por fotografia ou PDF (IA)",
-        ],
+      service: {
+        name: "Service",
+        tagline: "Menus ilimitados · 1 estabelecimento",
+        features: ["Menus ilimitados", "Tudo o que o Essential inclui"],
+        soon: ["Glossário com os seus termos", "Chamar o empregado e pedir a conta", "Pedidos na mesa, ecrã da cozinha e 1 impressora", "Relatório de idiomas e pedido de avaliações"],
       },
-      "multi-location": {
-        tagline: "Até 5 estabelecimentos · até 5 menus cada",
-        features: [
-          "Até 5 estabelecimentos",
-          "Até 5 menus por estabelecimento",
-          "22 idiomas, código QR, exportação em PDF",
-          "Os 14 alergénios da UE, em todos os idiomas",
-          "Importação do menu por fotografia ou PDF (IA)",
-        ],
+      "hospitality-v2": {
+        name: "Hospitality",
+        tagline: "Hotéis e grandes espaços",
+        features: ["Menus ilimitados", "Tudo o que o Service inclui"],
+        soon: ["Estações e espaços (bar, esplanada, room service)", "Impressoras ilimitadas", "Revisão humana das traduções incluída"],
+      },
+      groups: {
+        name: "Grupos",
+        tagline: "A partir de 3 estabelecimentos",
+        features: ["Tudo o que o Service inclui, em cada local", "A partir de 3 estabelecimentos"],
+        soon: ["Gestão central de todos os locais", "Glossário partilhado pelo grupo"],
       },
     },
   },
   it: {
     monthly: "Mensile",
     annual: "Annuale",
-    annualNote: "2 mesi gratis",
+    annualNote: "20% di sconto",
     trialNote: "Prova gratuita di 14 giorni",
     mostPopular: "Il più scelto",
-    price: {
-      locale: "it-IT",
-      from: "Da",
-      perMonth: "/mese",
-      perYear: "/anno",
+    soonBadge: "in arrivo",
+    price: { locale: "it-IT", from: "Da", perMonth: "/mese", perYear: "/anno", perLocation: " per locale" },
+    free: {
+      name: "Gratuito",
+      price: "0 €",
+      tagline: "1 menu, nella lingua originale",
+      features: [
+        "1 menu digitale con codice QR (PNG e SVG)",
+        "1 importazione con IA al mese (PDF o fino a 5 foto)",
+        "Solo la lingua originale",
+        "«Fatto con MENUO» in fondo",
+      ],
+      soon: [],
+      cta: "Inizia gratis",
     },
     plans: {
       essential: {
-        tagline: "1 menu · 1 locale",
-        features: [
-          "1 menu digitale",
-          "1 locale",
-          "22 lingue, codice QR, esportazione PDF",
-          "I 14 allergeni UE, in ogni lingua",
-          "Importazione del menu da foto o PDF (IA)",
-        ],
-      },
-      business: {
+        name: "Essential",
         tagline: "Fino a 3 menu · 1 locale",
         features: [
           "Fino a 3 menu digitali",
-          "1 locale",
-          "22 lingue, codice QR, esportazione PDF",
-          "I 14 allergeni UE, in ogni lingua",
-          "Importazione del menu da foto o PDF (IA)",
+          "22 lingue, con le tue correzioni",
+          "Tutti i 14 allergeni UE, in ogni lingua",
+          "Foto dei piatti con IA ed esportazione in PDF",
+          "Senza il marchio MENUO",
         ],
+        soon: [],
       },
-      hospitality: {
-        tagline: "Fino a 10 menu · 1 locale",
-        features: [
-          "Fino a 10 menu digitali",
-          "1 locale",
-          "22 lingue, codice QR, esportazione PDF",
-          "I 14 allergeni UE, in ogni lingua",
-          "Importazione del menu da foto o PDF (IA)",
-        ],
+      service: {
+        name: "Service",
+        tagline: "Menu illimitati · 1 locale",
+        features: ["Menu illimitati", "Tutto ciò che include Essential"],
+        soon: ["Glossario con i tuoi termini", "Chiamare il cameriere e chiedere il conto", "Ordini al tavolo, schermo cucina e 1 stampante", "Report delle lingue e richiesta di recensioni"],
       },
-      "multi-location": {
-        tagline: "Fino a 5 locali · fino a 5 menu ciascuno",
-        features: [
-          "Fino a 5 locali",
-          "Fino a 5 menu per locale",
-          "22 lingue, codice QR, esportazione PDF",
-          "I 14 allergeni UE, in ogni lingua",
-          "Importazione del menu da foto o PDF (IA)",
-        ],
+      "hospitality-v2": {
+        name: "Hospitality",
+        tagline: "Hotel e grandi locali",
+        features: ["Menu illimitati", "Tutto ciò che include Service"],
+        soon: ["Postazioni e spazi (bar, terrazza, room service)", "Stampanti illimitate", "Revisione umana delle traduzioni inclusa"],
+      },
+      groups: {
+        name: "Gruppi",
+        tagline: "Da 3 locali",
+        features: ["Tutto ciò che include Service, per ogni locale", "Da 3 locali"],
+        soon: ["Gestione centrale di tutti i locali", "Glossario condiviso dal gruppo"],
       },
     },
   },
   de: {
     monthly: "Monatlich",
     annual: "Jährlich",
-    annualNote: "2 Monate gratis",
+    annualNote: "20 % Rabatt",
     trialNote: "14 Tage kostenlos testen",
     mostPopular: "Am beliebtesten",
-    price: {
-      locale: "de-DE",
-      from: "Ab",
-      perMonth: "/Monat",
-      perYear: "/Jahr",
+    soonBadge: "bald",
+    price: { locale: "de-DE", from: "Ab", perMonth: "/Monat", perYear: "/Jahr", perLocation: " pro Standort" },
+    free: {
+      name: "Kostenlos",
+      price: "0 €",
+      tagline: "1 Speisekarte, in der Originalsprache",
+      features: [
+        "1 digitale Speisekarte mit QR-Code (PNG und SVG)",
+        "1 KI-Import pro Monat (PDF oder bis zu 5 Fotos)",
+        "Nur die Originalsprache",
+        "„Erstellt mit MENUO“ am Ende",
+      ],
+      soon: [],
+      cta: "Kostenlos starten",
     },
     plans: {
       essential: {
-        tagline: "1 Speisekarte · 1 Betrieb",
-        features: [
-          "1 digitale Speisekarte",
-          "1 Betrieb",
-          "22 Sprachen, QR-Code, PDF-Export",
-          "Alle 14 EU-Allergene, in jeder Sprache",
-          "Speisekarten-Import per Foto oder PDF (KI)",
-        ],
-      },
-      business: {
+        name: "Essential",
         tagline: "Bis zu 3 Speisekarten · 1 Betrieb",
         features: [
           "Bis zu 3 digitale Speisekarten",
-          "1 Betrieb",
-          "22 Sprachen, QR-Code, PDF-Export",
+          "22 Sprachen, mit Ihren eigenen Korrekturen",
           "Alle 14 EU-Allergene, in jeder Sprache",
-          "Speisekarten-Import per Foto oder PDF (KI)",
+          "KI-Gerichtfotos und PDF-Export",
+          "Ohne MENUO-Branding",
         ],
+        soon: [],
       },
-      hospitality: {
-        tagline: "Bis zu 10 Speisekarten · 1 Betrieb",
-        features: [
-          "Bis zu 10 digitale Speisekarten",
-          "1 Betrieb",
-          "22 Sprachen, QR-Code, PDF-Export",
-          "Alle 14 EU-Allergene, in jeder Sprache",
-          "Speisekarten-Import per Foto oder PDF (KI)",
-        ],
+      service: {
+        name: "Service",
+        tagline: "Unbegrenzte Speisekarten · 1 Betrieb",
+        features: ["Unbegrenzte Speisekarten", "Alles aus Essential"],
+        soon: ["Glossar mit Ihren eigenen Begriffen", "Kellner rufen und die Rechnung anfordern", "Bestellung am Tisch, Küchendisplay und 1 Drucker", "Sprachbericht und Bewertungsanfragen"],
       },
-      "multi-location": {
-        tagline: "Bis zu 5 Betriebe · je bis zu 5 Speisekarten",
-        features: [
-          "Bis zu 5 Betriebe",
-          "Bis zu 5 Speisekarten pro Betrieb",
-          "22 Sprachen, QR-Code, PDF-Export",
-          "Alle 14 EU-Allergene, in jeder Sprache",
-          "Speisekarten-Import per Foto oder PDF (KI)",
-        ],
+      "hospitality-v2": {
+        name: "Hospitality",
+        tagline: "Hotels und große Betriebe",
+        features: ["Unbegrenzte Speisekarten", "Alles aus Service"],
+        soon: ["Stationen und Bereiche (Bar, Terrasse, Zimmerservice)", "Unbegrenzte Drucker", "Menschliche Prüfung der Übersetzungen inklusive"],
+      },
+      groups: {
+        name: "Gruppen",
+        tagline: "Ab 3 Betrieben",
+        features: ["Alles aus Service, für jeden Standort", "Ab 3 Betrieben"],
+        soon: ["Zentrale Verwaltung aller Standorte", "Gemeinsames Glossar der Gruppe"],
       },
     },
   },
   fr: {
     monthly: "Mensuel",
     annual: "Annuel",
-    annualNote: "2 mois offerts",
+    annualNote: "20 % de remise",
     trialNote: "Essai gratuit de 14 jours",
     mostPopular: "Le plus populaire",
-    price: {
-      locale: "fr-FR",
-      from: "À partir de",
-      perMonth: "/mois",
-      perYear: "/an",
+    soonBadge: "bientôt",
+    price: { locale: "fr-FR", from: "À partir de", perMonth: "/mois", perYear: "/an", perLocation: " par établissement" },
+    free: {
+      name: "Gratuit",
+      price: "0 €",
+      tagline: "1 menu, dans sa langue d’origine",
+      features: [
+        "1 menu numérique avec QR code (PNG et SVG)",
+        "1 import par IA par mois (PDF ou jusqu’à 5 photos)",
+        "Langue d’origine uniquement",
+        "« Fait avec MENUO » en bas de page",
+      ],
+      soon: [],
+      cta: "Commencer gratuitement",
     },
     plans: {
       essential: {
-        tagline: "1 menu · 1 établissement",
+        name: "Essential",
+        tagline: "Jusqu’à 3 menus · 1 établissement",
         features: [
-          "1 menu numérique",
-          "1 établissement",
-          "22 langues, code QR, export PDF",
-          "Les 14 allergènes UE, dans toutes les langues",
-          "Import de la carte par photo ou PDF (IA)",
+          "Jusqu’à 3 menus numériques",
+          "22 langues, avec vos propres corrections",
+          "Les 14 allergènes de l’UE, dans toutes les langues",
+          "Photos des plats par IA et export PDF",
+          "Sans la marque MENUO",
         ],
+        soon: [],
       },
-      business: {
-        tagline: "Jusqu'à 3 menus · 1 établissement",
-        features: [
-          "Jusqu'à 3 menus numériques",
-          "1 établissement",
-          "22 langues, code QR, export PDF",
-          "Les 14 allergènes UE, dans toutes les langues",
-          "Import de la carte par photo ou PDF (IA)",
-        ],
+      service: {
+        name: "Service",
+        tagline: "Menus illimités · 1 établissement",
+        features: ["Menus illimités", "Tout ce qu’inclut Essential"],
+        soon: ["Glossaire avec vos propres termes", "Appeler le serveur et demander l’addition", "Commande à table, écran cuisine et 1 imprimante", "Rapport des langues et demande d’avis"],
       },
-      hospitality: {
-        tagline: "Jusqu'à 10 menus · 1 établissement",
-        features: [
-          "Jusqu'à 10 menus numériques",
-          "1 établissement",
-          "22 langues, code QR, export PDF",
-          "Les 14 allergènes UE, dans toutes les langues",
-          "Import de la carte par photo ou PDF (IA)",
-        ],
+      "hospitality-v2": {
+        name: "Hospitality",
+        tagline: "Hôtels et grands établissements",
+        features: ["Menus illimités", "Tout ce qu’inclut Service"],
+        soon: ["Postes et espaces (bar, terrasse, room service)", "Imprimantes illimitées", "Relecture humaine des traductions incluse"],
       },
-      "multi-location": {
-        tagline: "Jusqu'à 5 établissements · jusqu'à 5 menus chacun",
-        features: [
-          "Jusqu'à 5 établissements",
-          "Jusqu'à 5 menus par établissement",
-          "22 langues, code QR, export PDF",
-          "Les 14 allergènes UE, dans toutes les langues",
-          "Import de la carte par photo ou PDF (IA)",
-        ],
+      groups: {
+        name: "Groupes",
+        tagline: "À partir de 3 établissements",
+        features: ["Tout ce qu’inclut Service, pour chaque établissement", "À partir de 3 établissements"],
+        soon: ["Gestion centralisée de tous les établissements", "Glossaire partagé par le groupe"],
       },
     },
   },

@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import { PlanKey, BillingInterval } from "@/lib/plans";
+import type { PlanKey, BillingInterval, SellablePlanKey } from "@/lib/plans";
 
 let client: Stripe | null = null;
 
@@ -14,21 +14,50 @@ export function hasStripeConfigured(): boolean {
   return Boolean(process.env.STRIPE_SECRET_KEY);
 }
 
-const PRICE_ENV_VAR: Record<BillingInterval, Record<PlanKey, string>> = {
+// 2027 plans: new Stripe prices (annual = 20% off). The pre-2027 prices
+// (STRIPE_PRICE_ESSENTIAL, _BUSINESS, _HOSPITALITY, _MULTI_LOCATION and
+// their _ANNUAL) stay in Stripe for the customers on them; they're only read
+// to recognise those subscriptions.
+const PRICE_ENV_VAR: Record<BillingInterval, Record<SellablePlanKey, string>> = {
   monthly: {
-    essential: "STRIPE_PRICE_ESSENTIAL",
-    business: "STRIPE_PRICE_BUSINESS",
-    hospitality: "STRIPE_PRICE_HOSPITALITY",
-    "multi-location": "STRIPE_PRICE_MULTI_LOCATION",
+    essential: "STRIPE_PRICE_V2_ESSENTIAL",
+    service: "STRIPE_PRICE_V2_SERVICE",
+    "hospitality-v2": "STRIPE_PRICE_V2_HOSPITALITY",
+    groups: "STRIPE_PRICE_V2_GROUPS",
   },
   annual: {
-    essential: "STRIPE_PRICE_ESSENTIAL_ANNUAL",
-    business: "STRIPE_PRICE_BUSINESS_ANNUAL",
-    hospitality: "STRIPE_PRICE_HOSPITALITY_ANNUAL",
-    "multi-location": "STRIPE_PRICE_MULTI_LOCATION_ANNUAL",
+    essential: "STRIPE_PRICE_V2_ESSENTIAL_ANNUAL",
+    service: "STRIPE_PRICE_V2_SERVICE_ANNUAL",
+    "hospitality-v2": "STRIPE_PRICE_V2_HOSPITALITY_ANNUAL",
+    groups: "STRIPE_PRICE_V2_GROUPS_ANNUAL",
   },
 };
 
-export function getStripePriceId(plan: PlanKey, interval: BillingInterval): string | null {
+const LEGACY_PRICE_ENV_VAR: Record<string, { plan: PlanKey; interval: BillingInterval }> = {
+  STRIPE_PRICE_ESSENTIAL: { plan: "essential", interval: "monthly" },
+  STRIPE_PRICE_ESSENTIAL_ANNUAL: { plan: "essential", interval: "annual" },
+  STRIPE_PRICE_BUSINESS: { plan: "business", interval: "monthly" },
+  STRIPE_PRICE_BUSINESS_ANNUAL: { plan: "business", interval: "annual" },
+  STRIPE_PRICE_HOSPITALITY: { plan: "hospitality", interval: "monthly" },
+  STRIPE_PRICE_HOSPITALITY_ANNUAL: { plan: "hospitality", interval: "annual" },
+  STRIPE_PRICE_MULTI_LOCATION: { plan: "multi-location", interval: "monthly" },
+  STRIPE_PRICE_MULTI_LOCATION_ANNUAL: { plan: "multi-location", interval: "annual" },
+};
+
+export function getStripePriceId(plan: SellablePlanKey, interval: BillingInterval): string | null {
   return process.env[PRICE_ENV_VAR[interval][plan]] || null;
+}
+
+/** Which plan a Stripe price belongs to (new or pre-2027), e.g. after a
+ * scheduled downgrade switches the subscription's price. */
+export function planForStripePrice(priceId: string): { plan: PlanKey; interval: BillingInterval } | null {
+  for (const interval of ["monthly", "annual"] as const) {
+    for (const [plan, env] of Object.entries(PRICE_ENV_VAR[interval]) as [SellablePlanKey, string][]) {
+      if (process.env[env] && process.env[env] === priceId) return { plan, interval };
+    }
+  }
+  for (const [env, v] of Object.entries(LEGACY_PRICE_ENV_VAR)) {
+    if (process.env[env] && process.env[env] === priceId) return v;
+  }
+  return null;
 }

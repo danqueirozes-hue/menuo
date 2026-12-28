@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { planForUser, planLimitBody } from "@/lib/entitlements";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId, requireMenuIdOwnership } from "@/lib/session";
 import { isValidLanguage } from "@/lib/languages";
@@ -17,6 +18,11 @@ export async function GET(req: Request) {
 
   const owned = await requireMenuIdOwnership(menuId, userId);
   if (!owned) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+  const plan = await planForUser(userId);
+  if (!plan.entitlements.pdf_export) {
+    return NextResponse.json(await planLimitBody("pdf_export", "PDF export isn't included in your plan.", plan.code), { status: 403 });
+  }
 
   const menu = await prisma.menu.findUnique({ where: { id: menuId }, select: { slug: true, isPublished: true } });
   if (!menu) return NextResponse.json({ error: "Not found" }, { status: 404 });

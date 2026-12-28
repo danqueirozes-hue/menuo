@@ -7,6 +7,8 @@ import { getDashboardContent } from "@/lib/dashboard-content";
 import { getMenuSteps } from "@/lib/menu-steps";
 import { MenuStepsBar } from "@/components/dashboard/MenuSteps";
 import { TranslateStep } from "@/components/dashboard/TranslateStep";
+import { PlanLock } from "@/components/dashboard/PlanLock";
+import { minimumPlanName, planForUser, UPGRADE_HREF } from "@/lib/entitlements";
 
 /** Onboarding step 3: translate the menu into 22 languages (before payment). */
 export default async function TranslateStepPage({
@@ -23,8 +25,10 @@ export default async function TranslateStepPage({
 
   const dict = getDashboardContent(menu.defaultLanguage);
   const t = dict.translateStep;
-  const steps = await getMenuSteps(menu);
+  const [steps, plan] = await Promise.all([getMenuSteps(menu), planForUser(session.user.id)]);
+  const lockedPlan = plan.entitlements.translation ? null : await minimumPlanName("translation");
   const started =
+    !lockedPlan &&
     steps.pendingTranslations > 0 &&
     (await prisma.itemTranslation.count({ where: { menuItem: { section: { menuId } } } })) > 0;
 
@@ -34,7 +38,14 @@ export default async function TranslateStepPage({
       <h1 className="font-display text-3xl text-ink">{t.title}</h1>
       <p className="mt-2 text-ink-soft">{t.intro.replace("{name}", menu.name)}</p>
       <div className="mt-8">
-        {steps.itemCount === 0 ? (
+        {lockedPlan ? (
+          <PlanLock
+            title={dict.plan.lockedTitle.replace("{plan}", lockedPlan)}
+            body={dict.plan.translationLocked}
+            cta={dict.plan.upgrade}
+            href={UPGRADE_HREF}
+          />
+        ) : steps.itemCount === 0 ? (
           <div className="rounded-2xl border border-dashed border-border p-6">
             <p className="text-sm text-ink-soft">{t.empty}</p>
             <Link
