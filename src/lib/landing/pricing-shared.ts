@@ -64,8 +64,8 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
       service: {
         name: "Service",
         tagline: "Unlimited menus · 1 establishment",
-        features: ["Unlimited menus", "Everything in Essential"],
-        soon: ["Glossary for your own terms", "Call the waiter and ask for the bill", "Table ordering, kitchen display and 1 printer", "Language report and review requests"],
+        features: ["Unlimited menus", "Everything in Essential", "Glossary for your own terms", "Call the waiter and ask for the bill"],
+        soon: ["Table ordering, kitchen display and 1 printer", "Language report and review requests"],
       },
       "hospitality-v2": {
         name: "Hospitality",
@@ -76,8 +76,8 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
       groups: {
         name: "Groups",
         tagline: "From 3 establishments",
-        features: ["Everything in Service, for each location", "From 3 establishments"],
-        soon: ["Central management for all locations", "Glossary shared by the group"],
+        features: ["Everything in Service, for each location", "From 3 establishments", "Glossary shared by the group"],
+        soon: ["Central management for all locations"],
       },
     },
   },
@@ -119,8 +119,8 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
       service: {
         name: "Service",
         tagline: "Cartas ilimitadas · 1 establecimiento",
-        features: ["Cartas ilimitadas", "Todo lo de Essential"],
-        soon: ["Glosario con tus propios términos", "Llamar al camarero y pedir la cuenta", "Pedidos en mesa, pantalla de cocina y 1 impresora", "Informe de idiomas y petición de reseñas"],
+        features: ["Cartas ilimitadas", "Todo lo de Essential", "Glosario con tus propios términos", "Llamar al camarero y pedir la cuenta"],
+        soon: ["Pedidos en mesa, pantalla de cocina y 1 impresora", "Informe de idiomas y petición de reseñas"],
       },
       "hospitality-v2": {
         name: "Hospitality",
@@ -131,8 +131,8 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
       groups: {
         name: "Grupos",
         tagline: "Desde 3 establecimientos",
-        features: ["Todo lo de Service, en cada local", "Desde 3 establecimientos"],
-        soon: ["Gestión central de todos los locales", "Glosario compartido por el grupo"],
+        features: ["Todo lo de Service, en cada local", "Desde 3 establecimientos", "Glosario compartido por el grupo"],
+        soon: ["Gestión central de todos los locales"],
       },
     },
   },
@@ -174,8 +174,8 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
       service: {
         name: "Service",
         tagline: "Menus ilimitados · 1 estabelecimento",
-        features: ["Menus ilimitados", "Tudo o que o Essential inclui"],
-        soon: ["Glossário com os seus termos", "Chamar o empregado e pedir a conta", "Pedidos na mesa, ecrã da cozinha e 1 impressora", "Relatório de idiomas e pedido de avaliações"],
+        features: ["Menus ilimitados", "Tudo o que o Essential inclui", "Glossário com os seus termos", "Chamar o empregado e pedir a conta"],
+        soon: ["Pedidos na mesa, ecrã da cozinha e 1 impressora", "Relatório de idiomas e pedido de avaliações"],
       },
       "hospitality-v2": {
         name: "Hospitality",
@@ -186,8 +186,8 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
       groups: {
         name: "Grupos",
         tagline: "A partir de 3 estabelecimentos",
-        features: ["Tudo o que o Service inclui, em cada local", "A partir de 3 estabelecimentos"],
-        soon: ["Gestão central de todos os locais", "Glossário partilhado pelo grupo"],
+        features: ["Tudo o que o Service inclui, em cada local", "A partir de 3 estabelecimentos", "Glossário partilhado pelo grupo"],
+        soon: ["Gestão central de todos os locais"],
       },
     },
   },
@@ -229,8 +229,8 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
       service: {
         name: "Service",
         tagline: "Menu illimitati · 1 locale",
-        features: ["Menu illimitati", "Tutto ciò che include Essential"],
-        soon: ["Glossario con i tuoi termini", "Chiamare il cameriere e chiedere il conto", "Ordini al tavolo, schermo cucina e 1 stampante", "Report delle lingue e richiesta di recensioni"],
+        features: ["Menu illimitati", "Tutto ciò che include Essential", "Glossario con i tuoi termini", "Chiamare il cameriere e chiedere il conto"],
+        soon: ["Ordini al tavolo, schermo cucina e 1 stampante", "Report delle lingue e richiesta di recensioni"],
       },
       "hospitality-v2": {
         name: "Hospitality",
@@ -241,8 +241,8 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
       groups: {
         name: "Gruppi",
         tagline: "Da 3 locali",
-        features: ["Tutto ciò che include Service, per ogni locale", "Da 3 locali"],
-        soon: ["Gestione centrale di tutti i locali", "Glossario condiviso dal gruppo"],
+        features: ["Tutto ciò che include Service, per ogni locale", "Da 3 locali", "Glossario condiviso dal gruppo"],
+        soon: ["Gestione centrale di tutti i locali"],
       },
     },
   },
@@ -284,8 +284,8 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
       service: {
         name: "Service",
         tagline: "Unbegrenzte Speisekarten · 1 Betrieb",
-        features: ["Unbegrenzte Speisekarten", "Alles aus Essential"],
-        soon: ["Glossar mit Ihren eigenen Begriffen", "Kellner rufen und die Rechnung anfordern", "Bestellung am Tisch, Küchendisplay und 1 Drucker", "Sprachbericht und Bewertungsanfragen"],
+        features: ["Unbegrenzte Speisekarten", "Alles aus Essential", "Glossar mit Ihren eigenen Begriffen", "Kellner rufen und die Rechnung anfordern"],
+        soon: ["Bestellung am Tisch, Küchendisplay und 1 Drucker", "Sprachbericht und Bewertungsanfragen"],
       },
       "hospitality-v2": {
         name: "Hospitality",
@@ -296,8 +296,8 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
       groups: {
         name: "Gruppen",
         tagline: "Ab 3 Betrieben",
-        features: ["Alles aus Service, für jeden Standort", "Ab 3 Betrieben"],
-        soon: ["Zentrale Verwaltung aller Standorte", "Gemeinsames Glossar der Gruppe"],
+        features: ["Alles aus Service, für jeden Standort", "Ab 3 Betrieben", "Gemeinsames Glossar der Gruppe"],
+        soon: ["Zentrale Verwaltung aller Standorte"],
       },
     },
   },
@@ -339,8 +339,8 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
       service: {
         name: "Service",
         tagline: "Menus illimités · 1 établissement",
-        features: ["Menus illimités", "Tout ce qu’inclut Essential"],
-        soon: ["Glossaire avec vos propres termes", "Appeler le serveur et demander l’addition", "Commande à table, écran cuisine et 1 imprimante", "Rapport des langues et demande d’avis"],
+        features: ["Menus illimités", "Tout ce qu’inclut Essential", "Glossaire avec vos propres termes", "Appeler le serveur et demander l’addition"],
+        soon: ["Commande à table, écran cuisine et 1 imprimante", "Rapport des langues et demande d’avis"],
       },
       "hospitality-v2": {
         name: "Hospitality",
@@ -351,8 +351,8 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
       groups: {
         name: "Groupes",
         tagline: "À partir de 3 établissements",
-        features: ["Tout ce qu’inclut Service, pour chaque établissement", "À partir de 3 établissements"],
-        soon: ["Gestion centralisée de tous les établissements", "Glossaire partagé par le groupe"],
+        features: ["Tout ce qu’inclut Service, pour chaque établissement", "À partir de 3 établissements", "Glossaire partagé par le groupe"],
+        soon: ["Gestion centralisée de tous les établissements"],
       },
     },
   },

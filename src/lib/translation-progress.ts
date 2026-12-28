@@ -2,8 +2,11 @@ import { prisma } from "@/lib/prisma";
 import { LANGUAGES } from "@/lib/languages";
 import { translateMany } from "@/lib/translate";
 import { mapWithConcurrency } from "@/lib/concurrency";
+import { glossaryForRestaurant, restoreHtml, routeText } from "@/lib/glossary";
 
 type MenuWithContent = {
+  /** Needed for the glossary; without it the batch runs without one. */
+  restaurantId?: string;
   defaultLanguage: string;
   sections: {
     id: string;
@@ -189,9 +192,13 @@ export async function runTranslationBatch(
   const tasks = await findPendingBatch(menu, TRANSLATE_BATCH_SIZE);
   const sourceLang = menu.defaultLanguage;
   const primaryText = (t: Task) => (t.kind === "section" ? t.text : t.kind === "variant" ? t.label : t.name);
+  const glossary = tasks.length && menu.restaurantId ? await glossaryForRestaurant(menu.restaurantId) : [];
+  // Texts with a glossary term never use (nor feed) the shared memory: their
+  // translation depends on this restaurant's glossary.
+  const keyFor = (text: string) => (routeText(text, sourceLang, glossary).kind === "plain" ? memoryKey(text) : null);
 
   const lookups = tasks.flatMap((t) => {
-    const key = memoryKey(primaryText(t));
+    const key = keyFor(primaryText(t));
     return key ? [{ key, lang: t.lang }] : [];
   });
   const memoryRows = lookups.length
@@ -218,22 +225,32 @@ export async function runTranslationBatch(
   await mapWithConcurrency([...byLang.entries()], TRANSLATE_CONCURRENCY, async ([lang, group]) => {
     // Primary text (name/label) from the memory when possible; everything
     // else goes into one list for the provider.
+    // Plain texts and glossary texts (HTML with no-translate spans) go in
+    // separate lists; a text that is exactly a glossary term is resolved here.
     const toSend: string[] = [];
-    const slot = (text: string) => (toSend.push(text), toSend.length - 1);
+    const toSendHtml: string[] = [];
+    type Slot = { done: string } | { plain: number } | { html: number };
+    const slot = (text: string): Slot => {
+      const r = routeText(text, lang, glossary);
+      if (r.kind === "done") return { done: r.text };
+      if (r.kind === "html") return (toSendHtml.push(r.html), { html: toSendHtml.length - 1 });
+      return (toSend.push(text), { plain: toSend.length - 1 });
+    };
     const plan = group.map((task) => {
-      const key = memoryKey(primaryText(task));
+      const key = keyFor(primaryText(task));
       const hit = key ? memory.get(`${lang}\u0000${key}`) : undefined;
       if (hit) hitIds.add(hit.id);
       return {
         task,
         key,
         memoText: hit ? hit.text : null,
-        index: hit ? -1 : slot(primaryText(task)),
+        primary: hit ? null : slot(primaryText(task)),
         description: task.kind === "item" && task.description.trim() ? slot(task.description) : null,
       };
     });
 
     let out: string[] = [];
+    let outHtml: string[] = [];
     let provider: string | null = null;
     if (toSend.length) {
       await sleep(TRANSLATE_PACING_MS);
@@ -244,9 +261,21 @@ export async function runTranslationBatch(
       out = result.texts;
       provider = result.provider ?? null;
     }
+    if (toSendHtml.length) {
+      await sleep(TRANSLATE_PACING_MS);
+      const result = await translateMany(toSendHtml, lang, sourceLang, { html: true });
+      if (!result.translated) return;
+      outHtml = result.texts.map(restoreHtml);
+    }
+    const read = (s: Slot | null, fallback: string): string => {
+      if (!s) return fallback;
+      if ("done" in s) return s.done;
+      if ("html" in s) return outHtml[s.html] || fallback;
+      return out[s.plain] ?? fallback;
+    };
 
     for (const p of plan) {
-      const text = p.memoText ?? out[p.index] ?? primaryText(p.task);
+      const text = p.memoText ?? read(p.primary, primaryText(p.task));
       if (p.key && p.memoText === null) {
         learned.set(`${lang}\u0000${p.key}`, { sourceLang, targetLang: lang, sourceText: p.key, text, provider });
       }
@@ -256,7 +285,7 @@ export async function runTranslationBatch(
         menuItemId: p.task.itemId,
         language: lang,
         name: text,
-        description: p.description === null ? p.task.description : (out[p.description] ?? p.task.description),
+        description: read(p.description, p.task.description),
       });
     }
   });

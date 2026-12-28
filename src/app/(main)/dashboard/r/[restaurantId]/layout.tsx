@@ -12,6 +12,7 @@ import { Logo } from "@/components/ui/Logo";
 import { EstablishmentSwitcher } from "@/components/dashboard/EstablishmentSwitcher";
 import { MobileNav } from "@/components/dashboard/MobileNav";
 import { DashboardDict, getDashboardContent } from "@/lib/dashboard-content";
+import { OpsDict, getOpsContent } from "@/lib/dashboard-ops-content";
 
 function SidebarNav({
   current,
@@ -20,6 +21,7 @@ function SidebarNav({
   active,
   planName,
   dict,
+  opsNav,
   accountLabel,
 }: {
   current: { id: string; name: string };
@@ -28,6 +30,7 @@ function SidebarNav({
   active: boolean;
   planName: string | null;
   dict: DashboardDict["nav"];
+  opsNav: OpsDict["nav"];
   accountLabel: string;
 }) {
   return (
@@ -65,6 +68,22 @@ function SidebarNav({
         >
           {dict.settings}
         </Link>
+        {(
+          [
+            ["glossary", opsNav.glossary],
+            ["tables", opsNav.tables],
+            ["calls", opsNav.calls],
+          ] as const
+        ).map(([path, label]) => (
+          <Link
+            key={path}
+            href={`/dashboard/r/${current.id}/${path}`}
+            prefetch={false}
+            className="rounded-md px-3 py-2 text-ink hover:bg-paper hover:text-amber"
+          >
+            {label}
+          </Link>
+        ))}
         <Link
           href="/dashboard/billing"
           prefetch={false}
@@ -129,6 +148,7 @@ export default async function EstablishmentLayout({
     active,
     planName: plan?.name ?? null,
     dict,
+    opsNav: getOpsContent(current.menus[0]?.defaultLanguage).nav,
     accountLabel: content.account.navLabel,
   };
 

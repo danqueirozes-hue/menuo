@@ -40,14 +40,14 @@ export default async function TranslationsPage({
         select: {
           id: true,
           name: true,
-          translations: { where: { language: lang }, select: { name: true } },
+          translations: { where: { language: lang }, select: { name: true, source: true, outdated: true } },
           items: {
             orderBy: { position: "asc" },
             select: {
               id: true,
               name: true,
               description: true,
-              translations: { where: { language: lang }, select: { name: true, description: true } },
+              translations: { where: { language: lang }, select: { name: true, description: true, source: true, outdated: true } },
             },
           },
         },
@@ -71,6 +71,15 @@ export default async function TranslationsPage({
       </Link>
       <h1 className="font-display mt-4 text-3xl text-ink">{dict.title}</h1>
       <p className="mt-2 text-ink-soft">{dict.intro}</p>
+      {plan.entitlements.glossary && (
+        <Link
+          href={`/dashboard/r/${restaurantId}/glossary`}
+          prefetch={false}
+          className="mt-2 inline-block text-sm font-medium text-amber hover:underline"
+        >
+          {dict.glossaryLink} →
+        </Link>
+      )}
       {!lockedPlan && !plan.entitlements.publish_translations && (
         <FreeTranslationNotice
           text={dashboard.plan.freeNotTranslated.replace(
@@ -101,12 +110,16 @@ export default async function TranslationsPage({
           id: s.id,
           name: s.name,
           translated: s.translations[0]?.name ?? "",
+          manual: s.translations[0]?.source === "manual",
+          outdated: s.translations[0]?.outdated ?? false,
           items: s.items.map((i) => ({
             id: i.id,
             name: i.name,
             description: i.description ?? "",
             tName: i.translations[0]?.name ?? "",
             tDescription: i.translations[0]?.description ?? "",
+            manual: i.translations[0]?.source === "manual",
+            outdated: i.translations[0]?.outdated ?? false,
           })),
         }))}
         dict={dict}

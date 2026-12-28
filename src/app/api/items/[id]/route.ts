@@ -68,7 +68,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   const item = await prisma.$transaction(async (tx) => {
     if (contentChanged) {
-      await tx.itemTranslation.deleteMany({ where: { menuItemId: id } });
+      // Machine translations are redone; the owner's own edits stay, marked
+      // as outdated so the translations screen asks for a review (E3).
+      await tx.itemTranslation.deleteMany({ where: { menuItemId: id, source: { not: "manual" } } });
+      await tx.itemTranslation.updateMany({ where: { menuItemId: id, source: "manual" }, data: { outdated: true } });
     }
     // Variants have no stable identity across edits from the client, so a
     // save always replaces the full set — simpler than diffing, and it

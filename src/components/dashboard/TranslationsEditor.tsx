@@ -4,8 +4,23 @@ import { useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import type { DashboardDict } from "@/lib/dashboard-content";
 
-type ItemRow = { id: string; name: string; description: string; tName: string; tDescription: string };
-type SectionRow = { id: string; name: string; translated: string; items: ItemRow[] };
+type Flags = { manual: boolean; outdated: boolean };
+type ItemRow = { id: string; name: string; description: string; tName: string; tDescription: string } & Flags;
+type SectionRow = { id: string; name: string; translated: string; items: ItemRow[] } & Flags;
+
+function Badges({ row, dict }: { row: Flags; dict: DashboardDict["translations"] }) {
+  if (!row.manual && !row.outdated) return null;
+  return (
+    <span className="ml-2 inline-flex flex-wrap gap-1 align-middle normal-case tracking-normal">
+      {row.outdated && (
+        <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-700">{dict.outdatedBadge}</span>
+      )}
+      {row.manual && !row.outdated && (
+        <span className="rounded-full bg-green/10 px-2 py-0.5 text-[11px] font-medium text-green">{dict.manualBadge}</span>
+      )}
+    </span>
+  );
+}
 
 const input =
   "w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-ink focus:border-amber focus:outline-none";
@@ -109,6 +124,7 @@ export function TranslationsEditor({
               <section key={s.id} className="rounded-2xl border border-border bg-paper p-5">
                 <p className="text-xs uppercase tracking-wide text-ink-soft">
                   {dict.original}: <span className="normal-case text-ink">{s.name}</span>
+                  <Badges row={s} dict={dict} />
                 </p>
                 <input
                   value={s.translated}
@@ -119,7 +135,10 @@ export function TranslationsEditor({
                 <div className="mt-5 space-y-5">
                   {s.items.map((i) => (
                     <div key={i.id} className="border-t border-border pt-4">
-                      <p className="font-medium text-ink">{i.name}</p>
+                      <p className="font-medium text-ink">
+                        {i.name}
+                        <Badges row={i} dict={dict} />
+                      </p>
                       {i.description && <p className="mt-0.5 text-xs text-ink-soft">{i.description}</p>}
                       <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_2fr]">
                         <label className="block">

@@ -12,6 +12,7 @@ import { madeWithParts, menuString } from "@/lib/menu-strings";
 import { FilterSheet, FilterTrigger } from "@/components/menu/DietaryFilter";
 import { LanguageSwitch } from "@/components/menu/LanguageSwitch";
 import { SectionNav } from "@/components/menu/SectionNav";
+import { StaffCallBar } from "@/components/menu/StaffCallBar";
 
 type ItemTranslation = { language: string; name: string; description: string | null };
 type SectionTranslation = { language: string; name: string };
@@ -111,12 +112,15 @@ export function MenuView({
   lang,
   print = false,
   features = FULL_FEATURES,
+  table = null,
 }: {
   restaurant: Restaurant;
   lang: string;
   print?: boolean;
   /** What the owner's plan shows guests (Free: one language, no allergens, MENUO branding). */
   features?: MenuFeatures;
+  /** Guest scanned a table QR (E4): shows the call buttons. */
+  table?: { token: string; label: string } | null;
 }) {
   const language = getLanguage(lang);
   const location = [restaurant.city, restaurant.country].filter(Boolean).join(", ");
@@ -198,7 +202,7 @@ export function MenuView({
   }, [lightbox]);
 
   return (
-    <div dir={language.rtl ? "rtl" : "ltr"} className="min-h-screen bg-paper pb-24">
+    <div dir={language.rtl ? "rtl" : "ltr"} className={`min-h-screen bg-paper ${table && !print ? "pb-40" : "pb-24"}`}>
       <header className="relative flex flex-col items-center bg-navy px-6 py-14 text-center text-paper">
         {print && (
           <span
@@ -420,6 +424,8 @@ export function MenuView({
           onClose={closeFilter}
         />
       )}
+
+      {table && !print && <StaffCallBar token={table.token} tableLabel={table.label} lang={lang} />}
 
       {lightbox && (
         <div

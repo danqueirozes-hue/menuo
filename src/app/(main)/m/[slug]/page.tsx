@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
+import { TABLE_COOKIE } from "@/lib/tables";
 import { prisma } from "@/lib/prisma";
 import { isValidLanguage } from "@/lib/languages";
 import { LanguagePicker } from "@/components/menu/LanguagePicker";
@@ -81,6 +83,17 @@ export default async function PublicMenuPage({
     );
   }
 
+  // Table QR (E4): /t/<token> leaves the table in a cookie; the buttons show
+  // only for an active table of this restaurant on a plan with call_staff.
+  const tableToken = ent.call_staff && !print ? (await cookies()).get(TABLE_COOKIE)?.value : undefined;
+  const diningTable = tableToken
+    ? await prisma.diningTable.findUnique({ where: { qrToken: tableToken }, select: { label: true, active: true, restaurantId: true } })
+    : null;
+  const table =
+    tableToken && diningTable?.active && diningTable.restaurantId === menu.restaurantId
+      ? { token: tableToken, label: diningTable.label }
+      : null;
+
   const restaurant = {
     name: menu.restaurant.name,
     logoUrl: menu.restaurant.logoUrl,
@@ -97,7 +110,7 @@ export default async function PublicMenuPage({
   return (
     <>
       {nonLatinFontLink}
-      <MenuView restaurant={restaurant} lang={lang} print={print === "1"} features={features} />
+      <MenuView restaurant={restaurant} lang={lang} print={print === "1"} features={features} table={table} />
     </>
   );
 }

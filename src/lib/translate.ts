@@ -69,7 +69,8 @@ async function translateWithAzure(
   targetLang: string,
   sourceLang: string | undefined,
   apiKeys: string[],
-  region: string | undefined
+  region: string | undefined,
+  html = false
 ): Promise<string[]> {
   const to = AZURE_LANG_OVERRIDES[targetLang] ?? targetLang;
   const from = sourceLang && !sameBase(sourceLang, targetLang) ? `&from=${AZURE_SOURCE_OVERRIDES[sourceLang] ?? sourceLang}` : "";
@@ -80,7 +81,7 @@ async function translateWithAzure(
   // translation.
   for (const apiKey of apiKeys) {
     const res = await fetchWithRetry(
-      `https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&to=${to}${from}`,
+      `https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&to=${to}${from}${html ? "&textType=html" : ""}`,
       {
         method: "POST",
         headers: {
@@ -110,7 +111,8 @@ async function translateWithDeepL(
   texts: string[],
   targetLang: string,
   sourceLang: string | undefined,
-  apiKey: string
+  apiKey: string,
+  html = false
 ): Promise<string[]> {
   const endpoint = apiKey.endsWith(":fx")
     ? "https://api-free.deepl.com/v2/translate"
@@ -121,6 +123,7 @@ async function translateWithDeepL(
   });
   // DeepL source codes are base languages only ("PT", not "PT-BR").
   if (sourceLang && !sameBase(sourceLang, targetLang)) body.set("source_lang", sourceLang.split("-")[0].toUpperCase());
+  if (html) body.set("tag_handling", "html");
   for (const t of texts) body.append("text", t);
 
   const res = await fetchWithRetry(endpoint, {
@@ -150,7 +153,8 @@ async function translateWithGoogle(
   texts: string[],
   targetLang: string,
   sourceLang: string | undefined,
-  apiKey: string
+  apiKey: string,
+  html = false
 ): Promise<string[]> {
   const res = await fetchWithRetry(
     `https://translation.googleapis.com/language/translate/v2?key=${apiKey}`,
@@ -161,7 +165,7 @@ async function translateWithGoogle(
         q: texts,
         target: GOOGLE_LANG_OVERRIDES[targetLang] ?? targetLang,
         ...(sourceLang && !sameBase(sourceLang, targetLang) ? { source: sourceLang.split("-")[0] } : {}),
-        format: "text",
+        format: html ? "html" : "text",
       }),
     }
   );
@@ -184,7 +188,8 @@ type Provider = {
    * kept below them for margin). */
   maxTexts: number;
   maxChars: number;
-  run: (texts: string[], targetLang: string, sourceLang: string | undefined) => Promise<string[]>;
+  /** html: texts are HTML; spans marked translate="no" stay as they are (glossary). */
+  run: (texts: string[], targetLang: string, sourceLang: string | undefined, html?: boolean) => Promise<string[]>;
 };
 
 /** Which provider tries each target language first, so the three free
@@ -212,7 +217,7 @@ function configuredProviders(): Provider[] {
       name: "Azure",
       maxTexts: 100,
       maxChars: 40_000,
-      run: (texts, lang, src) => translateWithAzure(texts, lang, src, azureKeys, region),
+      run: (texts, lang, src, html) => translateWithAzure(texts, lang, src, azureKeys, region, html),
     });
   }
 
@@ -222,7 +227,7 @@ function configuredProviders(): Provider[] {
       name: "DeepL",
       maxTexts: 50,
       maxChars: 40_000,
-      run: (texts, lang, src) => translateWithDeepL(texts, lang, src, deeplKey),
+      run: (texts, lang, src, html) => translateWithDeepL(texts, lang, src, deeplKey, html),
     });
   }
 
@@ -232,7 +237,7 @@ function configuredProviders(): Provider[] {
       name: "Google",
       maxTexts: 100,
       maxChars: 25_000,
-      run: (texts, lang, src) => translateWithGoogle(texts, lang, src, googleKey),
+      run: (texts, lang, src, html) => translateWithGoogle(texts, lang, src, googleKey, html),
     });
   }
 
@@ -273,7 +278,8 @@ export type TranslateManyResult = { texts: string[]; translated: boolean; provid
 export async function translateMany(
   texts: string[],
   targetLang: string,
-  sourceLang?: string
+  sourceLang?: string,
+  options: { html?: boolean } = {}
 ): Promise<TranslateManyResult> {
   const indexes = texts.map((t, i) => (t.trim() ? i : -1)).filter((i) => i >= 0);
   if (!indexes.length) return { texts, translated: false };
@@ -283,7 +289,7 @@ export async function translateMany(
     try {
       const out: string[] = [];
       for (const part of chunk(toSend, provider.maxTexts, provider.maxChars)) {
-        out.push(...(await provider.run(part, targetLang, sourceLang)));
+        out.push(...(await provider.run(part, targetLang, sourceLang, options.html)));
       }
       const result = [...texts];
       indexes.forEach((i, k) => (result[i] = out[k]));

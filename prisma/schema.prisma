@@ -83,19 +83,21 @@ model Subscription {
 }
 
 model Restaurant {
-  id          String   @id @default(cuid())
+  id          String         @id @default(cuid())
   name        String
   ownerId     String
-  owner       User     @relation(fields: [ownerId], references: [id])
+  owner       User           @relation(fields: [ownerId], references: [id])
   logoUrl     String?
   address     String?
   city        String?
   country     String?
-  currency    String   @default("EUR")
-  accentColor String   @default("#FFB020")
+  currency    String         @default("EUR")
+  accentColor String         @default("#FFB020")
   menus       Menu[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  tables      DiningTable[]
+  glossary    GlossaryTerm[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
 }
 
 model Menu {
@@ -186,6 +188,10 @@ model MenuItemVariantTranslation {
   variant   MenuItemVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
   language  String
   label     String
+  /// "ai" or "manual" (E3): manual edits are never replaced by machine translation.
+  source    String          @default("ai")
+  /// The original changed after a manual edit: the owner should review it.
+  outdated  Boolean         @default(false)
 
   @@unique([variantId, language])
 }
@@ -196,6 +202,8 @@ model SectionTranslation {
   section   MenuSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
   language  String
   name      String
+  source    String      @default("ai")
+  outdated  Boolean     @default(false)
 
   @@unique([sectionId, language])
 }
@@ -207,6 +215,8 @@ model ItemTranslation {
   language    String
   name        String
   description String?
+  source      String   @default("ai")
+  outdated    Boolean  @default(false)
 
   @@unique([menuItemId, language])
 }
@@ -438,4 +448,54 @@ model UsageCounter {
   count  Int    @default(0)
 
   @@unique([userId, key, period])
+}
+
+// E3: terms the owner never wants translated ("keep") or always translated
+// the same way ("fixed", one text per language). restaurantId null = the
+// whole account (Grupos: shared by every location).
+model GlossaryTerm {
+  id           String      @id @default(cuid())
+  ownerId      String
+  restaurantId String?
+  restaurant   Restaurant? @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  term         String
+  mode         String      @default("keep")
+  translations Json        @default("{}")
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([ownerId])
+  @@index([restaurantId])
+}
+
+// E4: one QR per table. The token in the QR is random and the owner can
+// replace it (old printed codes stop working).
+model DiningTable {
+  id           String      @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  label        String
+  qrToken      String      @unique
+  active       Boolean     @default(true)
+  position     Int         @default(0)
+  createdAt    DateTime    @default(now())
+  calls        StaffCall[]
+
+  @@index([restaurantId])
+}
+
+// E4: "call the waiter" / "ask for the bill" from a table's menu.
+model StaffCall {
+  id           String      @id @default(cuid())
+  tableId      String
+  table        DiningTable @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  restaurantId String
+  type         String
+  customerLang String
+  status       String      @default("open")
+  createdAt    DateTime    @default(now())
+  answeredAt   DateTime?
+
+  @@index([restaurantId, status])
+  @@index([tableId, type, createdAt])
 }

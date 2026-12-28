@@ -27,7 +27,15 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const parsed = schema.safeParse(await req.json());
   if (!parsed.success) return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
 
-  const section = await prisma.menuSection.update({ where: { id }, data: parsed.data });
+  const renamed = parsed.data.name !== undefined && parsed.data.name !== owned.name;
+  const section = await prisma.$transaction(async (tx) => {
+    if (renamed) {
+      // Same rule as dishes: redo machine translations, flag manual ones.
+      await tx.sectionTranslation.deleteMany({ where: { sectionId: id, source: { not: "manual" } } });
+      await tx.sectionTranslation.updateMany({ where: { sectionId: id, source: "manual" }, data: { outdated: true } });
+    }
+    return tx.menuSection.update({ where: { id }, data: parsed.data });
+  });
   return NextResponse.json(section);
 }
 
