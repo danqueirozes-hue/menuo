@@ -8,6 +8,8 @@ import { getMenuSteps } from "@/lib/menu-steps";
 import { createPreviewToken } from "@/lib/preview-token";
 import { MenuStepsBar } from "@/components/dashboard/MenuSteps";
 import { PreviewStep } from "@/components/dashboard/PreviewStep";
+import { FreeTranslationNotice } from "@/components/dashboard/FreeTranslationNotice";
+import { planForUser, UPGRADE_HREF } from "@/lib/entitlements";
 
 /** Onboarding step 4: a fresh 1-hour preview link on every visit. */
 export default async function PreviewStepPage({
@@ -35,13 +37,20 @@ export default async function PreviewStepPage({
       menu.previewedAt = new Date();
     }
   }
-  const steps = await getMenuSteps(menu);
+  const [steps, plan] = await Promise.all([getMenuSteps(menu), planForUser(session.user.id)]);
 
   return (
     <div>
       {!menu.isPublished && <MenuStepsBar dict={dict.onboarding} done={steps.done} hrefs={steps.hrefs} active="preview" />}
       <h1 className="font-display text-3xl text-ink">{t.title}</h1>
       <p className="mt-2 max-w-2xl text-ink-soft">{t.intro.replace("{name}", menu.name)}</p>
+      {!plan.entitlements.publish_translations && (
+        <FreeTranslationNotice
+          text={dict.plan.freeNotTranslated.replace("{language}", dict.newMenu.languageOptions.find((l) => l.code === menu.defaultLanguage)?.label ?? menu.defaultLanguage)}
+          cta={dict.plan.upgrade}
+          href={UPGRADE_HREF}
+        />
+      )}
       <div className="mt-8">
         {preview ? (
           <PreviewStep previewPath={preview.path} expiresAt={preview.expiresAt} dict={t} publishHref={steps.hrefs.publish} />

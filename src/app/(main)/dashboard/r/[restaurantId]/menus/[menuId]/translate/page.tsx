@@ -8,6 +8,7 @@ import { getMenuSteps } from "@/lib/menu-steps";
 import { MenuStepsBar } from "@/components/dashboard/MenuSteps";
 import { TranslateStep } from "@/components/dashboard/TranslateStep";
 import { PlanLock } from "@/components/dashboard/PlanLock";
+import { FreeTranslationNotice } from "@/components/dashboard/FreeTranslationNotice";
 import { minimumPlanName, planForUser, UPGRADE_HREF } from "@/lib/entitlements";
 
 /** Onboarding step 3: translate the menu into 22 languages (before payment). */
@@ -39,12 +40,11 @@ export default async function TranslateStepPage({
       <h1 className="font-display text-3xl text-ink">{t.title}</h1>
       <p className="mt-2 text-ink-soft">{t.intro.replace("{name}", menu.name)}</p>
       {notLivePlan && !lockedPlan && (
-        <p className="mt-3 rounded-lg bg-amber-soft/20 px-4 py-3 text-sm text-ink">
-          {dict.plan.translateFreeNote}{" "}
-          <Link href={UPGRADE_HREF} prefetch={false} className="font-semibold text-amber hover:underline">
-            {dict.plan.upgrade}
-          </Link>
-        </p>
+        <FreeTranslationNotice
+          text={dict.plan.freeNotTranslated.replace("{language}", dict.newMenu.languageOptions.find((l) => l.code === menu.defaultLanguage)?.label ?? menu.defaultLanguage)}
+          cta={dict.plan.upgrade}
+          href={UPGRADE_HREF}
+        />
       )}
       <div className="mt-8">
         {lockedPlan ? (

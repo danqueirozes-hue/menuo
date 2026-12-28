@@ -7,6 +7,7 @@ import { getPlanCatalogue, isMenuWithinPlan, minimumPlanName, planForSubscriptio
 import { MenuStepsHeader } from "@/components/dashboard/MenuSteps";
 import { generateQrDataUrl, generateQrSvg } from "@/lib/qr";
 import { PublishPanel } from "@/components/dashboard/PublishPanel";
+import { FreeTranslationNotice } from "@/components/dashboard/FreeTranslationNotice";
 import { getDashboardContent } from "@/lib/dashboard-content";
 
 export default async function PublishPage({
@@ -57,6 +58,13 @@ export default async function PublishPage({
       <MenuStepsHeader menu={menu} dict={dict.onboarding} active="publish" />
       <h1 className="font-display text-3xl text-ink">{dict.publish.title}</h1>
       <p className="mt-2 text-ink-soft">{dict.publish.intro.replace("{name}", menu.name)}</p>
+      {!ent.publish_translations && (
+        <FreeTranslationNotice
+          text={dict.plan.freeNotTranslated.replace("{language}", dict.newMenu.languageOptions.find((l) => l.code === menu.defaultLanguage)?.label ?? menu.defaultLanguage)}
+          cta={dict.plan.upgrade}
+          href={UPGRADE_HREF}
+        />
+      )}
       <div className="mt-10">
         <PublishPanel
           menuId={menu.id}

@@ -8,6 +8,7 @@ import { getDashboardContent } from "@/lib/dashboard-content";
 import { LANGUAGES, isValidLanguage } from "@/lib/languages";
 import { TranslationsEditor } from "@/components/dashboard/TranslationsEditor";
 import { PlanLock } from "@/components/dashboard/PlanLock";
+import { FreeTranslationNotice } from "@/components/dashboard/FreeTranslationNotice";
 import { minimumPlanName, planForUser, UPGRADE_HREF } from "@/lib/entitlements";
 
 export default async function TranslationsPage({
@@ -70,6 +71,16 @@ export default async function TranslationsPage({
       </Link>
       <h1 className="font-display mt-4 text-3xl text-ink">{dict.title}</h1>
       <p className="mt-2 text-ink-soft">{dict.intro}</p>
+      {!lockedPlan && !plan.entitlements.publish_translations && (
+        <FreeTranslationNotice
+          text={dashboard.plan.freeNotTranslated.replace(
+            "{language}",
+            dashboard.newMenu.languageOptions.find((l) => l.code === menu.defaultLanguage)?.label ?? menu.defaultLanguage
+          )}
+          cta={dashboard.plan.upgrade}
+          href={UPGRADE_HREF}
+        />
+      )}
       {lockedPlan ? (
         <div className="mt-8 max-w-xl">
           <PlanLock
