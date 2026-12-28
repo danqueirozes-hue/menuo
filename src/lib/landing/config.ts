@@ -24,12 +24,12 @@ export const LANDING_CONFIG = {
    * panel is shown instead; once a photo is in public/images/landing/features/
    * put its path here (e.g. "/images/landing/features/ordering.jpg"). */
   featureImages: {
-    ordering: null,
-    callStaff: null,
-    kitchen: null,
-    glossary: null,
-    report: null,
-    reviews: null,
+    ordering: "/images/landing/features/ordering.jpg",
+    callStaff: "/images/landing/features/callStaff.jpg",
+    kitchen: "/images/landing/features/kitchen.jpg",
+    glossary: "/images/landing/features/glossary.jpg",
+    report: "/images/landing/features/report.jpg",
+    reviews: "/images/landing/features/reviews.jpg",
     hospitality: null,
     stations: null,
   } as Record<FeatureImageKey, string | null>,
