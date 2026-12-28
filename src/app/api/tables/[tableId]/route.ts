@@ -9,6 +9,8 @@ const schema = z.object({
   active: z.boolean().optional(),
   /** Replace the QR token: the printed code stops working. */
   regenerate: z.boolean().optional(),
+  /** E6 (Hospitality): the space the table belongs to. */
+  spaceId: z.string().nullable().optional(),
 });
 
 async function ownedTable(tableId: string, userId: string) {
@@ -24,10 +26,14 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ tableI
 
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
-  const { label, active, regenerate } = parsed.data;
+  const { label, active, regenerate, spaceId } = parsed.data;
+  const owned = await ownedTable(tableId, userId);
+  if (spaceId && !(await prisma.space.findFirst({ where: { id: spaceId, restaurantId: owned!.restaurantId }, select: { id: true } }))) {
+    return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
+  }
   const table = await prisma.diningTable.update({
     where: { id: tableId },
-    data: { label, active, ...(regenerate ? { qrToken: newQrToken() } : {}) },
+    data: { label, active, ...(spaceId !== undefined ? { spaceId } : {}), ...(regenerate ? { qrToken: newQrToken() } : {}) },
   });
   return NextResponse.json({ table });
 }

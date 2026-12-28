@@ -15,10 +15,10 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     where: { restaurantId: id, status: "open", createdAt: { gte: new Date(Date.now() - 2 * 60 * 60 * 1000) } },
     orderBy: { createdAt: "asc" },
     take: 100,
-    select: { id: true, type: true, customerLang: true, createdAt: true, table: { select: { label: true } } },
+    select: { id: true, type: true, customerLang: true, createdAt: true, table: { select: { label: true, space: { select: { name: true } } } } },
   });
   return NextResponse.json(
-    { now: new Date().toISOString(), calls: calls.map((c) => ({ id: c.id, type: c.type, lang: c.customerLang, createdAt: c.createdAt, table: c.table.label })) },
+    { now: new Date().toISOString(), calls: calls.map((c) => ({ id: c.id, type: c.type, lang: c.customerLang, createdAt: c.createdAt, table: c.table.space ? `${c.table.label} · ${c.table.space.name}` : c.table.label })) },
     { headers: { "Cache-Control": "no-store" } }
   );
 }

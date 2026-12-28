@@ -13,6 +13,7 @@ import { EstablishmentSwitcher } from "@/components/dashboard/EstablishmentSwitc
 import { MobileNav } from "@/components/dashboard/MobileNav";
 import { DashboardDict, getDashboardContent } from "@/lib/dashboard-content";
 import { OpsDict, getOpsContent } from "@/lib/dashboard-ops-content";
+import { getOps2Content } from "@/lib/dashboard-ops2-content";
 
 function SidebarNav({
   current,
@@ -30,7 +31,7 @@ function SidebarNav({
   active: boolean;
   planName: string | null;
   dict: DashboardDict["nav"];
-  opsNav: OpsDict["nav"];
+  opsNav: OpsDict["nav"] & { orders: string; kitchen: string; report: string };
   accountLabel: string;
 }) {
   return (
@@ -70,9 +71,12 @@ function SidebarNav({
         </Link>
         {(
           [
-            ["glossary", opsNav.glossary],
-            ["tables", opsNav.tables],
+            ["orders", opsNav.orders],
+            ["kitchen", opsNav.kitchen],
             ["calls", opsNav.calls],
+            ["tables", opsNav.tables],
+            ["glossary", opsNav.glossary],
+            ["report", opsNav.report],
           ] as const
         ).map(([path, label]) => (
           <Link
@@ -148,7 +152,7 @@ export default async function EstablishmentLayout({
     active,
     planName: plan?.name ?? null,
     dict,
-    opsNav: getOpsContent(current.menus[0]?.defaultLanguage).nav,
+    opsNav: { ...getOpsContent(current.menus[0]?.defaultLanguage).nav, ...getOps2Content(current.menus[0]?.defaultLanguage).nav },
     accountLabel: content.account.navLabel,
   };
 

@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import { X, TriangleAlert } from "lucide-react";
+import dynamic from "next/dynamic";
+import { X, TriangleAlert, Plus } from "lucide-react";
 import { formatPrice } from "@/lib/currency";
 import { getLanguage } from "@/lib/languages";
 import { Logo } from "@/components/ui/Logo";
@@ -12,7 +13,12 @@ import { madeWithParts, menuString } from "@/lib/menu-strings";
 import { FilterSheet, FilterTrigger } from "@/components/menu/DietaryFilter";
 import { LanguageSwitch } from "@/components/menu/LanguageSwitch";
 import { SectionNav } from "@/components/menu/SectionNav";
-import { StaffCallBar } from "@/components/menu/StaffCallBar";
+import type { CartLine } from "@/components/menu/TableBar";
+import { useMenuStats } from "@/components/menu/useMenuStats";
+import { orderString } from "@/lib/order-strings";
+
+// Client only: it reads the guest's own orders from sessionStorage.
+const TableBar = dynamic(() => import("@/components/menu/TableBar").then((m) => m.TableBar), { ssr: false });
 
 type ItemTranslation = { language: string; name: string; description: string | null };
 type SectionTranslation = { language: string; name: string };
@@ -113,6 +119,7 @@ export function MenuView({
   print = false,
   features = FULL_FEATURES,
   table = null,
+  stats = false,
 }: {
   restaurant: Restaurant;
   lang: string;
@@ -120,7 +127,9 @@ export function MenuView({
   /** What the owner's plan shows guests (Free: one language, no allergens, MENUO branding). */
   features?: MenuFeatures;
   /** Guest scanned a table QR (E4): shows the call buttons. */
-  table?: { token: string; label: string } | null;
+  table?: { token: string; label: string; ordering: boolean; reviewUrl: string | null } | null;
+  /** E7: count opens and dish views (anonymous) for the language report. */
+  stats?: boolean;
 }) {
   const language = getLanguage(lang);
   const location = [restaurant.city, restaurant.country].filter(Boolean).join(", ");
@@ -187,6 +196,31 @@ export function MenuView({
   }
 
   const [lightbox, setLightbox] = useState<{ url: string; alt: string } | null>(null);
+  const [cart, setCart] = useState<CartLine[]>([]);
+  const canOrder = !!table?.ordering && !print;
+  useMenuStats(stats && !print, restaurant.slug, lang, visibleSections);
+
+  function addToCart(item: Item, name: string, variant: ItemVariant | null) {
+    const key = variant ? `${item.id}:${variant.id}` : item.id;
+    setCart((all) =>
+      all.some((l) => l.key === key)
+        ? all.map((l) => (l.key === key ? { ...l, qty: Math.min(20, l.qty + 1) } : l))
+        : [
+            ...all,
+            {
+              key,
+              itemId: item.id,
+              variantId: variant?.id ?? null,
+              name,
+              variantLabel: variant ? variantLabel(variant, lang, restaurant.defaultLanguage) : null,
+              unitPriceCents: variant?.priceCents ?? item.priceCents,
+              qty: 1,
+              notes: "",
+            },
+          ]
+    );
+  }
+  const inCart = (key: string) => cart.find((l) => l.key === key)?.qty ?? 0;
 
   useEffect(() => {
     if (!lightbox) return;
@@ -202,7 +236,7 @@ export function MenuView({
   }, [lightbox]);
 
   return (
-    <div dir={language.rtl ? "rtl" : "ltr"} className={`min-h-screen bg-paper ${table && !print ? "pb-40" : "pb-24"}`}>
+    <div dir={language.rtl ? "rtl" : "ltr"} className={`min-h-screen bg-paper ${table && !print ? "pb-56" : "pb-24"}`}>
       <header className="relative flex flex-col items-center bg-navy px-6 py-14 text-center text-paper">
         {print && (
           <span
@@ -306,7 +340,7 @@ export function MenuView({
               {section.items.map((item) => {
                 const text = itemText(item, lang, restaurant.defaultLanguage, restaurant.keepOriginalNames);
                 return (
-                  <div key={item.id} className="flex gap-4">
+                  <div key={item.id} data-dish-id={item.id} className="flex gap-4">
                     {item.photoUrl && (
                       print ? (
                         <Image
@@ -390,6 +424,25 @@ export function MenuView({
                           )}
                         </div>
                       )}
+                      {canOrder && (
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {(item.hasVariants && item.variants.length ? item.variants : [null]).map((variant) => {
+                            const qty = inCart(variant ? `${item.id}:${variant.id}` : item.id);
+                            return (
+                              <button
+                                key={variant?.id ?? "one"}
+                                type="button"
+                                onClick={() => addToCart(item, text.name, variant)}
+                                className="inline-flex items-center gap-1 rounded-full border border-amber px-3 py-1 text-xs font-semibold text-navy hover:bg-amber/10"
+                              >
+                                <Plus size={13} />
+                                {variant ? variantLabel(variant, lang, restaurant.defaultLanguage) : orderString("add", lang)}
+                                {qty > 0 && <span className="ms-1 rounded-full bg-navy px-1.5 text-[10px] text-paper">{qty}</span>}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
                       {avoid.size > 0 && !item.allergensConfirmed && (
                         <p className="mt-1.5 flex items-center gap-1 text-[11px] text-amber">
                           <TriangleAlert size={12} className="shrink-0" />
@@ -425,7 +478,18 @@ export function MenuView({
         />
       )}
 
-      {table && !print && <StaffCallBar token={table.token} tableLabel={table.label} lang={lang} />}
+      {table && !print && (
+        <TableBar
+          token={table.token}
+          tableLabel={table.label}
+          lang={lang}
+          currency={restaurant.currency}
+          ordering={table.ordering}
+          reviewUrl={table.reviewUrl}
+          cart={cart}
+          setCart={setCart}
+        />
+      )}
 
       {lightbox && (
         <div

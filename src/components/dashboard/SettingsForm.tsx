@@ -15,16 +15,20 @@ type Restaurant = {
   currency: string;
   accentColor: string;
   logoUrl: string | null;
+  googleReviewUrl?: string | null;
 };
 
 export function SettingsForm({
   restaurantId,
   restaurant,
   dict,
+  review = null,
 }: {
   restaurantId: string;
   restaurant: Restaurant;
   dict: DashboardDict["settings"];
+  /** E8: shown when the plan includes the Google review invite. */
+  review?: { label: string; hint: string; invalid: string } | null;
 }) {
   const [form, setForm] = useState({
     name: restaurant.name,
@@ -35,6 +39,8 @@ export function SettingsForm({
     accentColor: restaurant.accentColor,
     logoUrl: restaurant.logoUrl ?? "",
   });
+  const [reviewUrl, setReviewUrl] = useState(restaurant.googleReviewUrl ?? "");
+  const [reviewError, setReviewError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -59,14 +65,20 @@ export function SettingsForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const url = reviewUrl.trim();
+    if (review && url && !/^https:\/\/\S+$/.test(url)) {
+      setReviewError(true);
+      return;
+    }
+    setReviewError(false);
     setSaving(true);
-    await fetch(`/api/restaurants/${restaurantId}`, {
+    const res = await fetch(`/api/restaurants/${restaurantId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
+      body: JSON.stringify(review ? { ...form, googleReviewUrl: url } : form),
     });
     setSaving(false);
-    setSaved(true);
+    setSaved(res.ok);
   }
 
   return (
@@ -123,6 +135,23 @@ export function SettingsForm({
           <span className="text-sm text-ink-soft">{form.accentColor}</span>
         </div>
       </div>
+
+      {review && (
+        <div>
+          <Label>{review.label}</Label>
+          <Input
+            type="url"
+            value={reviewUrl}
+            placeholder="https://g.page/r/…/review"
+            onChange={(e) => {
+              setReviewUrl(e.target.value);
+              setSaved(false);
+            }}
+          />
+          <p className="mt-1 text-xs text-ink-soft">{review.hint}</p>
+          {reviewError && <p className="mt-1 text-xs text-red-700">{review.invalid}</p>}
+        </div>
+      )}
 
       <div className="flex items-center gap-4">
         <Button type="submit" disabled={saving}>

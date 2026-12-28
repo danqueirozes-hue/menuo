@@ -14,6 +14,13 @@ const schema = z.object({
     .regex(/^#[0-9a-fA-F]{6}$/)
     .optional(),
   logoUrl: z.string().nullable().optional(),
+  // E8: Google review link (empty = no invite).
+  googleReviewUrl: z
+    .string()
+    .max(500)
+    .refine((v) => v === "" || /^https:\/\/[^\s]+$/.test(v))
+    .transform((v) => v || null)
+    .optional(),
 });
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {

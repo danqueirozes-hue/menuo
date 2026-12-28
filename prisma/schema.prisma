@@ -83,21 +83,28 @@ model Subscription {
 }
 
 model Restaurant {
-  id          String         @id @default(cuid())
-  name        String
-  ownerId     String
-  owner       User           @relation(fields: [ownerId], references: [id])
-  logoUrl     String?
-  address     String?
-  city        String?
-  country     String?
-  currency    String         @default("EUR")
-  accentColor String         @default("#FFB020")
-  menus       Menu[]
-  tables      DiningTable[]
-  glossary    GlossaryTerm[]
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  id              String         @id @default(cuid())
+  name            String
+  ownerId         String
+  owner           User           @relation(fields: [ownerId], references: [id])
+  logoUrl         String?
+  address         String?
+  city            String?
+  country         String?
+  currency        String         @default("EUR")
+  accentColor     String         @default("#FFB020")
+  menus           Menu[]
+  tables          DiningTable[]
+  glossary        GlossaryTerm[]
+  spaces          Space[]
+  stations        Station[]
+  printers        Printer[]
+  orders          Order[]
+  menuStats       MenuStat[]
+  // E8: the restaurant's Google review link (guests are invited after a visit).
+  googleReviewUrl String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
 }
 
 model Menu {
@@ -133,6 +140,9 @@ model MenuSection {
   position     Int                  @default(0)
   items        MenuItem[]
   translations SectionTranslation[]
+  // E6 (Hospitality): where this section's dishes are prepared (bar, kitchen…).
+  stationId    String?
+  station      Station?             @relation(fields: [stationId], references: [id], onDelete: SetNull)
   createdAt    DateTime             @default(now())
 }
 
@@ -163,6 +173,7 @@ model MenuItem {
   hasVariants        Boolean           @default(false)
   variants           MenuItemVariant[]
   translations       ItemTranslation[]
+  orderItems         OrderItem[]
   createdAt          DateTime          @default(now())
   updatedAt          DateTime          @updatedAt
 }
@@ -478,8 +489,12 @@ model DiningTable {
   qrToken      String      @unique
   active       Boolean     @default(true)
   position     Int         @default(0)
+  // E6 (Hospitality): pool, terrace, room service…
+  spaceId      String?
+  space        Space?      @relation(fields: [spaceId], references: [id], onDelete: SetNull)
   createdAt    DateTime    @default(now())
   calls        StaffCall[]
+  orders       Order[]
 
   @@index([restaurantId])
 }
@@ -498,4 +513,145 @@ model StaffCall {
 
   @@index([restaurantId, status])
   @@index([tableId, type, createdAt])
+}
+
+// E6 (Hospitality): areas with their own tables, e.g. pool or room service.
+model Space {
+  id           String        @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  name         String
+  position     Int           @default(0)
+  createdAt    DateTime      @default(now())
+  tables       DiningTable[]
+
+  @@index([restaurantId])
+}
+
+// E6 (Hospitality): where dishes are prepared; each has its kitchen screen
+// and printer.
+model Station {
+  id           String        @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  name         String
+  type         String        @default("kitchen")
+  position     Int           @default(0)
+  createdAt    DateTime      @default(now())
+  sections     MenuSection[]
+  printers     Printer[]
+  orderItems   OrderItem[]
+
+  @@index([restaurantId])
+}
+
+// E5: an order placed from a table's menu. Staff confirm it before it goes
+// to the kitchen. Status: pending, accepted, preparing, ready, delivered,
+// rejected. Not a fiscal document; the bill is closed in the POS.
+model Order {
+  id              String      @id @default(cuid())
+  restaurantId    String
+  restaurant      Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  tableId         String
+  table           DiningTable @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  number          Int
+  status          String      @default("pending")
+  customerLang    String
+  kitchenLang     String
+  notesOriginal   String?
+  notesTranslated String?
+  // Lets the guest's browser follow its own order without an account.
+  guestToken      String      @unique
+  totalCents      Int
+  currency        String
+  acceptedAt      DateTime?
+  acceptedBy      String?
+  readyAt         DateTime?
+  deliveredAt     DateTime?
+  rejectedAt      DateTime?
+  posPostedAt     DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  items           OrderItem[]
+  printJobs       PrintJob[]
+
+  @@index([restaurantId, status])
+  @@index([tableId, createdAt])
+}
+
+model OrderItem {
+  id              String    @id @default(cuid())
+  orderId         String
+  order           Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId      String?
+  menuItem        MenuItem? @relation(fields: [menuItemId], references: [id], onDelete: SetNull)
+  variantId       String?
+  // Snapshot in the kitchen's language, so the ticket stays readable even if
+  // the dish changes later.
+  name            String
+  variantLabel    String?
+  qty             Int
+  unitPriceCents  Int
+  notesOriginal   String?
+  notesTranslated String?
+  stationId       String?
+  station         Station?  @relation(fields: [stationId], references: [id], onDelete: SetNull)
+  position        Int       @default(0)
+
+  @@index([orderId])
+}
+
+// E6: a thermal printer that fetches its tickets from MENUO (Star CloudPRNT
+// or Epson Server Direct Print), addressed by a secret token in its URL.
+model Printer {
+  id           String     @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  stationId    String?
+  station      Station?   @relation(fields: [stationId], references: [id], onDelete: SetNull)
+  name         String
+  brand        String
+  paperWidth   Int        @default(80)
+  token        String     @unique
+  lastSeenAt   DateTime?
+  lastError    String?
+  createdAt    DateTime   @default(now())
+  jobs         PrintJob[]
+
+  @@index([restaurantId])
+}
+
+model PrintJob {
+  id        String    @id @default(cuid())
+  printerId String
+  printer   Printer   @relation(fields: [printerId], references: [id], onDelete: Cascade)
+  orderId   String?
+  order     Order?    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  content   String
+  status    String    @default("queued")
+  attempts  Int       @default(0)
+  error     String?
+  createdAt DateTime  @default(now())
+  sentAt    DateTime?
+  doneAt    DateTime?
+
+  @@index([printerId, status])
+}
+
+// E7: anonymous daily counters per menu, language and dish (itemId "" =
+// menu opens). No guest data is stored.
+model MenuStat {
+  id           String     @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  menuId       String
+  day          DateTime   @db.Date
+  lang         String
+  itemId       String     @default("")
+  opens        Int        @default(0)
+  views        Int        @default(0)
+  orders       Int        @default(0)
+
+  @@unique([menuId, day, lang, itemId])
+  @@index([restaurantId, day])
 }

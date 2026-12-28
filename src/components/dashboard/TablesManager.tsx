@@ -4,8 +4,10 @@ import { useState } from "react";
 import Link from "next/link";
 import { generateQrDataUrl, generateQrSvg } from "@/lib/qr";
 import type { OpsDict } from "@/lib/dashboard-ops-content";
+import type { Ops2Dict } from "@/lib/dashboard-ops2-content";
 
-type Table = { id: string; label: string; qrToken: string; active: boolean };
+type Table = { id: string; label: string; qrToken: string; active: boolean; spaceId?: string | null };
+type Space = { id: string; name: string };
 
 const input =
   "rounded-lg border border-border bg-white px-3 py-2 text-sm text-ink focus:border-amber focus:outline-none";
@@ -23,13 +25,20 @@ export function TablesManager({
   initial,
   hasMenu,
   dict,
+  initialSpaces = null,
+  spacesDict,
 }: {
   restaurantId: string;
   siteUrl: string;
   initial: Table[];
   hasMenu: boolean;
   dict: OpsDict["tables"];
+  /** E6 (Hospitality): null when the plan has no spaces. */
+  initialSpaces?: Space[] | null;
+  spacesDict?: Ops2Dict["spaces"];
 }) {
+  const [spaces, setSpaces] = useState<Space[] | null>(initialSpaces);
+  const [spaceName, setSpaceName] = useState("");
   const [tables, setTables] = useState(initial);
   const [count, setCount] = useState(10);
   const [busy, setBusy] = useState(false);
@@ -50,7 +59,28 @@ export function TablesManager({
     setTables(((await res.json()) as { tables: Table[] }).tables);
   }
 
-  async function patch(t: Table, body: Partial<{ label: string; active: boolean; regenerate: boolean }>) {
+  async function addSpace() {
+    if (!spaceName.trim()) return;
+    const res = await fetch(`/api/restaurants/${restaurantId}/spaces`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: spaceName }),
+    });
+    if (!res.ok) return setError(true);
+    const { space } = (await res.json()) as { space: Space };
+    setSpaces((all) => [...(all ?? []), space]);
+    setSpaceName("");
+  }
+
+  async function removeSpace(id: string) {
+    if (spacesDict && !window.confirm(spacesDict.confirmRemove)) return;
+    const res = await fetch(`/api/spaces/${id}`, { method: "DELETE" });
+    if (!res.ok) return setError(true);
+    setSpaces((all) => (all ?? []).filter((s) => s.id !== id));
+    setTables((all) => all.map((t) => (t.spaceId === id ? { ...t, spaceId: null } : t)));
+  }
+
+  async function patch(t: Table, body: Partial<{ label: string; active: boolean; regenerate: boolean; spaceId: string | null }>) {
     setError(false);
     const res = await fetch(`/api/tables/${t.id}`, {
       method: "PATCH",
@@ -99,6 +129,29 @@ export function TablesManager({
 
       {error && <p className="mt-3 text-sm text-red-700">{dict.error}</p>}
 
+      {spaces && spacesDict && (
+        <div className="mt-6 rounded-2xl border border-border bg-white p-5">
+          <p className="font-semibold text-ink">{spacesDict.title}</p>
+          <p className="mt-1 text-sm text-ink-soft">{spacesDict.intro}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {spaces.map((s) => (
+              <span key={s.id} className="inline-flex items-center gap-2 rounded-full bg-paper px-3 py-1 text-sm text-ink">
+                {s.name}
+                <button onClick={() => removeSpace(s.id)} aria-label={spacesDict.remove} className="text-ink-soft hover:text-red-700">
+                  ×
+                </button>
+              </span>
+            ))}
+          </div>
+          <div className="mt-3 flex gap-2">
+            <input value={spaceName} maxLength={40} placeholder={spacesDict.name} onChange={(e) => setSpaceName(e.target.value)} className={input} />
+            <button onClick={addSpace} className="rounded-full border border-border px-4 py-2 text-sm font-medium text-ink hover:border-amber">
+              {spacesDict.add}
+            </button>
+          </div>
+        </div>
+      )}
+
       <ul className="mt-6 divide-y divide-border rounded-2xl border border-border bg-white">
         {tables.length === 0 && <li className="p-5 text-sm text-ink-soft">{dict.empty}</li>}
         {tables.map((t) => (
@@ -110,6 +163,16 @@ export function TablesManager({
               onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== t.label && patch(t, { label: e.target.value.trim() })}
               className={`${input} w-24`}
             />
+            {spaces && spaces.length > 0 && spacesDict && (
+              <select value={t.spaceId ?? ""} onChange={(e) => patch(t, { spaceId: e.target.value || null })} className={input}>
+                <option value="">{spacesDict.none}</option>
+                {spaces.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            )}
             <label className="flex items-center gap-2 text-sm text-ink">
               <input type="checkbox" checked={t.active} onChange={(e) => patch(t, { active: e.target.checked })} />
               {t.active ? dict.active : dict.inactive}

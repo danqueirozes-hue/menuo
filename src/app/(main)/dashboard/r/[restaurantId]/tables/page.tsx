@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireOwnedRestaurant } from "@/lib/session";
 import { getDashboardContent } from "@/lib/dashboard-content";
 import { getOpsContent } from "@/lib/dashboard-ops-content";
+import { getOps2Content } from "@/lib/dashboard-ops2-content";
 import { minimumPlanName, planForUser, UPGRADE_HREF } from "@/lib/entitlements";
 import { PlanLock } from "@/components/dashboard/PlanLock";
 import { TablesManager } from "@/components/dashboard/TablesManager";
@@ -40,8 +41,11 @@ export default async function TablesPage({ params }: { params: Promise<{ restaur
   const tables = await prisma.diningTable.findMany({
     where: { restaurantId },
     orderBy: [{ position: "asc" }, { createdAt: "asc" }],
-    select: { id: true, label: true, qrToken: true, active: true },
+    select: { id: true, label: true, qrToken: true, active: true, spaceId: true },
   });
+  const spaces = plan.entitlements.spaces
+    ? await prisma.space.findMany({ where: { restaurantId }, orderBy: { position: "asc" }, select: { id: true, name: true } })
+    : null;
   return (
     <div>
       {header}
@@ -52,6 +56,8 @@ export default async function TablesPage({ params }: { params: Promise<{ restaur
           initial={tables}
           hasMenu={restaurant.menus.some((m) => m.isPublished)}
           dict={t}
+          initialSpaces={spaces}
+          spacesDict={getOps2Content(sourceLanguage).spaces}
         />
       </div>
     </div>

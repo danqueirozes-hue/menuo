@@ -85,13 +85,18 @@ export default async function PublicMenuPage({
 
   // Table QR (E4): /t/<token> leaves the table in a cookie; the buttons show
   // only for an active table of this restaurant on a plan with call_staff.
-  const tableToken = ent.call_staff && !print ? (await cookies()).get(TABLE_COOKIE)?.value : undefined;
+  const tableToken = (ent.call_staff || ent.ordering) && !print ? (await cookies()).get(TABLE_COOKIE)?.value : undefined;
   const diningTable = tableToken
     ? await prisma.diningTable.findUnique({ where: { qrToken: tableToken }, select: { label: true, active: true, restaurantId: true } })
     : null;
   const table =
     tableToken && diningTable?.active && diningTable.restaurantId === menu.restaurantId
-      ? { token: tableToken, label: diningTable.label }
+      ? {
+          token: tableToken,
+          label: diningTable.label,
+          ordering: ent.ordering,
+          reviewUrl: ent.review_request ? menu.restaurant.googleReviewUrl : null,
+        }
       : null;
 
   const restaurant = {
@@ -110,7 +115,7 @@ export default async function PublicMenuPage({
   return (
     <>
       {nonLatinFontLink}
-      <MenuView restaurant={restaurant} lang={lang} print={print === "1"} features={features} table={table} />
+      <MenuView restaurant={restaurant} lang={lang} print={print === "1"} features={features} table={table} stats={ent.language_report && print !== "1"} />
     </>
   );
 }
