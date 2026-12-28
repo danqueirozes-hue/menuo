@@ -128,22 +128,34 @@ model Menu {
   pendingImportAt    DateTime?
   importReadyEmailAt DateTime?
   sections           MenuSection[]
+  // Central management (Groups): this menu is a copy kept in sync with a
+  // master menu of another location of the same owner.
+  masterMenuId       String?
+  masterMenu         Menu?         @relation("MenuMaster", fields: [masterMenuId], references: [id], onDelete: SetNull)
+  copies             Menu[]        @relation("MenuMaster")
+  syncedAt           DateTime?
   createdAt          DateTime      @default(now())
   updatedAt          DateTime      @updatedAt
+
+  @@index([masterMenuId])
 }
 
 model MenuSection {
-  id           String               @id @default(cuid())
-  menuId       String
-  menu         Menu                 @relation(fields: [menuId], references: [id], onDelete: Cascade)
-  name         String
-  position     Int                  @default(0)
-  items        MenuItem[]
-  translations SectionTranslation[]
+  id              String               @id @default(cuid())
+  menuId          String
+  menu            Menu                 @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  name            String
+  position        Int                  @default(0)
+  items           MenuItem[]
+  translations    SectionTranslation[]
   // E6 (Hospitality): where this section's dishes are prepared (bar, kitchen…).
-  stationId    String?
-  station      Station?             @relation(fields: [stationId], references: [id], onDelete: SetNull)
-  createdAt    DateTime             @default(now())
+  stationId       String?
+  station         Station?             @relation(fields: [stationId], references: [id], onDelete: SetNull)
+  // Central management: id of the master menu section this one mirrors.
+  masterSectionId String?
+  createdAt       DateTime             @default(now())
+
+  @@index([masterSectionId])
 }
 
 model MenuItem {
@@ -174,8 +186,16 @@ model MenuItem {
   variants           MenuItemVariant[]
   translations       ItemTranslation[]
   orderItems         OrderItem[]
+  // Central management: id of the master dish this one mirrors. localPrice =
+  // this location sets its own price (sync keeps it); localHidden = the dish
+  // is not offered at this location (sync keeps it).
+  masterItemId       String?
+  localPrice         Boolean           @default(false)
+  localHidden        Boolean           @default(false)
   createdAt          DateTime          @default(now())
   updatedAt          DateTime          @updatedAt
+
+  @@index([masterItemId])
 }
 
 // A dish with hasVariants=true is priced by option (e.g. Small/Medium/Large,
@@ -183,14 +203,15 @@ model MenuItem {
 // sync to the cheapest variant so surfaces that only know a single price
 // (PDF fallback, sorting) still show something sensible "from".
 model MenuItemVariant {
-  id           String                       @id @default(cuid())
-  menuItemId   String
-  menuItem     MenuItem                     @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
-  label        String
-  priceCents   Int
-  position     Int                          @default(0)
-  translations MenuItemVariantTranslation[]
-  createdAt    DateTime                     @default(now())
+  id              String                       @id @default(cuid())
+  menuItemId      String
+  menuItem        MenuItem                     @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  label           String
+  priceCents      Int
+  position        Int                          @default(0)
+  translations    MenuItemVariantTranslation[]
+  masterVariantId String?
+  createdAt       DateTime                     @default(now())
 }
 
 model MenuItemVariantTranslation {

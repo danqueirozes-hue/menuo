@@ -205,6 +205,7 @@ export const it: LandingDict = {
       { q: "Serve una stampante speciale?", a: "No. La comanda si può stampare dallo schermo cucina con qualsiasi stampante collegata al dispositivo. Per la stampa automatica funziona con stampanti termiche Star (CloudPRNT) ed Epson (Server Direct Print), da 58 o 80 mm." },
       { q: "MENUO emette scontrini o fatture ai clienti?", a: "No. MENUO non emette scontrini né fatture; la comanda stampata riporta «Documento non fiscale». Il conto si chiude sempre nel registratore telematico del ristorante." },
       { q: "Funziona per un hotel con bar, piscina e room service?", a: "Sì, con il piano Hospitality: ogni sezione del menu va alla sua postazione (bar, cucina), i tavoli si organizzano per spazio e puoi avere tutte le stampanti che servono." },
+      { q: "Ho più ristoranti. Posso gestirli tutti da un unico posto?", a: "Sì, con il piano Gruppi. Hai un menu master e lo copi in tutti i locali; quando lo modifichi, le copie vengono aggiornate con piatti, foto, allergeni e traduzioni. Ogni locale mantiene il proprio QR code, i propri prezzi se vuoi, e può nascondere i piatti che non serve. Puoi anche cambiare i prezzi o segnare un piatto come esaurito in tutti i locali in un colpo, e seguirli tutti in un unico pannello." },
     ],
   },
   final: {

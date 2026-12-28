@@ -215,6 +215,7 @@ export const fr: LandingDict = {
       { q: "Faut-il une imprimante spéciale ?", a: "Non. Le ticket peut être imprimé depuis l'écran cuisine sur n'importe quelle imprimante reliée à l'appareil. Pour une impression automatique, cela fonctionne avec les imprimantes thermiques Star (CloudPRNT) et Epson (Server Direct Print), 58 ou 80 mm." },
       { q: "MENUO émet-il des factures aux clients ?", a: "Non. MENUO n'émet ni factures ni tickets de caisse ; le ticket imprimé porte la mention « Document non fiscal ». L'addition se règle toujours sur la caisse certifiée du restaurant." },
       { q: "Cela fonctionne-t-il pour un hôtel avec bar, piscine et room service ?", a: "Oui, avec la formule Hospitality : chaque section du menu va à son poste (bar, cuisine), les tables sont organisées par espace et vous pouvez avoir autant d'imprimantes que nécessaire." },
+      { q: "J’ai plusieurs restaurants. Puis-je tous les gérer au même endroit ?", a: "Oui, avec le plan Groupes. Vous gardez un menu maître et le copiez dans tous les établissements ; quand vous le modifiez, les copies sont mises à jour avec les plats, photos, allergènes et traductions. Chaque établissement garde son propre QR code, ses propres prix si vous le souhaitez, et peut masquer les plats qu’il ne sert pas. Vous pouvez aussi changer les prix ou marquer un plat en rupture dans tous les établissements en une fois, et les suivre tous dans un seul tableau de bord." },
     ],
   },
   final: {

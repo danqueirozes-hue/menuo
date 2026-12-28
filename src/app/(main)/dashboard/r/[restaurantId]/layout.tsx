@@ -14,6 +14,7 @@ import { MobileNav } from "@/components/dashboard/MobileNav";
 import { DashboardDict, getDashboardContent } from "@/lib/dashboard-content";
 import { OpsDict, getOpsContent } from "@/lib/dashboard-ops-content";
 import { getOps2Content } from "@/lib/dashboard-ops2-content";
+import { getGroupContent } from "@/lib/dashboard-group-content";
 
 function SidebarNav({
   current,
@@ -24,6 +25,7 @@ function SidebarNav({
   dict,
   opsNav,
   accountLabel,
+  groupLabel,
 }: {
   current: { id: string; name: string };
   restaurants: { id: string; name: string }[];
@@ -33,6 +35,7 @@ function SidebarNav({
   dict: DashboardDict["nav"];
   opsNav: OpsDict["nav"] & { orders: string; kitchen: string; report: string };
   accountLabel: string;
+  groupLabel: string | null;
 }) {
   return (
     <>
@@ -88,6 +91,15 @@ function SidebarNav({
             {label}
           </Link>
         ))}
+        {groupLabel && (
+          <Link
+            href={`/dashboard/r/${current.id}/group`}
+            prefetch={false}
+            className="rounded-md px-3 py-2 text-ink hover:bg-paper hover:text-amber"
+          >
+            {groupLabel}
+          </Link>
+        )}
         <Link
           href="/dashboard/billing"
           prefetch={false}
@@ -154,6 +166,9 @@ export default async function EstablishmentLayout({
     dict,
     opsNav: { ...getOpsContent(current.menus[0]?.defaultLanguage).nav, ...getOps2Content(current.menus[0]?.defaultLanguage).nav },
     accountLabel: content.account.navLabel,
+    // Central management: shown to accounts with several locations or a
+    // plan that allows them (the page itself shows the plan lock).
+    groupLabel: restaurants.length > 1 || limits.maxEstablishments > 1 ? getGroupContent(current.menus[0]?.defaultLanguage).nav : null,
   };
 
   return (

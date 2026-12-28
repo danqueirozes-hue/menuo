@@ -209,6 +209,7 @@ export const de: LandingDict = {
       { q: "Brauche ich einen speziellen Drucker?", a: "Nein. Bons lassen sich vom Küchenbildschirm aus auf jedem mit dem Gerät verbundenen Drucker drucken. Für den automatischen Druck funktionieren Thermodrucker von Star (CloudPRNT) und Epson (Server Direct Print), 58 oder 80 mm." },
       { q: "Stellt MENUO Rechnungen an Gäste aus?", a: "Nein. MENUO stellt keine Rechnungen oder Kassenbelege aus; auf dem Bon steht „Kein steuerlicher Beleg“. Die Rechnung läuft weiter über die zertifizierte Kasse des Restaurants." },
       { q: "Funktioniert das für ein Hotel mit Bar, Pool und Zimmerservice?", a: "Ja, mit dem Hospitality-Tarif: Jeder Kartenbereich geht an seine Station (Bar, Küche), Tische werden nach Bereichen geordnet, und Sie können so viele Drucker nutzen, wie Sie brauchen." },
+      { q: "Ich habe mehrere Restaurants. Kann ich alle an einem Ort verwalten?", a: "Ja, mit dem Gruppen-Plan. Sie pflegen eine Master-Speisekarte und kopieren sie an alle Standorte; wenn Sie sie ändern, werden die Kopien mit Gerichten, Fotos, Allergenen und Übersetzungen aktualisiert. Jeder Standort behält seinen eigenen QR-Code, auf Wunsch eigene Preise, und kann Gerichte ausblenden, die er nicht anbietet. Sie können auch Preise ändern oder ein Gericht an allen Standorten auf einmal als ausverkauft markieren und alle in einem Panel verfolgen." },
     ],
   },
   final: {

@@ -48,6 +48,7 @@ export async function POST(req: Request) {
     where: {
       id: { in: [...new Set(lines.map((l) => l.itemId))] },
       isAvailable: true,
+      localHidden: false,
       section: { menu: { restaurantId: table.restaurantId, isPublished: true } },
     },
     include: { variants: true, section: { select: { stationId: true, menu: { select: { id: true, defaultLanguage: true } } } } },

@@ -11,6 +11,7 @@ import { getBuilderContent } from "@/lib/builder-content";
 import { MenuStepsHeader } from "@/components/dashboard/MenuSteps";
 import { aiPhotosConfigured } from "@/lib/ai-photos";
 import { minimumPlanName, planForUser, UPGRADE_HREF } from "@/lib/entitlements";
+import { getGroupContent } from "@/lib/dashboard-group-content";
 
 export default async function MenuBuilderPage({
   params,
@@ -27,6 +28,7 @@ export default async function MenuBuilderPage({
   const menu = await prisma.menu.findUnique({
     where: { id: menuId },
     include: {
+      masterMenu: { select: { name: true, restaurant: { select: { name: true } } } },
       sections: {
         orderBy: { position: "asc" },
         include: {
@@ -95,6 +97,16 @@ export default async function MenuBuilderPage({
   return (
     <div>
       <MenuStepsHeader menu={menu} dict={dashboardText.onboarding} active="review" />
+      {menu.masterMenu && (
+        <div className="mb-6 rounded-2xl border border-amber/40 bg-amber/10 p-4 text-sm text-ink">
+          {getGroupContent(menu.defaultLanguage)
+            .copyBanner.text.replace("{menu}", menu.masterMenu.name)
+            .replace("{location}", menu.masterMenu.restaurant.name)}{" "}
+          <Link href={`/dashboard/r/${restaurantId}/group`} prefetch={false} className="font-semibold text-amber hover:underline">
+            {getGroupContent(menu.defaultLanguage).copyBanner.link}
+          </Link>
+        </div>
+      )}
       <MenuSettingsBar
         menuId={menu.id}
         name={menu.name}

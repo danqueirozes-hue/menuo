@@ -58,7 +58,7 @@ export default async function MenuPreviewPage({
         include: {
           translations: true,
           items: {
-            where: { isAvailable: true },
+            where: { isAvailable: true, localHidden: false },
             orderBy: { position: "asc" },
             include: {
               translations: true,

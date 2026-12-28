@@ -201,6 +201,7 @@ export const en: LandingDict = {
       { q: "Do I need a special printer?", a: "No. Tickets can be printed from the kitchen screen on any printer connected to the device. To print automatically, it works with Star (CloudPRNT) and Epson (Server Direct Print) thermal printers, 58 or 80 mm." },
       { q: "Does MENUO issue invoices to guests?", a: "No. MENUO doesn't issue invoices or receipts; the printed ticket says “Not a fiscal document”. The bill is still closed in the restaurant's certified POS." },
       { q: "Does it work for a hotel with a bar, pool and room service?", a: "Yes, with the Hospitality plan: each menu section goes to its own station (bar, kitchen), tables are grouped by space, and you can have as many printers as you need." },
+      { q: "I have several restaurants. Can I manage them all in one place?", a: "Yes, with the Groups plan. You keep one master menu and copy it to every location; when you change it, the copies are updated with dishes, photos, allergens and translations. Each location keeps its own QR code, its own prices if you want, and can hide dishes it doesn't serve. You can also change prices or mark a dish sold out in every location at once, and follow all of them in one panel." },
     ],
   },
   final: {

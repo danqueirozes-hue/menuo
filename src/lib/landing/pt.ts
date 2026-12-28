@@ -205,6 +205,7 @@ export const pt: LandingDict = {
       { q: "Preciso de uma impressora especial?", a: "Não. A comanda pode ser impressa a partir do ecrã de cozinha em qualquer impressora ligada ao aparelho. Se quiser que saia sozinha, funciona com impressoras térmicas Star (CloudPRNT) e Epson (Server Direct Print), de 58 ou 80 mm." },
       { q: "O MENUO emite faturas aos clientes?", a: "Não. O MENUO não emite faturas nem talões; a comanda impressa diz «Documento não fiscal». A conta continua a ser fechada no POS certificado do restaurante." },
       { q: "Funciona num hotel com bar, piscina e room service?", a: "Sim, com o plano Hospitality: cada secção do menu vai para a sua estação (bar, cozinha), as mesas organizam-se por espaço e pode ter as impressoras de que precisar." },
+      { q: "Tenho vários restaurantes. Consigo gerir todos num só lugar?", a: "Sim, com o plano Grupos. Tem um menu mestre e copia-o para todos os locais; quando o muda, as cópias são atualizadas com pratos, fotos, alergénios e traduções. Cada local mantém o seu QR code, os seus próprios preços se quiser, e pode ocultar os pratos que não serve. Também pode mudar preços ou marcar um prato como esgotado em todos os locais de uma vez, e acompanhar todos num só painel." },
     ],
   },
   final: {
