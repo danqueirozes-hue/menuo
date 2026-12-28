@@ -3,18 +3,11 @@ import { LCPThresholds, CLSThresholds, INPThresholds } from "web-vitals";
 import { prisma } from "@/lib/prisma";
 import { getPlan, priceCentsFor, ALL_PLAN_KEYS, PLANS, BillingInterval } from "@/lib/plans";
 import { formatPrice } from "@/lib/currency";
-import { AdminAccountsTable, AdminAccountRow } from "@/components/admin/AdminAccountsTable";
 import { SignupsBarChart } from "@/components/admin/SignupsBarChart";
 import { HorizontalBarChart } from "@/components/admin/HorizontalBarChart";
-import { OnboardingEmailPreviewButton } from "@/components/admin/OnboardingEmailPreviewButton";
-import { ImportAnnouncementPanel } from "@/components/admin/ImportAnnouncementPanel";
-import { IMPORT_ANNOUNCEMENT_RECIPIENTS } from "@/lib/announcement-email";
 import { DEMO_ACCOUNT_EMAIL } from "@/lib/demo";
 import { FUNNEL_EVENTS, VisitSource } from "@/lib/funnel";
 import { SITE_LOCALES, localeHref } from "@/lib/landing-content";
-import { EmailMarketingPanel } from "@/components/admin/EmailMarketingPanel";
-import { AdminPartnersPanel, type AdminPartnerRow } from "@/components/admin/AdminPartnersPanel";
-import { AdminTranslationMemoryPanel } from "@/components/admin/AdminTranslationMemoryPanel";
 
 // The landing page's sample-menu account is not a customer.
 const NOT_DEMO_USER = { email: { not: DEMO_ACCOUNT_EMAIL } };
@@ -113,8 +106,12 @@ function adminHref(params: { ref: string; src: string }) {
   return s ? `/admin?${s}` : "/admin";
 }
 
+function daysAgo(days: number): Date {
+  return new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+}
+
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ ref?: string; src?: string }> }) {
-  const since = new Date(Date.now() - SITE_EVENTS_WINDOW_DAYS * 24 * 60 * 60 * 1000);
+  const since = daysAgo(SITE_EVENTS_WINDOW_DAYS);
   const { ref, src } = await searchParams;
   const referrerRange = REFERRER_RANGES.find((r) => r.key === ref) ?? REFERRER_RANGES[2];
   const funnelSource = FUNNEL_SOURCE_FILTERS.find((f) => f.key === src) ?? FUNNEL_SOURCE_FILTERS[0];
@@ -135,10 +132,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     prisma.user.findMany({
       where: NOT_DEMO_USER,
       orderBy: { createdAt: "desc" },
-      include: {
-        subscription: true,
-        restaurants: { select: { id: true, name: true } },
-      },
+      select: { createdAt: true, subscription: true },
     }),
     prisma.restaurant.count({ where: { owner: NOT_DEMO_USER } }),
     prisma.menu.count({ where: { restaurant: { owner: NOT_DEMO_USER } } }),
@@ -243,93 +237,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     mrrCents += interval === "annual" ? Math.round(cents / 12) : cents;
   }
 
-  const leadSearches = await prisma.marketingLeadSearch.findMany({ orderBy: { createdAt: "desc" }, take: 8 });
-
-  const partnerRecords = await prisma.partner.findMany({
-    orderBy: { createdAt: "asc" },
-    include: {
-      deals: {
-        select: {
-          id: true,
-          name: true,
-          stage: true,
-          customerUser: { select: { email: true, subscription: { select: { plan: true, status: true } } } },
-        },
-      },
-      commissions: { include: { deal: { select: { name: true } } }, orderBy: { paidAt: "asc" } },
-    },
-  });
-  const partners: AdminPartnerRow[] = partnerRecords.map((p) => {
-    const pending = p.commissions.filter((c) => c.status === "pending");
-    return {
-      id: p.id,
-      name: p.name,
-      email: p.email,
-      phone: p.phone,
-      countries: p.countries,
-      role: p.role,
-      active: p.active,
-      lastLoginAt: p.lastLoginAt?.toISOString() ?? null,
-      deals: p.deals.length,
-      won: p.deals.filter((d) => d.stage === "won").length,
-      pendingCents: pending.reduce((s, c) => s + c.totalCents, 0),
-      paidCents: p.commissions.filter((c) => c.status === "paid").reduce((s, c) => s + c.totalCents, 0),
-      customers: p.deals
-        .filter((d) => d.customerUser)
-        .map((d) => ({
-          dealId: d.id,
-          name: d.name,
-          stage: d.stage,
-          customerEmail: d.customerUser!.email,
-          plan: d.customerUser!.subscription?.plan ?? null,
-          status: d.customerUser!.subscription?.status ?? null,
-        })),
-      pending: pending.map((c) => ({
-        id: c.id,
-        paidAt: c.paidAt.toISOString(),
-        deal: c.deal.name,
-        plan: c.plan,
-        interval: c.interval,
-        installment: c.installment,
-        totalCents: c.totalCents,
-      })),
-    };
-  });
-
-  const rows: AdminAccountRow[] = users.map((user) => {
-    const sub = user.subscription;
-    const plan = sub ? getPlan(sub.plan) : null;
-    return {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      createdAt: user.createdAt.toISOString(),
-      restaurants: user.restaurants.map((r) => r.name),
-      planKey: sub?.plan ?? null,
-      planName: plan?.name ?? null,
-      interval: (sub?.interval as BillingInterval) ?? null,
-      status: sub?.status ?? null,
-    };
-  });
-
   return (
     <div>
-      <h1 className="font-display text-3xl text-ink">Admin</h1>
-      <p className="mt-2 text-ink-soft">
-        Accounts created and estimated recurring revenue.
-      </p>
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <OnboardingEmailPreviewButton />
-        <a href="#email-marketing" className="text-sm text-amber hover:underline">
-          Email Marketing ↓
-        </a>
-        <a href="#partners" className="text-sm text-amber hover:underline">
-          Partners ↓
-        </a>
-      </div>
-      <div className="mt-4 max-w-2xl">
-        <ImportAnnouncementPanel recipients={IMPORT_ANNOUNCEMENT_RECIPIENTS.map((r) => r.email)} />
-      </div>
+      <h1 className="font-display text-3xl text-ink">Analytics</h1>
+      <p className="mt-2 text-ink-soft">Accounts, revenue, growth and site performance.</p>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
         <div className="rounded-xl border border-border bg-panel p-5">
@@ -518,57 +429,6 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <HorizontalBarChart ariaLabel="Landing funnel" data={funnel} />
             </div>
           </div>
-        </div>
-      </div>
-
-      <div id="email-marketing" className="mt-10 scroll-mt-6">
-        <h2 className="font-display text-xl text-ink">Email Marketing</h2>
-        <p className="mt-1 text-sm text-ink-soft">Restaurant leads with email (OpenStreetMap + their websites), by country, region and city.</p>
-        <div className="mt-4">
-          <EmailMarketingPanel
-            initialSearches={leadSearches.map((s) => ({
-              id: s.id,
-              countryCode: s.countryCode,
-              region: s.region,
-              cities: s.cities,
-              placeTypes: s.placeTypes,
-              limit: s.limit,
-              status: s.status,
-              placesFound: s.placesFound,
-              sitesChecked: s.sitesChecked,
-              alreadyCaptured: s.alreadyCaptured,
-              remaining: s.remaining,
-              leadsAdded: s.leadsAdded,
-              error: s.error,
-              createdAt: s.createdAt.toISOString(),
-            }))}
-          />
-        </div>
-      </div>
-
-      <div id="partners" className="mt-10 scroll-mt-6">
-        <h2 className="font-display text-xl text-ink">Partners</h2>
-        <p className="mt-1 text-sm text-ink-soft">Sales representatives: portal access, customers and commissions to pay.</p>
-        <div className="mt-4">
-          <AdminPartnersPanel partners={partners} />
-        </div>
-      </div>
-
-      <div id="translation-memory" className="mt-10 scroll-mt-6">
-        <h2 className="font-display text-xl text-ink">Translation memory</h2>
-        <p className="mt-1 text-sm text-ink-soft">
-          Short texts already translated (section, dish and variant names), reused across all menus instead of calling
-          Azure, DeepL or Google again. Delete an entry if a translation is wrong: the next menu gets a fresh one.
-        </p>
-        <div className="mt-4">
-          <AdminTranslationMemoryPanel />
-        </div>
-      </div>
-
-      <div className="mt-10">
-        <h2 className="font-display text-xl text-ink">All accounts</h2>
-        <div className="mt-4">
-          <AdminAccountsTable rows={rows} />
         </div>
       </div>
     </div>

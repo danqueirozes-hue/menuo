@@ -3,6 +3,7 @@ import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { requireAdminUserId } from "@/lib/session";
 import { Logo } from "@/components/ui/Logo";
+import { AdminNav } from "@/components/admin/AdminNav";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
@@ -27,6 +28,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             Back to dashboard
           </Link>
         </div>
+        <AdminNav />
       </header>
       <main className="mx-auto max-w-6xl px-6 py-10">{children}</main>
     </div>
