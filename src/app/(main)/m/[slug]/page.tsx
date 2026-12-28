@@ -40,12 +40,12 @@ export default async function PublicMenuPage({
 
   // What guests see depends on the owner's plan. After a downgrade nothing
   // is deleted: menus past the limits are hidden, and Free shows only the
-  // original language, without allergens or AI photos, with MENUO branding.
+  // original language, with MENUO branding.
   const plan = await planForUser(menu.restaurant.ownerId);
   const ent = plan.entitlements;
   if (!(await isMenuWithinPlan(menu, menu.restaurant.ownerId, ent))) notFound();
-  const lang = ent.translation ? requestedLang : menu.defaultLanguage;
-  const features = { languages: ent.translation, allergens: ent.allergens, branding: !ent.remove_branding };
+  const lang = ent.publish_translations ? requestedLang : menu.defaultLanguage;
+  const features = { languages: ent.publish_translations, allergens: ent.allergens, branding: !ent.remove_branding };
   const sections = menu.sections.map((section) => ({
     ...section,
     items: section.items.map((item) => ({

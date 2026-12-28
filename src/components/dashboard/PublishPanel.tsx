@@ -294,9 +294,7 @@ export function PublishPanel({
               {dict.translationsHint}
             </p>
             <div className="mt-4">
-              {translationLockedTitle ? (
-                <PlanLock title={translationLockedTitle} body={planDict.translationLocked} cta={planDict.upgrade} href={upgradeHref} compact />
-              ) : percent !== null ? (
+              {percent !== null ? (
                 <TranslationProgress percent={percent} label={dict.progress} />
               ) : (
                 <Button variant="outline" onClick={() => togglePublish(true)} disabled={loading || translating}>
@@ -306,6 +304,11 @@ export function PublishPanel({
             </div>
             {refreshed && !translating && <p className="mt-2 text-sm text-green">{dict.translationsUpdated}</p>}
             {snag && <p className="mt-2 text-sm text-red-600">{dict.translateSnag}</p>}
+            {translationLockedTitle && (
+              <div className="mt-4">
+                <PlanLock title={translationLockedTitle} body={planDict.translationLocked} cta={planDict.upgrade} href={upgradeHref} compact />
+              </div>
+            )}
           </div>
 
           <div className="rounded-xl border border-border bg-panel p-5">

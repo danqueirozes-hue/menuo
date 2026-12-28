@@ -82,7 +82,7 @@ export const fr: LandingDict = {
     ...PRICING_SHARED.fr,
     title: "Choisissez la formule adaptée à votre restaurant",
     subtitle:
-      "Commencez gratuitement avec 1 menu dans sa langue d'origine. Les formules payantes ajoutent 22 langues, les 14 allergènes UE, les photos par IA et l'export PDF.",
+      "Commencez gratuitement, sans carte : traduisez, ajoutez photos par IA et allergènes, et publiez dans la langue de votre menu. Les formules payantes publient dans les 22 langues ; l'essai gratuit de 14 jours demande une carte.",
     planDesc: {
       essential: "Par ex. déjeuner, dîner et carte des vins",
       service: "Restaurants avec service à table",
@@ -99,8 +99,8 @@ export const fr: LandingDict = {
     title: "Questions fréquentes",
     items: [
       {
-        q: "Faut-il une carte bancaire pour l'essai ?",
-        a: "Seulement quand vous publiez. Vous pouvez importer, traduire et prévisualiser votre menu sans carte ; à la publication, l'essai gratuit de 14 jours commence et rien n'est prélevé. Si vous résiliez avant la fin, vous ne payez rien.",
+        q: "Faut-il une carte bancaire ?",
+        a: "Pas pour la formule Gratuite : vous pouvez importer, traduire, ajouter des photos par IA et publier votre menu dans sa langue d'origine sans carte. Pour publier dans les 22 langues, démarrez l'essai gratuit de 14 jours d'une formule payante : il demande une carte et rien n'est prélevé avant la fin. Si vous résiliez avant, vous ne payez rien.",
       },
       {
         q: "Est-ce que je reçois une facture ?",

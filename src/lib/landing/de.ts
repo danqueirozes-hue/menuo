@@ -79,7 +79,7 @@ export const de: LandingDict = {
     ...PRICING_SHARED.de,
     title: "Wählen Sie den passenden Tarif für Ihr Restaurant",
     subtitle:
-      "Starten Sie kostenlos mit 1 Speisekarte in der Originalsprache. Bezahlte Tarife bringen 22 Sprachen, alle 14 EU-Allergene, KI-Fotos und PDF-Export.",
+      "Starten Sie kostenlos, ohne Karte: übersetzen, KI-Fotos und Allergene hinzufügen und in der Sprache Ihrer Speisekarte veröffentlichen. Bezahlte Tarife veröffentlichen in allen 22 Sprachen; für den 14-tägigen kostenlosen Test ist eine Karte nötig.",
     planDesc: {
       essential: "Z. B. Mittag, Abend und Weinkarte",
       service: "Restaurants mit Tischservice",
@@ -96,8 +96,8 @@ export const de: LandingDict = {
     title: "Häufige Fragen",
     items: [
       {
-        q: "Brauche ich für den Test eine Kreditkarte?",
-        a: "Erst beim Veröffentlichen. Hochladen, Übersetzen und die Vorschau gehen ohne Karte; beim Veröffentlichen startet der 14-tägige kostenlose Test und es wird nichts abgebucht. Wenn Sie vorher kündigen, zahlen Sie nichts.",
+        q: "Brauche ich eine Kreditkarte?",
+        a: "Nicht für den kostenlosen Tarif: Hochladen, Übersetzen, KI-Fotos und das Veröffentlichen in der Originalsprache gehen ohne Karte. Um in allen 22 Sprachen zu veröffentlichen, starten Sie den 14-tägigen kostenlosen Test eines bezahlten Tarifs: Dafür ist eine Karte nötig, abgebucht wird erst nach dem Test. Wenn Sie vorher kündigen, zahlen Sie nichts.",
       },
       {
         q: "Bekomme ich eine Rechnung?",

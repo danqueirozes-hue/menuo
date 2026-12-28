@@ -75,7 +75,7 @@ export const es: LandingDict = {
     ...PRICING_SHARED.es,
     title: "Elige el plan que encaja con tu restaurante",
     subtitle:
-      "Empieza gratis con 1 carta en su idioma original. Los planes de pago añaden 22 idiomas, los 14 alérgenos de la UE, fotos con IA y exportación en PDF.",
+      "Empieza gratis, sin tarjeta: traduce, añade fotos con IA y alérgenos, y publica en el idioma de tu carta. Los planes de pago publican en los 22 idiomas; la prueba gratuita de 14 días requiere tarjeta.",
     planDesc: {
       essential: "P. ej. comida, cena y carta de vinos",
       service: "Restaurantes con servicio en mesa",
@@ -92,8 +92,8 @@ export const es: LandingDict = {
     title: "Preguntas frecuentes",
     items: [
       {
-        q: "¿Necesito tarjeta para la prueba?",
-        a: "Solo cuando publicas. Puedes subir, traducir y previsualizar tu carta sin tarjeta; al publicar empieza la prueba gratuita de 14 días y no cobramos nada. Si cancelas antes de que termine, no pagas nada.",
+        q: "¿Necesito tarjeta?",
+        a: "No para el plan Gratis: puedes subir, traducir, añadir fotos con IA y publicar tu carta en su idioma original sin tarjeta. Para publicar en los 22 idiomas, empieza la prueba gratuita de 14 días de un plan de pago: requiere tarjeta y no cobramos nada hasta que termine. Si cancelas antes, no pagas nada.",
       },
       {
         q: "¿Recibo factura?",

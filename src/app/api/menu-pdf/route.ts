@@ -24,8 +24,12 @@ export async function GET(req: Request) {
     return NextResponse.json(await planLimitBody("pdf_export", "PDF export isn't included in your plan.", plan.code), { status: 403 });
   }
 
-  const menu = await prisma.menu.findUnique({ where: { id: menuId }, select: { slug: true, isPublished: true } });
+  const menu = await prisma.menu.findUnique({ where: { id: menuId }, select: { slug: true, isPublished: true, defaultLanguage: true } });
   if (!menu) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  // Free: a translated PDF would publish the translation; original language only.
+  if (!plan.entitlements.publish_translations && lang !== menu.defaultLanguage) {
+    return NextResponse.json(await planLimitBody("publish_translations", "Translated PDFs need a paid plan.", plan.code), { status: 403 });
+  }
   if (!menu.isPublished) {
     return NextResponse.json({ error: "Publish your menu before exporting a PDF." }, { status: 400 });
   }

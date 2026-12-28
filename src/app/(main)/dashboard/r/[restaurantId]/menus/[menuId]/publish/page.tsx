@@ -34,7 +34,7 @@ export default async function PublishPage({
   // the plan's limits can't.
   const canPublish = await isMenuWithinPlan(menu, session.user.id, ent);
   const [translationPlan, pdfPlan, nextPlan, catalogue] = await Promise.all([
-    minimumPlanName("translation"),
+    minimumPlanName("publish_translations"),
     minimumPlanName("pdf_export"),
     upgradeTargetFor("max_menus", plan.code),
     getPlanCatalogue(),
@@ -63,7 +63,7 @@ export default async function PublishPage({
           isPublished={menu.isPublished}
           canPublish={canPublish}
           paid={plan.code !== "free"}
-          translationLockedTitle={ent.translation ? null : dict.plan.lockedTitle.replace("{plan}", translationPlan)}
+          translationLockedTitle={ent.publish_translations ? null : dict.plan.lockedTitle.replace("{plan}", translationPlan)}
           pdfLockedTitle={ent.pdf_export ? null : dict.plan.lockedTitle.replace("{plan}", pdfPlan)}
           upgradeHref={UPGRADE_HREF}
           overLimitTitle={dict.plan.lockedTitle.replace("{plan}", catalogue[nextPlan ?? "groups"].name)}
@@ -77,7 +77,11 @@ export default async function PublishPage({
           restaurantName={restaurant.name}
           defaultLanguage={menu.defaultLanguage}
           dict={dict.publish}
-          languageOptions={dict.newMenu.languageOptions}
+          languageOptions={
+            ent.publish_translations
+              ? dict.newMenu.languageOptions
+              : dict.newMenu.languageOptions.filter((l) => l.code === menu.defaultLanguage)
+          }
         />
       </div>
       {menu.isPublished && ent.translation_edit && (

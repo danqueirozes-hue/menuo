@@ -43,13 +43,13 @@ const TEXT: Record<
       steps: [
         "Create a section (e.g. Starters, Pizzas, Drinks).",
         "Add your dishes: name, price, photo and the 14 EU allergens.",
-        "Start the 14-day free trial and publish your QR code.",
+        "Publish for free in your menu's language and print your QR code — no card needed.",
       ],
       cta: "Build my menu",
     },
     hasDishes: {
       subject: "Your menu is ready to go live",
-      intro: "Great start with <strong>{restaurant}</strong> — your menu already has {count} dishes! Start your 14-day free trial to publish it and get your QR code. Nothing is charged for 14 days and you can cancel anytime.",
+      intro: "Great start with <strong>{restaurant}</strong> — your menu already has {count} dishes! Publish it for free in its original language and get your QR code, no card needed. To show it in all 22 languages, start the 14-day free trial of a paid plan (card required, nothing charged for 14 days, cancel anytime).",
       cta: "Publish my menu",
     },
     choosePlan: {
@@ -92,13 +92,13 @@ const TEXT: Record<
       steps: [
         "Crie uma secção (ex.: Entradas, Pratos principais, Bebidas).",
         "Adicione os pratos: nome, preço, fotografia e os 14 alergénios da UE.",
-        "Comece o teste grátis de 14 dias e publique o seu código QR.",
+        "Publique grátis no idioma do menu e imprima o código QR — sem cartão.",
       ],
       cta: "Criar o meu menu",
     },
     hasDishes: {
       subject: "O seu menu está pronto para ficar online",
-      intro: "Bom começo com <strong>{restaurant}</strong> — o seu menu já tem {count} pratos! Comece o teste grátis de 14 dias para o publicar e obter o seu código QR. Nada é cobrado durante 14 dias e pode cancelar quando quiser.",
+      intro: "Bom começo com <strong>{restaurant}</strong> — o seu menu já tem {count} pratos! Publique-o grátis no idioma original e obtenha o código QR, sem cartão. Para o mostrar nos 22 idiomas, comece o teste grátis de 14 dias de um plano pago (pede cartão, nada é cobrado durante 14 dias e pode cancelar quando quiser).",
       cta: "Publicar o meu menu",
     },
     choosePlan: {
@@ -141,13 +141,13 @@ const TEXT: Record<
       steps: [
         "Crea una sezione (es.: Antipasti, Pizze, Bevande).",
         "Aggiungi i piatti: nome, prezzo, foto e i 14 allergeni UE.",
-        "Inizia la prova gratuita di 14 giorni e pubblica il tuo codice QR.",
+        "Pubblica gratis nella lingua del menu e stampa il codice QR, senza carta.",
       ],
       cta: "Crea il mio menu",
     },
     hasDishes: {
       subject: "Il tuo menu è pronto per andare online",
-      intro: "Ottimo inizio con <strong>{restaurant}</strong>: il tuo menu ha già {count} piatti! Inizia la prova gratuita di 14 giorni per pubblicarlo e ottenere il tuo codice QR. Nessun addebito per 14 giorni e disdici quando vuoi.",
+      intro: "Ottimo inizio con <strong>{restaurant}</strong>: il tuo menu ha già {count} piatti! Pubblicalo gratis nella lingua originale e ottieni il codice QR, senza carta. Per mostrarlo in tutte le 22 lingue, inizia la prova gratuita di 14 giorni di un piano a pagamento (serve la carta, nessun addebito per 14 giorni, disdici quando vuoi).",
       cta: "Pubblica il mio menu",
     },
     choosePlan: {
@@ -190,13 +190,13 @@ const TEXT: Record<
       steps: [
         "Crea una sección (p. ej.: Entrantes, Principales, Bebidas).",
         "Añade los platos: nombre, precio, foto y los 14 alérgenos de la UE.",
-        "Empieza la prueba gratuita de 14 días y publica tu código QR.",
+        "Publica gratis en el idioma de tu carta e imprime el código QR, sin tarjeta.",
       ],
       cta: "Crear mi menú",
     },
     hasDishes: {
       subject: "Tu menú está listo para estar online",
-      intro: "Buen comienzo con <strong>{restaurant}</strong>: ¡tu menú ya tiene {count} platos! Empieza la prueba gratuita de 14 días para publicarlo y obtener tu código QR. No se cobra nada durante 14 días y puedes cancelar cuando quieras.",
+      intro: "Buen comienzo con <strong>{restaurant}</strong>: ¡tu menú ya tiene {count} platos! Publícalo gratis en su idioma original y obtén tu código QR, sin tarjeta. Para mostrarlo en los 22 idiomas, empieza la prueba gratuita de 14 días de un plan de pago (requiere tarjeta, no se cobra nada durante 14 días y puedes cancelar cuando quieras).",
       cta: "Publicar mi menú",
     },
     choosePlan: {

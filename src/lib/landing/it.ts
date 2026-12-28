@@ -75,7 +75,7 @@ export const it: LandingDict = {
     ...PRICING_SHARED.it,
     title: "Scegli il piano adatto al tuo ristorante",
     subtitle:
-      "Inizia gratis con 1 menu nella lingua originale. I piani a pagamento aggiungono 22 lingue, i 14 allergeni UE, foto con IA ed esportazione PDF.",
+      "Inizia gratis, senza carta: traduci, aggiungi foto con IA e allergeni, e pubblica nella lingua del tuo menu. I piani a pagamento pubblicano in tutte le 22 lingue; la prova gratuita di 14 giorni richiede la carta.",
     planDesc: {
       essential: "Ad es. pranzo, cena e carta dei vini",
       service: "Ristoranti con servizio al tavolo",
@@ -92,8 +92,8 @@ export const it: LandingDict = {
     title: "Domande frequenti",
     items: [
       {
-        q: "Serve la carta di credito per la prova?",
-        a: "Solo quando pubblichi. Puoi caricare, tradurre e vedere l'anteprima del menu senza carta; quando pubblichi inizia la prova gratuita di 14 giorni e non addebitiamo nulla. Se disdici prima della fine, non paghi niente.",
+        q: "Serve la carta di credito?",
+        a: "Non per il piano Gratuito: puoi caricare, tradurre, aggiungere foto con IA e pubblicare il menu nella lingua originale senza carta. Per pubblicare in tutte le 22 lingue, inizia la prova gratuita di 14 giorni di un piano a pagamento: richiede la carta e non addebitiamo nulla fino alla fine. Se disdici prima, non paghi niente.",
       },
       {
         q: "Ricevo la fattura?",

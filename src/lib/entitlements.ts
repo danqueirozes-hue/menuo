@@ -35,6 +35,8 @@ export type Entitlements = {
   menu_edit: boolean;
   translation: boolean;
   translation_edit: boolean;
+  /** Guests see the translations (Free: the published menu stays in its original language). */
+  publish_translations: boolean;
   glossary: boolean;
   allergens: boolean;
   ai_images: boolean;
@@ -69,12 +71,15 @@ const FREE: Entitlements = {
   max_menus: 1,
   max_establishments: 1,
   menu_edit: true,
-  translation: false,
-  translation_edit: false,
+  // Free uses every dashboard feature; only publishing the translations
+  // needs a paid plan (decided 2026-12-28).
+  translation: true,
+  translation_edit: true,
+  publish_translations: false,
   glossary: false,
-  allergens: false,
-  ai_images: false,
-  pdf_export: false,
+  allergens: true,
+  ai_images: true,
+  pdf_export: true,
   remove_branding: false,
   call_staff: false,
   ordering: false,
@@ -97,11 +102,7 @@ const ESSENTIAL: Entitlements = {
   import_max_pdf_pages: null,
   import_max_dishes: null,
   max_menus: 3,
-  translation: true,
-  translation_edit: true,
-  allergens: true,
-  ai_images: true,
-  pdf_export: true,
+  publish_translations: true,
   remove_branding: true,
   human_review: "paid_extra",
 };

@@ -8,6 +8,7 @@ import { isNetlifyRuntime } from "@/lib/runtime";
 import { cronKey } from "@/lib/cron-auth";
 import { saveUpload } from "@/lib/uploads";
 import {
+  AI_PHOTO_LIMIT_FREE,
   AI_PHOTO_LIMIT_PAID,
   AI_PHOTO_MAX_PER_JOB,
   AI_PHOTO_STORE,
@@ -71,7 +72,7 @@ export async function POST(req: Request) {
   );
   if (dishes.length === 0) return NextResponse.json({ error: "nothing" }, { status: 400 });
 
-  const limit = AI_PHOTO_LIMIT_PAID;
+  const limit = plan.code === "free" ? AI_PHOTO_LIMIT_FREE : AI_PHOTO_LIMIT_PAID;
   const left = user.isAdmin ? AI_PHOTO_MAX_PER_JOB : Math.min(AI_PHOTO_MAX_PER_JOB, limit - user.aiPhotoCount);
   if (left <= 0) return NextResponse.json({ error: "limit" }, { status: 429 });
   const batch = dishes.slice(0, left);

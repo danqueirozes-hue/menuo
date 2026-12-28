@@ -27,6 +27,7 @@ export default async function TranslateStepPage({
   const t = dict.translateStep;
   const [steps, plan] = await Promise.all([getMenuSteps(menu), planForUser(session.user.id)]);
   const lockedPlan = plan.entitlements.translation ? null : await minimumPlanName("translation");
+  const notLivePlan = plan.entitlements.publish_translations ? null : await minimumPlanName("publish_translations");
   const started =
     !lockedPlan &&
     steps.pendingTranslations > 0 &&
@@ -37,6 +38,14 @@ export default async function TranslateStepPage({
       {!menu.isPublished && <MenuStepsBar dict={dict.onboarding} done={steps.done} hrefs={steps.hrefs} active="translate" />}
       <h1 className="font-display text-3xl text-ink">{t.title}</h1>
       <p className="mt-2 text-ink-soft">{t.intro.replace("{name}", menu.name)}</p>
+      {notLivePlan && !lockedPlan && (
+        <p className="mt-3 rounded-lg bg-amber-soft/20 px-4 py-3 text-sm text-ink">
+          {dict.plan.translateFreeNote}{" "}
+          <Link href={UPGRADE_HREF} prefetch={false} className="font-semibold text-amber hover:underline">
+            {dict.plan.upgrade}
+          </Link>
+        </p>
+      )}
       <div className="mt-8">
         {lockedPlan ? (
           <PlanLock

@@ -75,7 +75,7 @@ export const pt: LandingDict = {
     ...PRICING_SHARED.pt,
     title: "Escolha o plano certo para o seu restaurante",
     subtitle:
-      "Comece grátis com 1 menu no idioma original. Os planos pagos juntam 22 idiomas, os 14 alergénios da UE, fotografias com IA e exportação em PDF.",
+      "Comece grátis, sem cartão: traduza, junte fotografias com IA e alergénios, e publique no idioma do seu menu. Os planos pagos publicam nos 22 idiomas; o teste grátis de 14 dias pede cartão.",
     planDesc: {
       essential: "Por ex. almoço, jantar e carta de vinhos",
       service: "Restaurantes com serviço à mesa",
@@ -92,8 +92,8 @@ export const pt: LandingDict = {
     title: "Perguntas frequentes",
     items: [
       {
-        q: "Preciso de cartão de crédito para o teste?",
-        a: "Só quando publicar. Pode carregar, traduzir e pré-visualizar o menu sem cartão; ao publicar, começa o teste grátis de 14 dias e não cobramos nada. Se cancelar antes do fim, não paga nada.",
+        q: "Preciso de cartão de crédito?",
+        a: "Não para o plano Grátis: pode carregar, traduzir, juntar fotografias com IA e publicar o menu no idioma original sem cartão. Para publicar nos 22 idiomas, comece o teste grátis de 14 dias de um plano pago: pede cartão e não cobramos nada até ao fim. Se cancelar antes, não paga nada.",
       },
       {
         q: "Recebo fatura?",

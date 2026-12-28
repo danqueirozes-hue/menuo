@@ -74,7 +74,7 @@ export const en: LandingDict = {
     ...PRICING_SHARED.en,
     title: "Pick the plan that fits your restaurant",
     subtitle:
-      "Start free with 1 menu in its original language. Paid plans add 22 languages, all 14 EU allergens, AI photos and PDF export.",
+      "Start free, no card: translate, add AI photos and allergens, and publish in your menu's language. Paid plans publish in all 22 languages; the 14-day free trial needs a card.",
     planDesc: {
       essential: "E.g. lunch, dinner and wine list",
       service: "Restaurants with table service",
@@ -91,8 +91,8 @@ export const en: LandingDict = {
     title: "Frequently asked questions",
     items: [
       {
-        q: "Do I need a card for the trial?",
-        a: "Only when you publish. You can upload, translate and preview your menu without a card; when you publish, the 14-day free trial starts and nothing is charged. Cancel before it ends and you pay nothing.",
+        q: "Do I need a card?",
+        a: "Not for the Free plan: you can upload, translate, add AI photos and publish your menu in its original language without a card. To publish in all 22 languages, start the 14-day free trial of a paid plan: it needs a card, and nothing is charged until it ends. Cancel before and you pay nothing.",
       },
       {
         q: "Do I get an invoice?",
