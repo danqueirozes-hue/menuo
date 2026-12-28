@@ -351,7 +351,7 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
     },
     onboarding: {
       title: "Your MENUO in 5 steps",
-      subtitle: "About 10 minutes. You only add your card when you publish — and the first 14 days are free.",
+      subtitle: "About 10 minutes. On the Free plan you can publish right away in your original language; translations go live on a paid plan.",
       progress: "{done} of 5",
       done: "Done",
       stepLabel: "Step",
@@ -360,7 +360,7 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
         review: { title: "Review and add dish photos", hint: "Check names, prices and allergens, and add a photo to your best dishes.", cta: "Review menu" },
         translate: { title: "Translate into 22 languages", hint: "One click: MENUO translates every dish. You can edit any translation.", cta: "Translate menu" },
         preview: { title: "Preview your MENUO", hint: "See your menu exactly as guests will, on your phone.", cta: "Open preview" },
-        publish: { title: "Publish", hint: "Start your 14-day free trial and get the QR code for your tables.", cta: "Publish menu" },
+        publish: { title: "Publish", hint: "Put your menu online and get the QR code for your tables.", cta: "Publish menu" },
       },
     },
     translateStep: {
@@ -570,7 +570,7 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
     },
     onboarding: {
       title: "O seu MENUO em 5 passos",
-      subtitle: "Cerca de 10 minutos. Só adiciona o cartão quando publicar — e os primeiros 14 dias são grátis.",
+      subtitle: "Cerca de 10 minutos. No plano Grátis pode publicar já, no idioma original; as traduções ficam visíveis num plano pago.",
       progress: "{done} de 5",
       done: "Concluído",
       stepLabel: "Passo",
@@ -579,7 +579,7 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
         review: { title: "Reveja e adicione as fotos dos pratos", hint: "Confira nomes, preços e alergénios e coloque uma fotografia nos seus melhores pratos.", cta: "Rever menu" },
         translate: { title: "Traduza para 22 idiomas", hint: "Um clique: o MENUO traduz todos os pratos. Pode editar qualquer tradução.", cta: "Traduzir menu" },
         preview: { title: "Veja a pré-visualização do seu MENUO", hint: "Veja o menu exatamente como os clientes o vão ver, no seu telemóvel.", cta: "Abrir pré-visualização" },
-        publish: { title: "Publique", hint: "Comece os 14 dias grátis e receba o código QR para as mesas.", cta: "Publicar menu" },
+        publish: { title: "Publique", hint: "Coloque o menu online e receba o código QR para as mesas.", cta: "Publicar menu" },
       },
     },
     translateStep: {
@@ -789,7 +789,7 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
     },
     onboarding: {
       title: "Il tuo MENUO in 5 passi",
-      subtitle: "Circa 10 minuti. Aggiungi la carta solo quando pubblichi, e i primi 14 giorni sono gratis.",
+      subtitle: "Circa 10 minuti. Con il piano Gratis puoi pubblicare subito nella lingua originale; le traduzioni sono visibili con un piano a pagamento.",
       progress: "{done} di 5",
       done: "Fatto",
       stepLabel: "Passo",
@@ -798,7 +798,7 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
         review: { title: "Rivedi e aggiungi le foto dei piatti", hint: "Controlla nomi, prezzi e allergeni e aggiungi una foto ai piatti migliori.", cta: "Rivedi il menu" },
         translate: { title: "Traduci in 22 lingue", hint: "Un clic: MENUO traduce tutti i piatti. Puoi modificare ogni traduzione.", cta: "Traduci il menu" },
         preview: { title: "Guarda l'anteprima del tuo MENUO", hint: "Vedi il menu esattamente come lo vedranno i clienti, sul tuo telefono.", cta: "Apri l'anteprima" },
-        publish: { title: "Pubblica", hint: "Inizia i 14 giorni gratis e ricevi il codice QR per i tavoli.", cta: "Pubblica il menu" },
+        publish: { title: "Pubblica", hint: "Metti online il menu e ricevi il codice QR per i tavoli.", cta: "Pubblica il menu" },
       },
     },
     translateStep: {
@@ -1008,7 +1008,7 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
     },
     onboarding: {
       title: "Tu MENUO en 5 pasos",
-      subtitle: "Unos 10 minutos. Solo añades la tarjeta al publicar, y los primeros 14 días son gratis.",
+      subtitle: "Unos 10 minutos. Con el plan Gratis puedes publicar ya en el idioma original; las traducciones se ven con un plan de pago.",
       progress: "{done} de 5",
       done: "Completado",
       stepLabel: "Paso",
@@ -1017,7 +1017,7 @@ const TEXT: Record<BuilderLocale, Omit<DashboardDict, "newMenu"> & { newMenu: Om
         review: { title: "Revisa y añade fotos de los platos", hint: "Comprueba nombres, precios y alérgenos y pon una foto en tus mejores platos.", cta: "Revisar menú" },
         translate: { title: "Tradúcelo a 22 idiomas", hint: "Un clic: MENUO traduce todos los platos. Puedes editar cualquier traducción.", cta: "Traducir menú" },
         preview: { title: "Mira la vista previa de tu MENUO", hint: "Mira el menú exactamente como lo verán tus clientes, en tu móvil.", cta: "Abrir vista previa" },
-        publish: { title: "Publica", hint: "Empieza los 14 días gratis y recibe el código QR para las mesas.", cta: "Publicar menú" },
+        publish: { title: "Publica", hint: "Pon el menú en línea y recibe el código QR para las mesas.", cta: "Publicar menú" },
       },
     },
     translateStep: {
