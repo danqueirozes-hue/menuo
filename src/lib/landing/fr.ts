@@ -156,7 +156,6 @@ export const fr: LandingDict = {
         "description": "Petit-déjeuner, déjeuner, dîner, bar et room service, tous en 22 langues."
       }
     ],
-    "soon": "Bientôt : relecture humaine des traductions incluse.",
     "imageAlt": "Client de l'hôtel qui consulte le menu au bord de la piscine",
     "stationsAlt": "Bar et cuisine d'un hôtel, chacun avec son écran de commandes"
   },

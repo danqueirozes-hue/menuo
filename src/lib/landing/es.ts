@@ -149,7 +149,6 @@ export const es: LandingDict = {
         "description": "Desayuno, comida, cena, bar y room service, todas en 22 idiomas."
       }
     ],
-    "soon": "Próximamente: revisión humana de las traducciones incluida.",
     "imageAlt": "Huésped de hotel consultando la carta junto a la piscina",
     "stationsAlt": "Bar y cocina de un hotel, cada uno con su pantalla de pedidos"
   },

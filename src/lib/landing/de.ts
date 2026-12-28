@@ -153,7 +153,6 @@ export const de: LandingDict = {
         "description": "Frühstück, Mittag, Abend, Bar und Zimmerservice, alle in 22 Sprachen."
       }
     ],
-    "soon": "Demnächst: menschliche Prüfung der Übersetzungen inklusive.",
     "imageAlt": "Hotelgast liest die Karte am Pool",
     "stationsAlt": "Hotelbar und -küche, jeweils mit eigenem Bestellbildschirm"
   },

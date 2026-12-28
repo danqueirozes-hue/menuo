@@ -149,7 +149,6 @@ export const pt: LandingDict = {
         "description": "Pequeno-almoço, almoço, jantar, bar e room service, todos nos 22 idiomas."
       }
     ],
-    "soon": "Em breve: revisão humana das traduções incluída.",
     "imageAlt": "Hóspede de hotel a consultar o menu à beira da piscina",
     "stationsAlt": "Bar e cozinha de hotel, cada um com o seu ecrã de pedidos"
   },

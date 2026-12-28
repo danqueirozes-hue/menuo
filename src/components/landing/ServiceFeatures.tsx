@@ -103,7 +103,6 @@ export function HospitalityFeatures({ dict }: { dict: LandingDict["hospitality"]
               );
             })}
           </ul>
-          <p className="mt-8 text-sm text-amber-soft">{dict.soon}</p>
         </div>
         <div className="space-y-6">
           <FeatureImage image="hospitality" icon={Hotel} alt={dict.imageAlt} />

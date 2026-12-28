@@ -71,7 +71,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         name: "Hospitality",
         tagline: "Hotels and large venues",
         features: ["Unlimited menus", "Everything in Service", "Stations and spaces (bar, terrace, room service)", "Unlimited printers"],
-        soon: ["Human translation review included"],
+        soon: [],
       },
       groups: {
         name: "Groups",
@@ -126,7 +126,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         name: "Hospitality",
         tagline: "Hoteles y locales grandes",
         features: ["Cartas ilimitadas", "Todo lo de Service", "Estaciones y espacios (bar, terraza, room service)", "Impresoras ilimitadas"],
-        soon: ["Revisión humana de las traducciones incluida"],
+        soon: [],
       },
       groups: {
         name: "Grupos",
@@ -181,7 +181,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         name: "Hospitality",
         tagline: "Hotéis e grandes espaços",
         features: ["Menus ilimitados", "Tudo o que o Service inclui", "Estações e espaços (bar, esplanada, room service)", "Impressoras ilimitadas"],
-        soon: ["Revisão humana das traduções incluída"],
+        soon: [],
       },
       groups: {
         name: "Grupos",
@@ -236,7 +236,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         name: "Hospitality",
         tagline: "Hotel e grandi locali",
         features: ["Menu illimitati", "Tutto ciò che include Service", "Postazioni e spazi (bar, terrazza, room service)", "Stampanti illimitate"],
-        soon: ["Revisione umana delle traduzioni inclusa"],
+        soon: [],
       },
       groups: {
         name: "Gruppi",
@@ -291,7 +291,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         name: "Hospitality",
         tagline: "Hotels und große Betriebe",
         features: ["Unbegrenzte Speisekarten", "Alles aus Service", "Stationen und Bereiche (Bar, Terrasse, Zimmerservice)", "Unbegrenzte Drucker"],
-        soon: ["Menschliche Prüfung der Übersetzungen inklusive"],
+        soon: [],
       },
       groups: {
         name: "Gruppen",
@@ -346,7 +346,7 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
         name: "Hospitality",
         tagline: "Hôtels et grands établissements",
         features: ["Menus illimités", "Tout ce qu’inclut Service", "Postes et espaces (bar, terrasse, room service)", "Imprimantes illimitées"],
-        soon: ["Relecture humaine des traductions incluse"],
+        soon: [],
       },
       groups: {
         name: "Groupes",

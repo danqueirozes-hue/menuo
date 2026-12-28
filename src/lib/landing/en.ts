@@ -148,7 +148,6 @@ export const en: LandingDict = {
         "description": "Breakfast, lunch, dinner, bar and room service, all in 22 languages."
       }
     ],
-    "soon": "Coming soon: human review of translations included.",
     "imageAlt": "Hotel guest browsing the menu by the pool",
     "stationsAlt": "Hotel bar and kitchen, each with its own order screen"
   },

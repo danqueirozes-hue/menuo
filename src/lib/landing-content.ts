@@ -88,7 +88,7 @@ export type LandingDict = {
     note: string;
   };
   /** Hospitality plan section (hotels and large venues). */
-  hospitality: { eyebrow: string; title: string; subtitle: string; badge: string; items: Item[]; soon: string; imageAlt: string; stationsAlt: string };
+  hospitality: { eyebrow: string; title: string; subtitle: string; badge: string; items: Item[]; imageAlt: string; stationsAlt: string };
   pricing: PricingShared & {
     title: string;
     subtitle: string;
