@@ -24,12 +24,16 @@ export const dealFields = z.object({
 export const dealInclude = {
   customerUser: { select: { email: true, subscription: { select: { plan: true, interval: true, status: true } } } },
   _count: { select: { commissions: true } },
+  partner: { select: { name: true } },
 } satisfies Prisma.PartnerDealInclude;
 
 type DealWithInclude = Prisma.PartnerDealGetPayload<{ include: typeof dealInclude }>;
 
 export type ClientDeal = {
   id: string;
+  /** Who works the deal (portal admins see everyone's pipeline). */
+  partnerId: string;
+  partnerName: string;
   name: string;
   contactName: string | null;
   email: string | null;
@@ -51,6 +55,8 @@ export type ClientDeal = {
 export function dealForClient(d: DealWithInclude): ClientDeal {
   return {
     id: d.id,
+    partnerId: d.partnerId,
+    partnerName: d.partner.name,
     name: d.name,
     contactName: d.contactName,
     email: d.email,

@@ -26,7 +26,20 @@ function planText(d: { plan: string | null; interval: string }) {
   return p ? `${p.name} · ${d.interval === "annual" ? "anual" : "mensal"}` : null;
 }
 
-export function PartnerPipeline({ initialDeals, openDealId }: { initialDeals: ClientDeal[]; openDealId?: string }) {
+/** Portal admins: whose pipeline is on screen ("todos" = everyone) and the team. */
+export type PipelineScope = { selfId: string; viewing: string; team: { id: string; name: string }[] };
+
+export function PartnerPipeline({
+  initialDeals,
+  openDealId,
+  scope,
+}: {
+  initialDeals: ClientDeal[];
+  openDealId?: string;
+  scope?: PipelineScope;
+}) {
+  const viewingOther = !!scope && scope.viewing !== scope.selfId;
+  const baseHref = scope && viewingOther ? `/parceiros/negociacoes?de=${scope.viewing}` : "/parceiros/negociacoes";
   const router = useRouter();
   const [deals, setDeals] = useState(initialDeals);
   const [editing, setEditing] = useState<ClientDeal | null>(() => initialDeals.find((d) => d.id === openDealId) ?? null);
@@ -38,8 +51,8 @@ export function PartnerPipeline({ initialDeals, openDealId }: { initialDeals: Cl
 
   // Drop the ?deal= param once the card is open, so a refresh doesn't reopen it.
   useEffect(() => {
-    if (openDealId) router.replace("/parceiros/negociacoes", { scroll: false });
-  }, [openDealId, router]);
+    if (openDealId) router.replace(baseHref, { scroll: false });
+  }, [openDealId, router, baseHref]);
 
   const lost = useMemo(() => deals.filter((d) => d.stage === "lost"), [deals]);
 
@@ -68,12 +81,37 @@ export function PartnerPipeline({ initialDeals, openDealId }: { initialDeals: Cl
           <h1 className="font-display text-2xl text-ink">Negociações</h1>
           <p className="mt-1 text-sm text-ink-soft">Arraste os cards entre as etapas ou abra um card para editar.</p>
         </div>
+        {scope && (
+          <label className="flex items-center gap-2 text-sm text-ink-soft">
+            Pipeline de
+            <select
+              value={scope.viewing}
+              onChange={(e) => {
+                const v = e.target.value;
+                router.push(v === scope.selfId ? "/parceiros/negociacoes" : `/parceiros/negociacoes?de=${v}`);
+              }}
+              className="rounded-md border border-border bg-panel px-3 py-2 text-sm text-ink focus:border-amber focus:outline-none"
+            >
+              <option value={scope.selfId}>Meu pipeline</option>
+              <option value="todos">Toda a equipe</option>
+              {scope.team
+                .filter((p) => p.id !== scope.selfId)
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+            </select>
+          </label>
+        )}
+        {!viewingOther && (
         <button
           onClick={() => setCreating(true)}
           className="inline-flex items-center gap-2 rounded-full bg-navy px-5 py-2.5 text-sm font-medium text-paper hover:bg-navy-soft"
         >
           <Plus size={16} /> Nova negociação
         </button>
+        )}
       </div>
       {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
 
@@ -107,6 +145,7 @@ export function PartnerPipeline({ initialDeals, openDealId }: { initialDeals: Cl
                   <DealCard
                     key={d.id}
                     deal={d}
+                    showOwner={scope?.viewing === "todos"}
                     onOpen={() => setEditing(d)}
                     onDragStart={(e) => {
                       e.dataTransfer.setData("text/plain", d.id);
@@ -131,7 +170,7 @@ export function PartnerPipeline({ initialDeals, openDealId }: { initialDeals: Cl
           {showLost && (
             <div className="mt-3 grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
               {lost.map((d) => (
-                <DealCard key={d.id} deal={d} onOpen={() => setEditing(d)} />
+                <DealCard key={d.id} deal={d} showOwner={scope?.viewing === "todos"} onOpen={() => setEditing(d)} />
               ))}
             </div>
           )}
@@ -142,11 +181,19 @@ export function PartnerPipeline({ initialDeals, openDealId }: { initialDeals: Cl
         <DealModal
           key={editing?.id ?? "new"}
           deal={editing}
+          team={scope?.team}
           onClose={() => {
             setEditing(null);
             setCreating(false);
           }}
           onSaved={(deal) => {
+            // Handed to someone else while looking at one person's pipeline.
+            if (scope && scope.viewing !== "todos" && deal.partnerId !== scope.viewing) {
+              setDeals((list) => list.filter((d) => d.id !== deal.id));
+              setEditing(null);
+              setCreating(false);
+              return;
+            }
             upsert(deal);
             setCreating(false);
             setEditing(deal);
@@ -167,12 +214,14 @@ export function PartnerPipeline({ initialDeals, openDealId }: { initialDeals: Cl
 
 function DealCard({
   deal,
+  showOwner,
   onOpen,
   onDragStart,
   onDragEnd,
   dragging,
 }: {
   deal: ClientDeal;
+  showOwner?: boolean;
   onOpen: () => void;
   onDragStart?: (e: React.DragEvent) => void;
   onDragEnd?: () => void;
@@ -191,6 +240,7 @@ function DealCard({
       }`}
     >
       <p className="text-sm font-medium text-ink">{deal.name}</p>
+      {showOwner && <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-amber">{deal.partnerName}</p>}
       {(deal.contactName || deal.city) && (
         <p className="mt-0.5 text-xs text-ink-soft">{[deal.contactName, deal.city].filter(Boolean).join(" · ")}</p>
       )}
@@ -239,12 +289,15 @@ function toForm(d: ClientDeal | null): Form {
 
 function DealModal({
   deal,
+  team,
   onClose,
   onSaved,
   onDeleted,
   onAddedLeads,
 }: {
   deal: ClientDeal | null;
+  /** Portal admins: hand the deal to another partner. */
+  team?: { id: string; name: string }[];
   onClose: () => void;
   onSaved: (d: ClientDeal) => void;
   onDeleted: (id: string) => void;
@@ -308,6 +361,12 @@ function DealModal({
       onSaved(saved);
     });
 
+  const reassign = (partnerId: string) =>
+    run(async () => {
+      const { deal: saved } = await api(`/api/partner/deals/${deal!.id}`, "PATCH", { partnerId });
+      onSaved(saved);
+    });
+
   const remove = () =>
     run(async () => {
       if (!confirm(`Excluir a negociação "${deal!.name}"?`)) return;
@@ -327,6 +386,25 @@ function DealModal({
             <X size={20} />
           </button>
         </div>
+
+        {deal && team && team.length > 0 && (
+          <label className="mt-3 flex flex-wrap items-center gap-2 text-sm text-ink-soft">
+            Responsável
+            <select
+              value={deal.partnerId}
+              disabled={busy || deal.commissions > 0}
+              onChange={(e) => reassign(e.target.value)}
+              className="rounded-md border border-border bg-panel px-3 py-1.5 text-sm text-ink focus:border-amber focus:outline-none disabled:opacity-60"
+            >
+              {team.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+            {deal.commissions > 0 && <span className="text-xs">(já gerou comissões: não pode mudar)</span>}
+          </label>
+        )}
 
         {!deal && (
           <div className="mt-4 inline-flex rounded-full border border-border p-1 text-sm">
