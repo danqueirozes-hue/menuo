@@ -82,11 +82,12 @@ export type BuilderDict = {
   };
 };
 
-export type BuilderLocale = "en" | "pt" | "it" | "es";
+export type BuilderLocale = "en" | "pt" | "br" | "it" | "es";
 
 /** Dashboard UI language for a menu written in `sourceLanguage`. */
 export function builderLocale(sourceLanguage: string | null | undefined): BuilderLocale {
-  if (sourceLanguage === "pt-BR") return "pt";
+  // Brazilian menus get the Brazilian Portuguese dashboard.
+  if (sourceLanguage === "pt-BR") return "br";
   // Catalan writers read Spanish fluently; a full Catalan dashboard is not worth it.
   if (sourceLanguage === "ca") return "es";
   return sourceLanguage === "pt" || sourceLanguage === "it" || sourceLanguage === "es" ? sourceLanguage : "en";
@@ -217,6 +218,71 @@ const TEXT: Record<BuilderLocale, Omit<BuilderDict, "languageOptions" | "dietary
       done: "Fotos prontas. Veja cada uma: toque em ↻ para gerar outra, ou edite o prato para carregar uma foto real.",
       failed: "Não foi possível gerar {count} fotos. O serviço de fotos está em fase de testes e pode apresentar indisponibilidade temporária.",
       limit: "Atingiu o limite de fotos com IA desta conta.",
+      error: "O serviço de fotos está em fase de testes e pode apresentar indisponibilidade temporária.",
+      badge: "IA",
+      generateOne: "Gerar foto com IA",
+      regenerate: "Gerar outra foto",
+    },
+  },
+  br: {
+    intro:
+      "Adicione seções e pratos. As alterações são salvas automaticamente — publique quando estiver pronto para gerar seu código QR.",
+    publishCta: "Publicar este menu",
+    republishCta: "Publicar e código QR",
+    sourceLanguage: "Idioma de origem:",
+    sectionSuggestions: ["Entradas", "Pratos principais", "Acompanhamentos", "Sobremesas", "Bebidas"],
+    addSectionTitle: "Adicionar uma nova seção",
+    customSectionPlaceholder: "Nome personalizado da seção",
+    add: "Adicionar",
+    confirmDeleteSection: "Excluir esta seção e todos os seus pratos?",
+    confirmDeleteDish: "Excluir “{name}”?",
+    dragSection: "Arraste para reordenar a seção",
+    deleteSection: "Excluir seção",
+    noDishes: "Ainda não há pratos nesta seção.",
+    addDish: "Adicionar um prato",
+    dragDish: "Arraste para reordenar o prato",
+    editDish: "Editar prato",
+    deleteDish: "Excluir prato",
+    optionsCount: "{count} opções",
+    editor: {
+      titleEdit: "Editar prato",
+      titleNew: "Adicionar um prato",
+      name: "Nome do prato",
+      namePlaceholder: "Moqueca de peixe",
+      description: "Ingredientes / descrição",
+      descriptionPlaceholder: "Peixe, leite de coco, azeite de dendê, pimentões, coentro",
+      allergensTitle: "Alergênios (14 da UE)",
+      allergensHint: "Toque em todos os alergênios que este prato contém.",
+      confirmNoOthers: "Confirmo que não contém nenhum outro alergênio",
+      highlights: "Destaques",
+      hasVariants: "Este prato tem variações de preço (por exemplo, tamanhos)?",
+      price: "Preço",
+      pricePlaceholder: "18,50",
+      options: "Opções (2 a 3)",
+      optionPlaceholder: "ex.: Individual, Família, Meia dose",
+      optionPricePlaceholder: "12,00",
+      removeOption: "Remover opção",
+      addOption: "Adicionar outra opção",
+      photo: "Foto",
+      photoAlt: "Pré-visualização do prato",
+      uploading: "Enviando…",
+      cancel: "Cancelar",
+      saving: "Salvando…",
+      save: "Salvar prato",
+      errorName: "Informe o nome do prato.",
+      errorOptions: "Informe um nome e um preço válido para pelo menos {min} opções.",
+      errorPrice: "Informe um preço válido.",
+      errorSave: "Não foi possível salvar o prato.",
+      errorUpload: "Falha no envio",
+    },
+    aiPhotos: {
+      title: "Não tem fotos dos pratos?",
+      body: "Gere fotos ilustrativas com IA a partir do nome e dos ingredientes de cada prato. Você pode trocá-las por fotos reais quando quiser.",
+      cta: "Gerar fotos para {count} pratos",
+      generating: "Gerando fotos… {done} de {total}",
+      done: "Fotos prontas. Veja cada uma: toque em ↻ para gerar outra, ou edite o prato para enviar uma foto real.",
+      failed: "Não foi possível gerar {count} fotos. O serviço de fotos está em fase de testes e pode apresentar indisponibilidade temporária.",
+      limit: "Você atingiu o limite de fotos com IA desta conta.",
       error: "O serviço de fotos está em fase de testes e pode apresentar indisponibilidade temporária.",
       badge: "IA",
       generateOne: "Gerar foto com IA",
@@ -355,7 +421,12 @@ const TEXT: Record<BuilderLocale, Omit<BuilderDict, "languageOptions" | "dietary
   },
 };
 
-const LANGUAGE_NAME_LOCALE: Record<BuilderLocale, string> = { en: "en", pt: "pt-PT", it: "it-IT", es: "es-ES" };
+const LANGUAGE_NAME_LOCALE: Record<BuilderLocale, string> = { en: "en", pt: "pt-PT", br: "pt-BR", it: "it-IT", es: "es-ES" };
+
+/** BCP 47 tag of a dashboard UI language, for Intl formatting. */
+export function uiIntlLocale(locale: BuilderLocale): string {
+  return LANGUAGE_NAME_LOCALE[locale];
+}
 
 /** The 21 menu languages, named in the dashboard UI language. */
 export function localizedLanguageOptions(locale: BuilderLocale): { code: string; label: string }[] {

@@ -5,6 +5,7 @@ import { BuilderLocale, builderLocale } from "@/lib/builder-content";
 const LABELS: Record<BuilderLocale, { table: string; order: string; notes: string; nonFiscal: string; reprint: string }> = {
   en: { table: "TABLE", order: "Order", notes: "Notes", nonFiscal: "Not a fiscal document", reprint: "REPRINT" },
   pt: { table: "MESA", order: "Pedido", notes: "Observações", nonFiscal: "Documento não fiscal", reprint: "REIMPRESSÃO" },
+  br: { table: "MESA", order: "Pedido", notes: "Observações", nonFiscal: "Documento não fiscal", reprint: "REIMPRESSÃO" },
   it: { table: "TAVOLO", order: "Ordine", notes: "Note", nonFiscal: "Documento non fiscale", reprint: "RISTAMPA" },
   es: { table: "MESA", order: "Pedido", notes: "Observaciones", nonFiscal: "Documento no fiscal", reprint: "REIMPRESIÓN" },
 };

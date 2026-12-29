@@ -128,6 +128,55 @@ const TEXT: Record<
       cta: "Rever menu importado",
     },
   },
+  br: {
+    greeting: "Olá {name},",
+    signoff: "Até breve,",
+    team: "A equipe MENUO",
+    questions: "Alguma dúvida? Basta responder a este e-mail — quem responde é uma pessoa.",
+    translations: "As traduções para 22 idiomas são automáticas: você escreve o menu uma vez, no seu idioma.",
+    dateLocale: "pt-BR",
+    empty: {
+      subject: "Seu menu MENUO está a 5 minutos de ficar pronto",
+      intro: "Obrigado por criar <strong>{restaurant}</strong> no MENUO! Seu menu ainda está vazio — veja como colocá-lo online hoje:",
+      steps: [
+        "Crie uma seção (ex.: Entradas, Pratos principais, Bebidas).",
+        "Adicione os pratos: nome, preço e foto.",
+        "Publique grátis no idioma do menu e imprima o código QR — sem cartão.",
+      ],
+      cta: "Criar meu menu",
+    },
+    hasDishes: {
+      subject: "Seu menu está pronto para ficar online",
+      intro: "Bom começo com <strong>{restaurant}</strong> — seu menu já tem {count} pratos! Publique-o grátis no idioma original e obtenha o código QR, sem cartão. Para mostrá-lo nos 22 idiomas, comece o teste grátis de 14 dias de um plano pago (pede cartão, nada é cobrado durante 14 dias e pode cancelar quando quiser).",
+      cta: "Publicar meu menu",
+    },
+    choosePlan: {
+      subject: "Falta um passo para ativar o MENUO",
+      intro: "A conta de <strong>{restaurant}</strong> está criada, mas ainda não está ativa. Escolha um plano e adicione seu cartão para começar o teste grátis de 14 dias — hoje nada é cobrado e você pode cancelar a qualquer momento antes do fim.",
+      cta: "Escolher meu plano",
+    },
+    welcome: {
+      subject: "Seu teste grátis de 14 dias começou",
+      intro: "Boas-vindas ao MENUO! O teste grátis de <strong>{restaurant}</strong> está ativo até <strong>{date}</strong>. A melhor forma de aproveitar: coloque o menu online esta semana e veja os clientes lendo no próprio idioma.",
+      steps: [
+        "Envie uma foto do seu menu atual (o MENUO preenche tudo para você) ou crie as seções (ex.: Entradas, Pratos principais, Bebidas).",
+        "Adicione os pratos: nome, preço e foto.",
+        "Publique e imprima o código QR — o cartão de mesa fica pronto para baixar.",
+      ],
+      cta: "Criar meu menu",
+      billingNote: "Nada é cobrado antes de {date}. Você pode mudar de plano ou cancelar a qualquer momento em Faturamento.",
+    },
+    nudge: {
+      subject: "Faltam {days} dias de teste — seu menu ainda está vazio",
+      intro: "O teste grátis de <strong>{restaurant}</strong> termina em <strong>{date}</strong> e seu menu ainda não tem pratos. Adicionar os primeiros demora cerca de 5 minutos — algumas entradas e bebidas são um bom começo; o resto você completa depois.",
+      cta: "Adicionar os primeiros pratos",
+    },
+    importReady: {
+      subject: "Seu menu foi lido: {count} pratos prontos para adicionar",
+      intro: "Terminamos de ler o menu de <strong>{restaurant}</strong> que você nos enviou e encontramos <strong>{count} pratos</strong>. Revise-os e adicione-os ao seu menu com um clique — depois é só traduzir e publicar.",
+      cta: "Revisar menu importado",
+    },
+  },
   it: {
     greeting: "Ciao {name},",
     signoff: "A presto,",

@@ -3,7 +3,7 @@ import { opsPage } from "@/lib/ops-page";
 import { prisma } from "@/lib/prisma";
 import { getGroupContent } from "@/lib/dashboard-group-content";
 import { PlanLock } from "@/components/dashboard/PlanLock";
-import { builderLocale } from "@/lib/builder-content";
+import { builderLocale, uiIntlLocale } from "@/lib/builder-content";
 import { GroupSyncForm } from "@/components/dashboard/GroupSyncForm";
 
 const th = "px-3 py-2 text-start text-xs font-semibold uppercase tracking-wide text-ink-soft";
@@ -79,7 +79,7 @@ export default async function GroupPage({ params }: { params: Promise<{ restaura
   const nameOf = new Map(locations.map((l) => [l.id, l.name]));
   const allMenus = locations.flatMap((l) => l.menus.map((m) => ({ ...m, restaurantId: l.id })));
   const masters = allMenus.filter((m) => !m.masterMenuId);
-  const fmt = new Intl.DateTimeFormat(builderLocale(restaurant.menus[0]?.defaultLanguage), { dateStyle: "short", timeStyle: "short" });
+  const fmt = new Intl.DateTimeFormat(uiIntlLocale(builderLocale(restaurant.menus[0]?.defaultLanguage)), { dateStyle: "short", timeStyle: "short" });
 
   return (
     <div>
