@@ -40,6 +40,7 @@ export async function POST(req: Request) {
       email,
       passwordHash,
       signupLocale: locale,
+      market: locale === "br" ? "br" : "eu",
       restaurants: {
         create: {
           name: restaurantName,

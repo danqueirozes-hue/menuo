@@ -4,9 +4,9 @@ import { z } from "zod";
 import { PUBLISH_RETURN_PATH } from "@/lib/publish-return";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getPlan, PLAN_ORDER, PLANS, priceCentsFor, type BillingInterval, type SellablePlanKey } from "@/lib/plans";
+import { getPlan, marketCurrency, PLAN_ORDER, PLANS, priceCentsFor, type BillingInterval, type Currency, type Market, type SellablePlanKey } from "@/lib/plans";
 import { getStripe, getStripePriceId } from "@/lib/stripe";
-import { getRequestLocale } from "@/lib/request-locale";
+import { getAccountLocale } from "@/lib/request-locale";
 import type { SiteLocale } from "@/lib/landing-content";
 
 // Shown above Checkout's pay button, next to Stripe's optional "purchasing as
@@ -19,6 +19,7 @@ const TAX_ID_HINT: Record<SiteLocale, string> = {
   es: "¿Compras para tu negocio? Añade tu NIF/CIF para recibir la factura a nombre de tu empresa.",
   fr: "Vous achetez pour votre entreprise ? Indiquez votre numéro de TVA pour recevoir la facture à son nom.",
   de: "Kaufen Sie für Ihr Unternehmen? Geben Sie Ihre USt-IdNr. an, um die Rechnung auf Ihre Firma zu erhalten.",
+  br: "Comprando para sua empresa? Informe o CNPJ para receber a fatura em nome da empresa.",
 };
 
 // Only ever offered once per customer: gated below on the account not
@@ -55,12 +56,15 @@ export async function POST(req: Request) {
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const stripe = getStripe();
-  const priceId = getStripePriceId(planKey, interval);
+  const account = await prisma.user.findUnique({ where: { id: userId }, select: { market: true } });
+  const market: Market = account?.market === "br" ? "br" : "eu";
+  const currency = marketCurrency(market);
+  const priceId = getStripePriceId(planKey, interval, market);
 
   if (stripe && !priceId) {
     // Live Stripe but this price isn't configured: never fall back to the
     // free dev activation below.
-    console.error(`[checkout] missing Stripe price for ${planKey}/${interval}`);
+    console.error(`[checkout] missing Stripe price for ${planKey}/${interval} (${market})`);
     return NextResponse.json({ error: "This plan isn't available yet." }, { status: 503 });
   }
 
@@ -83,11 +87,11 @@ export async function POST(req: Request) {
   // instead of opening a second one. Upgrades apply now (prorated);
   // downgrades wait for the end of the period that's already paid.
   if (existing?.stripeSubscriptionId && (existing.status === "active" || existing.status === "trialing")) {
-    const result = await changePlan(stripe, existing, planKey, interval, quantity, priceId);
+    const result = await changePlan(stripe, existing, planKey, interval, quantity, priceId, currency);
     return NextResponse.json({ devMode: false, changed: true, ...result });
   }
 
-  const locale = await getRequestLocale();
+  const locale = await getAccountLocale(market);
   const isFirstTimeCustomer = !existing?.stripeCustomerId;
 
   const params: Stripe.Checkout.SessionCreateParams = {
@@ -146,10 +150,10 @@ export async function POST(req: Request) {
 }
 
 /** Monthly-equivalent list price, to tell an upgrade from a downgrade. */
-function monthlyValue(planKey: string, interval: BillingInterval, quantity: number): number {
+function monthlyValue(planKey: string, interval: BillingInterval, quantity: number, currency: Currency): number {
   const p = getPlan(planKey);
   if (!p) return 0;
-  const cents = priceCentsFor(p, interval, quantity);
+  const cents = priceCentsFor(p, interval, quantity, currency);
   return interval === "annual" ? cents / 12 : cents;
 }
 
@@ -159,7 +163,8 @@ async function changePlan(
   planKey: SellablePlanKey,
   interval: BillingInterval,
   quantity: number,
-  priceId: string
+  priceId: string,
+  currency: Currency
 ): Promise<{ scheduledAt?: string }> {
   const sub = await stripe.subscriptions.retrieve(existing.stripeSubscriptionId!);
   const item = sub.items.data[0];
@@ -167,7 +172,7 @@ async function changePlan(
   const metadata = { userId: existing.userId, plan: planKey, interval, quantity: String(quantity) };
   const currentInterval: BillingInterval = existing.interval === "annual" ? "annual" : "monthly";
   const isUpgrade =
-    monthlyValue(planKey, interval, quantity) >= monthlyValue(existing.plan, currentInterval, existing.quantity) &&
+    monthlyValue(planKey, interval, quantity, currency) >= monthlyValue(existing.plan, currentInterval, existing.quantity, currency) &&
     !(currentInterval === "annual" && interval === "monthly");
 
   if (isUpgrade) {

@@ -19,3 +19,17 @@
 [[edge_functions]]
   path = "/api/track"
   function = "track-geo"
+
+# Brazilian operation: "/" from Brazil → /br; /br from outside Brazil → /pt.
+# See netlify/edge-functions/br-geo.ts.
+[[edge_functions]]
+  path = "/"
+  function = "br-geo"
+
+[[edge_functions]]
+  path = "/br"
+  function = "br-geo"
+
+[[edge_functions]]
+  path = "/br/*"
+  function = "br-geo"

@@ -6,9 +6,25 @@ import { pt } from "./landing/pt";
 import { es } from "./landing/es";
 import { fr } from "./landing/fr";
 import { de } from "./landing/de";
+import { br } from "./landing/br";
 
-export const SITE_LOCALES =["en", "es", "pt", "it", "de", "fr"] as const;
+export const SITE_LOCALES = ["en", "es", "pt", "it", "de", "fr", "br"] as const;
 export type SiteLocale = (typeof SITE_LOCALES)[number];
+
+/** The European site. "br" (Brazilian Portuguese, /br) is never listed here:
+ * the Brazilian operation is invisible from Europe (no language switcher,
+ * footer link or hreflang points to it; see netlify/edge-functions/geo.ts). */
+export const PUBLIC_SITE_LOCALES = ["en", "es", "pt", "it", "de", "fr"] as const satisfies readonly SiteLocale[];
+
+/** Languages offered by the switchers on a page in `current`. */
+export function switcherLocales(current: SiteLocale): readonly SiteLocale[] {
+  return current === "br" ? ["br", ...PUBLIC_SITE_LOCALES] : PUBLIC_SITE_LOCALES;
+}
+
+/** <html lang> / Intl tag of a site locale. */
+export function localeTag(locale: SiteLocale): string {
+  return locale === "br" ? "pt-BR" : locale;
+}
 
 export const LOCALE_LABELS: Record<SiteLocale, string> = {
   en: "English",
@@ -17,6 +33,7 @@ export const LOCALE_LABELS: Record<SiteLocale, string> = {
   it: "Italiano",
   de: "Deutsch",
   fr: "Français",
+  br: "Português (Brasil)",
 };
 
 export function isSiteLocale(value: string): value is SiteLocale {
@@ -107,4 +124,4 @@ export type LandingDict = {
   chat: { cta: string; label: string };
 };
 
-export const LANDING_CONTENT: Record<SiteLocale, LandingDict> = { en, it, pt, es, fr, de };
+export const LANDING_CONTENT: Record<SiteLocale, LandingDict> = { en, it, pt, es, fr, de, br };

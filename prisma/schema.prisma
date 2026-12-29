@@ -30,6 +30,10 @@ model User {
   // Landing language the visitor signed up from (/it, /pt...): the language
   // of marketing emails. Null for accounts created before 2026-12-08.
   signupLocale          String?
+  // Sales market: "eu" (default) or "br" (accounts created from the hidden
+  // /br site). Drives the currency and Stripe prices, the Brazilian
+  // dashboard and the features that don't apply in Brazil (allergens).
+  market                String               @default("eu")
   // AI menu imports (PDF/photo → draft) started by this account; capped
   // per account to keep the per-call AI cost predictable.
   menuImportCount       Int                  @default(0)

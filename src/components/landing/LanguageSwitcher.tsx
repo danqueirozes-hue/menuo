@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { Globe } from "lucide-react";
-import { SITE_LOCALES, LOCALE_LABELS, SITE_LOCALE_COOKIE, localeHref, SiteLocale } from "@/lib/landing-content";
+import { switcherLocales, LOCALE_LABELS, SITE_LOCALE_COOKIE, localeHref, SiteLocale } from "@/lib/landing-content";
 
 export function LanguageSwitcher({ current }: { current: SiteLocale }) {
   const [open, setOpen] = useState(false);
@@ -34,7 +34,7 @@ export function LanguageSwitcher({ current }: { current: SiteLocale }) {
 
       {open && (
         <div className="absolute right-0 z-50 mt-2 w-40 overflow-hidden rounded-lg border border-border bg-panel shadow-lg">
-          {SITE_LOCALES.map((locale) => (
+          {switcherLocales(current).map((locale) => (
             <Link
               key={locale}
               href={localeHref(locale)}

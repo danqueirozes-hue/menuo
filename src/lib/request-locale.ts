@@ -15,3 +15,11 @@ export async function getRequestLocale(): Promise<SiteLocale> {
   }
   return "en";
 }
+
+/** Site language for an account's billing screens: Brazilian accounts always
+ * get the Brazilian texts, and no European account ever does. */
+export async function getAccountLocale(market: string | null | undefined): Promise<SiteLocale> {
+  if (market === "br") return "br";
+  const locale = await getRequestLocale();
+  return locale === "br" ? "pt" : locale;
+}

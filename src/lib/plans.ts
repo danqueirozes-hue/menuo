@@ -9,6 +9,13 @@ export type SellablePlanKey = "essential" | "service" | "hospitality-v2" | "grou
 export type LegacyPlanKey = "business" | "hospitality" | "multi-location";
 export type PlanKey = SellablePlanKey | LegacyPlanKey;
 export type BillingInterval = "monthly" | "annual";
+/** EUR for Europe; BRL for the Brazilian market (User.market = "br"). */
+export type Currency = "EUR" | "BRL";
+export type Market = "eu" | "br";
+
+export function marketCurrency(market: string | null | undefined): Currency {
+  return market === "br" ? "BRL" : "EUR";
+}
 
 export type Plan = {
   key: PlanKey;
@@ -33,6 +40,14 @@ export const PLANS: Record<PlanKey, Plan> = {
   "multi-location": { key: "multi-location", name: "Multi-location", priceCents: 6990, isFromPrice: true, legacy: true },
 };
 
+/** Brazilian monthly prices, in centavos (only the plans sold there). */
+const BRL_PRICE_CENTS: Partial<Record<PlanKey, number>> = {
+  essential: 4990,
+  service: 13990,
+  "hospitality-v2": 21990,
+  groups: 9990,
+};
+
 /** Plans on sale, in display order. */
 export const PLAN_ORDER: SellablePlanKey[] = ["essential", "service", "hospitality-v2", "groups"];
 /** Every key a subscription can carry (admin, partner deals). */
@@ -49,9 +64,10 @@ export function isSellablePlan(key: string): key is SellablePlanKey {
 /** Annual: 10x the monthly price (2 months free), on every plan. Per-location
  * plans multiply by quantity. */
 /** quantity: locations on a per-location plan (at least its minimum); omitted = the price of one location. */
-export function priceCentsFor(plan: Plan, interval: BillingInterval, quantity?: number): number {
+export function priceCentsFor(plan: Plan, interval: BillingInterval, quantity?: number, currency: Currency = "EUR"): number {
   const units = plan.perLocation && quantity !== undefined ? Math.max(quantity, plan.minQuantity ?? 1) : 1;
-  const monthly = plan.priceCents * units;
+  const base = currency === "BRL" ? (BRL_PRICE_CENTS[plan.key] ?? plan.priceCents) : plan.priceCents;
+  const monthly = base * units;
   if (interval === "monthly") return monthly;
   return monthly * 10;
 }
@@ -69,6 +85,8 @@ export type PriceLabels = {
   perYear: string;
   /** Grupos: "/location". */
   perLocation?: string;
+  /** Defaults to EUR. */
+  currency?: Currency;
 };
 
 const DEFAULT_PRICE_LABELS: PriceLabels = { from: "From", perMonth: "/mo", perYear: "/yr", perLocation: " per location" };
@@ -78,15 +96,18 @@ export function formatPlanPrice(
   interval: BillingInterval,
   labels: PriceLabels = DEFAULT_PRICE_LABELS
 ): string {
-  const cents = priceCentsFor(plan, interval);
+  const currency = labels.currency ?? "EUR";
+  const cents = priceCentsFor(plan, interval, undefined, currency);
   const prefix = plan.isFromPrice ? `${labels.from} ` : "";
   const suffix = (plan.perLocation ? (labels.perLocation ?? "") : "") + (interval === "annual" ? labels.perYear : labels.perMonth);
   const amount = labels.locale
     ? new Intl.NumberFormat(labels.locale, {
         style: "currency",
-        currency: "EUR",
+        currency,
         minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
       }).format(cents / 100)
-    : `€${formatAmount(cents)}`;
+    : currency === "BRL"
+      ? `R$ ${formatAmount(cents)}`
+      : `€${formatAmount(cents)}`;
   return `${prefix}${amount}${suffix}`;
 }

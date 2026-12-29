@@ -26,6 +26,7 @@ export function MenuImporter({
   currency,
   allergenNames,
   resumeJobId,
+  hideAllergens = false,
   maxPhotos,
   maxPdfBytes,
   upgradeHref,
@@ -40,6 +41,8 @@ export function MenuImporter({
   allergenNames: Record<AllergenKey, string>;
   /** Import started earlier and not applied yet: picked up where it was. */
   resumeJobId?: string | null;
+  /** Brazilian accounts: no allergen list. */
+  hideAllergens?: boolean;
   /** Plan limits for this account. */
   maxPhotos: number;
   maxPdfBytes: number;
@@ -179,7 +182,7 @@ export function MenuImporter({
                   <div className="min-w-0">
                     <p className="text-ink">{item.name}</p>
                     {item.description && <p className="text-xs text-ink-soft">{item.description}</p>}
-                    {item.allergens.length > 0 && (
+                    {!hideAllergens && item.allergens.length > 0 && (
                       <p className="mt-0.5 text-xs text-amber">
                         {t.allergensToConfirm}: {item.allergens.map((a) => allergenNames[a]).join(", ")}
                       </p>

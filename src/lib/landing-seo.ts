@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_LOCALES, localeHref, type SiteLocale } from "./landing-content";
+import { PUBLIC_SITE_LOCALES, localeHref, type SiteLocale } from "./landing-content";
 
 /** Search/ads copy per landing locale (title + meta description, also used for
  * the Open Graph preview WhatsApp shows when a link is shared). */
@@ -24,6 +24,13 @@ const SEO: Record<SiteLocale, { title: string; description: string; ogAlt: strin
       "Transforme o seu menu num menu digital em 22 idiomas com um só QR code. Pedidos na mesa, ecrã de cozinha e alergénios da UE, sem app. Comece grátis.",
     ogAlt: "Suporte de mesa MENUO com QR code numa mesa de restaurante no campo toscano",
     ogLocale: "pt_PT",
+  },
+  br: {
+    title: "Menu digital multilíngue com QR code para restaurantes · MENUO",
+    description:
+      "Transforme seu menu em um menu digital em 22 idiomas com um só QR code. Pedidos na mesa, tela da cozinha e chamada do garçom, sem app. Comece grátis.",
+    ogAlt: "Suporte de mesa MENUO com QR code em uma mesa de restaurante no campo toscano",
+    ogLocale: "pt_BR",
   },
   es: {
     title: "Carta digital multilingüe con código QR para restaurantes · MENUO",
@@ -52,10 +59,12 @@ const SEO: Record<SiteLocale, { title: string; description: string; ogAlt: strin
  * Graph for one landing locale. */
 export function landingMetadata(locale: SiteLocale): Metadata {
   const seo = SEO[locale];
-  const languages: Record<string, string> = Object.fromEntries(
-    SITE_LOCALES.map((l) => [l, localeHref(l)]),
-  );
-  languages["x-default"] = "/";
+  // The Brazilian page only points to itself, and no European page points
+  // to it (see PUBLIC_SITE_LOCALES).
+  const languages: Record<string, string> =
+    locale === "br"
+      ? { "pt-BR": localeHref("br") }
+      : { ...Object.fromEntries(PUBLIC_SITE_LOCALES.map((l) => [l, localeHref(l)])), "x-default": "/" };
   return {
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://menuoglobal.com"),
     title: seo.title,
@@ -84,6 +93,9 @@ export const LANDING_IMAGE_ALTS: Record<SiteLocale, { tables: [string, string] }
   },
   pt: {
     tables: ["Suporte de mesa MENUO com QR code num terraço com vista para a Torre Eiffel", "Suporte de mesa MENUO com QR code num restaurante à beira-mar"],
+  },
+  br: {
+    tables: ["Suporte de mesa MENUO com QR code em um terraço com vista para a Torre Eiffel", "Suporte de mesa MENUO com QR code em um restaurante à beira-mar"],
   },
   es: {
     tables: ["Soporte de mesa MENUO con código QR en una terraza con vistas a la Torre Eiffel", "Soporte de mesa MENUO con código QR en un restaurante junto al mar"],

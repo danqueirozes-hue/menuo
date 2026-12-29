@@ -77,8 +77,9 @@ export default async function MenuBuilderPage({
 
   const dashboardText = getDashboardContent(menu.defaultLanguage);
   const plan = await planForUser(session.user.id);
+  const hideAllergens = plan.market === "br";
   const lockFor = async (feature: "ai_images" | "allergens", body: string) =>
-    plan.entitlements[feature]
+    plan.entitlements[feature] || (feature === "allergens" && hideAllergens)
       ? undefined
       : {
           title: dashboardText.plan.lockedTitle.replace("{plan}", await minimumPlanName(feature)),
@@ -208,6 +209,7 @@ export default async function MenuBuilderPage({
         dict={dict}
         aiPhotosEnabled={aiPhotosConfigured()}
         locks={locks}
+        hideAllergens={hideAllergens}
       />
     </div>
   );

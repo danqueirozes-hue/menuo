@@ -3,7 +3,7 @@ import { Mail } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { InstagramIcon } from "@/components/ui/InstagramIcon";
 import { CookiePreferencesLink } from "@/components/landing/CookiePreferencesLink";
-import { LOCALE_LABELS, SITE_LOCALES, SiteLocale, localeHref } from "@/lib/landing-content";
+import { LOCALE_LABELS, switcherLocales, SiteLocale, localeHref } from "@/lib/landing-content";
 import { LANDING_CONFIG } from "@/lib/landing/config";
 
 const PARTNERS_LABEL: Record<SiteLocale, string> = {
@@ -13,6 +13,7 @@ const PARTNERS_LABEL: Record<SiteLocale, string> = {
   es: "Socios",
   fr: "Partenaires",
   de: "Partner",
+  br: "Parceiros",
 };
 
 export function Footer({ tagline, cookies, locale }: { tagline: string; cookies: string; locale: SiteLocale }) {
@@ -43,7 +44,7 @@ export function Footer({ tagline, cookies, locale }: { tagline: string; cookies:
         </div>
       </div>
       <div className="mx-auto mt-6 flex max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-2 px-6 text-xs">
-        {SITE_LOCALES.map((l) => (
+        {switcherLocales(locale).map((l) => (
           <Link key={l} href={localeHref(l)} className={l === locale ? "text-amber" : "hover:text-amber"}>
             {LOCALE_LABELS[l]}
           </Link>

@@ -9,6 +9,7 @@ import { ClientItem, AiPhotoControls } from "./types";
 import { DIETARY_TAGS } from "@/lib/dietary-tags";
 import type { BuilderDict } from "@/lib/builder-content";
 import { normalizeAllergens } from "@/lib/allergens";
+import { useAllergensHidden } from "./allergens-visibility";
 
 export function SortableItem({
   item,
@@ -25,6 +26,7 @@ export function SortableItem({
   onDelete: () => void;
   aiPhoto?: AiPhotoControls;
 }) {
+  const hideAllergens = useAllergensHidden();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: item.id,
   });
@@ -85,7 +87,7 @@ export function SortableItem({
         {item.description && (
           <p className="mt-0.5 line-clamp-1 text-xs text-ink-soft">{item.description}</p>
         )}
-        {item.allergens.length > 0 && (
+        {!hideAllergens && item.allergens.length > 0 && (
           <p className="mt-0.5 text-[11px] text-red-700/80">
             {normalizeAllergens(item.allergens)
               .map((k) => dict.allergens[k])

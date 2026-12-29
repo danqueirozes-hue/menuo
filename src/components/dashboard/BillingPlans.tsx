@@ -232,7 +232,7 @@ export function BillingPlans({
                     className="w-16 rounded-md border border-border bg-paper px-2 py-1 text-sm"
                   />
                   <span className="text-xs text-ink-soft">
-                    = {formatCents(priceCentsFor(plan, interval, locations), dict.price.locale)}
+                    = {formatCents(priceCentsFor(plan, interval, locations, dict.price.currency), dict.price.locale, dict.price.currency)}
                     {interval === "annual" ? dict.price.perYear : dict.price.perMonth}
                   </span>
                 </div>
@@ -262,8 +262,8 @@ export function BillingPlans({
   );
 }
 
-function formatCents(cents: number, locale?: string): string {
-  return new Intl.NumberFormat(locale ?? "en-IE", { style: "currency", currency: "EUR" }).format(cents / 100);
+function formatCents(cents: number, locale?: string, currency: string = "EUR"): string {
+  return new Intl.NumberFormat(locale ?? "en-IE", { style: "currency", currency }).format(cents / 100);
 }
 
 function FeatureList({ features, soon, soonBadge }: { features: string[]; soon: string[]; soonBadge: string }) {

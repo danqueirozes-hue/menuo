@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
-import { LOCALE_LABELS, SITE_LOCALES, SITE_LOCALE_COOKIE, SiteLocale, localeHref } from "@/lib/landing-content";
+import { LOCALE_LABELS, switcherLocales, SITE_LOCALE_COOKIE, SiteLocale, localeHref } from "@/lib/landing-content";
 import type { NavLink } from "@/components/landing/Navbar";
 
 export function MobileMenu({ links, login, locale }: { links: NavLink[]; login: string; locale: SiteLocale }) {
@@ -36,7 +36,7 @@ export function MobileMenu({ links, login, locale }: { links: NavLink[]; login: 
               {login}
             </Link>
             <div className="mt-5 flex flex-wrap gap-2">
-              {SITE_LOCALES.map((l) => (
+              {switcherLocales(locale).map((l) => (
                 <Link
                   key={l}
                   href={localeHref(l)}

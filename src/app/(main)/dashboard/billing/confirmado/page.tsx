@@ -3,7 +3,9 @@ import { CircleCheck } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { CheckoutConversion } from "@/components/dashboard/CheckoutConversion";
 import { getBillingContent } from "@/lib/billing-content";
-import { getRequestLocale } from "@/lib/request-locale";
+import { getAccountLocale } from "@/lib/request-locale";
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { PUBLISH_RETURN_PATH } from "@/lib/publish-return";
 
 // Stripe Checkout's success_url. Only reachable by completing checkout (card
@@ -13,7 +15,11 @@ import { PUBLISH_RETURN_PATH } from "@/lib/publish-return";
 const NEXT_PATH = PUBLISH_RETURN_PATH;
 
 export default async function BillingConfirmedPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const { confirmed } = getBillingContent(await getRequestLocale());
+  const session = await auth();
+  const account = session?.user?.id
+    ? await prisma.user.findUnique({ where: { id: session.user.id }, select: { market: true } })
+    : null;
+  const { confirmed } = getBillingContent(await getAccountLocale(account?.market));
   const { next } = await searchParams;
   // Came from "Publish": the main button finishes publishing the menu.
   const publishHref = next && NEXT_PATH.test(next) ? next : null;

@@ -47,7 +47,13 @@ export default async function PublicMenuPage({
   const ent = plan.entitlements;
   if (!(await isMenuWithinPlan(menu, menu.restaurant.ownerId, ent))) notFound();
   const lang = ent.publish_translations ? requestedLang : menu.defaultLanguage;
-  const features = { languages: ent.publish_translations, allergens: ent.allergens, branding: !ent.remove_branding };
+  const features = {
+    languages: ent.publish_translations,
+    allergens: ent.allergens,
+    // Brazil: no allergens, but guests keep the vegetarian/vegan filter.
+    diet: ent.allergens || plan.market === "br",
+    branding: !ent.remove_branding,
+  };
   const sections = menu.sections.map((section) => ({
     ...section,
     items: section.items.map((item) => ({

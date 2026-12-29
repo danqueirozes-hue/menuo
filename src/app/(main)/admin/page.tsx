@@ -132,7 +132,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     prisma.user.findMany({
       where: NOT_DEMO_USER,
       orderBy: { createdAt: "desc" },
-      select: { createdAt: true, subscription: true },
+      select: { createdAt: true, market: true, subscription: true },
     }),
     prisma.restaurant.count({ where: { owner: NOT_DEMO_USER } }),
     prisma.menu.count({ where: { restaurant: { owner: NOT_DEMO_USER } } }),
@@ -221,6 +221,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const totalAccounts = users.length;
   let activeCount = 0;
   let mrrCents = 0;
+  // Brazilian accounts pay in BRL: kept apart, never summed with EUR.
+  let mrrBrlCents = 0;
   const byPlan: Record<string, number> = {};
 
   for (const user of users) {
@@ -233,8 +235,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     const plan = getPlan(sub.plan);
     if (!plan) continue;
     const interval = (sub.interval as BillingInterval) ?? "monthly";
-    const cents = priceCentsFor(plan, interval, sub.quantity);
-    mrrCents += interval === "annual" ? Math.round(cents / 12) : cents;
+    const isBr = user.market === "br";
+    const cents = priceCentsFor(plan, interval, sub.quantity, isBr ? "BRL" : "EUR");
+    const monthly = interval === "annual" ? Math.round(cents / 12) : cents;
+    if (isBr) mrrBrlCents += monthly;
+    else mrrCents += monthly;
   }
 
   return (
@@ -257,6 +262,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <p className="mt-1 text-xs text-ink-soft">
             ≈ {formatPrice(mrrCents * 12, "EUR")}/yr · based on subscription records, not actual Stripe payments
           </p>
+          {mrrBrlCents > 0 && (
+            <p className="mt-1 text-xs text-ink-soft">Brazil: {formatPrice(mrrBrlCents, "BRL", "pt-BR")}/mo</p>
+          )}
         </div>
       </div>
 

@@ -7,18 +7,21 @@ import { getSubscription, getEffectiveLimits, getUserRestaurants, isSubscription
 import { Logo } from "@/components/ui/Logo";
 import { BillingPlans } from "@/components/dashboard/BillingPlans";
 import { getBillingContent } from "@/lib/billing-content";
-import { getRequestLocale } from "@/lib/request-locale";
+import { getAccountLocale } from "@/lib/request-locale";
+import { prisma } from "@/lib/prisma";
 
 export default async function BillingPage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
   const { from } = await searchParams;
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
 
-  const [subscription, restaurants, locale] = await Promise.all([
+  const [subscription, restaurants, account] = await Promise.all([
     getSubscription(session.user.id),
     getUserRestaurants(session.user.id),
-    getRequestLocale(),
+    prisma.user.findUnique({ where: { id: session.user.id }, select: { market: true } }),
   ]);
+  // Brazilian accounts see BRL prices in pt-BR; EU accounts never do.
+  const locale = await getAccountLocale(account?.market);
   // Sent here by "Publish": remind them of the free trial before the plans.
   const fromPublish = from === "publish" && !isSubscriptionActive(subscription);
   const eligibleForTrial = !subscription?.stripeCustomerId;

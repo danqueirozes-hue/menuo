@@ -221,6 +221,8 @@ export type AccountPlan = {
   /** Locations paid for (Groups); 1 otherwise. */
   quantity: number;
   entitlements: Entitlements;
+  /** "br" for the Brazilian operation (no EU allergen list). */
+  market?: "eu" | "br";
 };
 
 /** Resolves an account's plan and effective limits from its subscription.
@@ -262,8 +264,14 @@ export async function planForSubscription(sub: SubscriptionLike): Promise<Accoun
 }
 
 export async function planForUser(userId: string): Promise<AccountPlan> {
-  const sub = await prisma.subscription.findUnique({ where: { userId } });
-  return planForSubscription(sub);
+  const [sub, user] = await Promise.all([
+    prisma.subscription.findUnique({ where: { userId } }),
+    prisma.user.findUnique({ where: { id: userId }, select: { market: true } }),
+  ]);
+  const plan = await planForSubscription(sub);
+  if (user?.market !== "br") return { ...plan, market: "eu" };
+  // Brazil: allergens aren't part of the offer; vegetarian/vegan stay.
+  return { ...plan, market: "br", entitlements: { ...plan.entitlements, allergens: false } };
 }
 
 /** Cheapest paid plan that turns a feature on (for "Fazer upgrade"). */

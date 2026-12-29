@@ -94,8 +94,8 @@ function variantLabel(variant: ItemVariant, lang: string, defaultLang: string) {
   return variant.translations.find((t) => t.language === lang)?.label ?? variant.label;
 }
 
-export type MenuFeatures = { languages: boolean; allergens: boolean; branding: boolean };
-const FULL_FEATURES: MenuFeatures = { languages: true, allergens: true, branding: false };
+export type MenuFeatures = { languages: boolean; allergens: boolean; branding: boolean; /** Vegetarian/vegan filter (defaults to `allergens`). */ diet?: boolean };
+const FULL_FEATURES: MenuFeatures = { languages: true, allergens: true, branding: false, diet: true };
 
 function MadeWith({ lang }: { lang: string }) {
   const [before, after] = madeWithParts(lang);
@@ -285,7 +285,7 @@ export function MenuView({
               {features.languages && (
                 <LanguageSwitch slug={restaurant.slug} basePath={restaurant.basePath} lang={lang} variant="compact" />
               )}
-              {features.allergens && (
+              {(features.allergens || features.diet) && (
                 <FilterTrigger
                   lang={lang}
                   activeCount={activeFilterCount}
@@ -464,9 +464,10 @@ export function MenuView({
         </footer>
       )}
 
-      {!print && features.allergens && (
+      {!print && (features.allergens || features.diet) && (
         <FilterSheet
           lang={lang}
+          showAllergens={features.allergens}
           open={filterOpen}
           avoid={avoid}
           only={only}

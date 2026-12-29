@@ -40,6 +40,24 @@ const COPY: Record<SiteLocale, Copy> = {
     signoff: "Até breve,",
     team: "A equipa MENUO",
   },
+  br: {
+    subject: "Você está perto de atrair mais turistas para seu restaurante com o MENUO",
+    greeting: "Olá {name},",
+    intro:
+      "A conta do <strong>{restaurant}</strong> já está criada. Em poucos minutos seu menu pode falar a língua de cada cliente que entra pela porta.",
+    listTitle: "Tudo o que espera por você:",
+    bullets: [
+      "<strong>Você só paga se gostar do MENUO ;D</strong> — Use a plataforma 14 dias grátis e cancele quando quiser antes do fim.",
+      "<strong>Importe seu menu automaticamente</strong> a partir de um PDF ou de uma foto.",
+      "<strong>Traduza seu menu para 22 idiomas</strong> sem mudar o código QR.",
+      "<strong>Aumente a receita do seu restaurante:</strong> quem entende o menu pede com mais confiança.",
+    ],
+    closing: "São muitos benefícios por muito pouco: menos de R$ 1,70 por dia no plano Essential.",
+    cta: "Continuar meu menu",
+    questions: "Tem dúvidas? Basta responder a este e-mail: quem responde é uma pessoa de verdade.",
+    signoff: "Até breve,",
+    team: "A equipe MENUO",
+  },
   it: {
     subject: "Sei vicino ad attirare più turisti nel tuo ristorante con MENUO",
     greeting: "Ciao {name},",

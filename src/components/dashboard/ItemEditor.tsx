@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { ClientItem } from "./types";
 import { DIET_TAGS, HIGHLIGHT_TAGS, DietaryKey, DietaryFlags } from "@/lib/dietary-tags";
 import { ALLERGEN_KEYS, AllergenKey, normalizeAllergens } from "@/lib/allergens";
+import { useAllergensHidden } from "./allergens-visibility";
 import { PlanLock, type PlanLockInfo } from "./PlanLock";
 import { resizeImageForUpload } from "@/lib/resize-image";
 import type { BuilderDict } from "@/lib/builder-content";
@@ -40,6 +41,7 @@ export function ItemEditor({
   } & DietaryFlags) => Promise<void>;
   onCancel: () => void;
 }) {
+  const hideAllergens = useAllergensHidden();
   const [name, setName] = useState(initial?.name ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
   const [price, setPrice] = useState(
@@ -180,8 +182,8 @@ export function ItemEditor({
             />
           </div>
           <div>
-            <Label>{t.allergensTitle}</Label>
-            {allergensLock ? (
+            {!hideAllergens && <Label>{t.allergensTitle}</Label>}
+            {hideAllergens ? null : allergensLock ? (
               <div className="mb-3">
                 <PlanLock {...allergensLock} compact />
               </div>
@@ -189,7 +191,7 @@ export function ItemEditor({
               <p className="-mt-1 mb-2 text-xs text-ink-soft">{t.allergensHint}</p>
             )}
             <div className="grid grid-cols-2 gap-2">
-              {!allergensLock && ALLERGEN_KEYS.map((key) => {
+              {!allergensLock && !hideAllergens && ALLERGEN_KEYS.map((key) => {
                 const active = allergens.includes(key);
                 return (
                   <button
@@ -220,7 +222,7 @@ export function ItemEditor({
                 </ToggleChip>
               ))}
             </div>
-            {!allergensLock && (
+            {!allergensLock && !hideAllergens && (
             <label className="mt-3 flex items-center gap-2 text-sm text-ink">
               <input
                 type="checkbox"

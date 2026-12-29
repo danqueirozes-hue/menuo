@@ -29,7 +29,7 @@ function SignupForm() {
   const searchParams = useSearchParams();
   const [locale] = useState(() => signupLocale(searchParams.get("lang")));
   const t = SIGNUP_CONTENT[locale];
-  const [languageNames] = useState(() => new Intl.DisplayNames([locale], { type: "language" }));
+  const [languageNames] = useState(() => new Intl.DisplayNames([locale === "br" ? "pt-BR" : locale], { type: "language" }));
   const started = useRef(false);
   function markStarted() {
     if (started.current) return;
@@ -39,7 +39,7 @@ function SignupForm() {
 
   const [name, setName] = useState("");
   const [restaurantName, setRestaurantName] = useState("");
-  const [menuLanguage, setMenuLanguage] = useState(() => (locale === "en" ? "" : locale));
+  const [menuLanguage, setMenuLanguage] = useState(() => (locale === "en" ? "" : locale === "br" ? "pt-BR" : locale));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);

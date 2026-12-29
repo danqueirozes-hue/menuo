@@ -52,9 +52,12 @@ export function FilterSheet({
   onToggleDiet,
   onClear,
   onClose,
+  showAllergens = true,
 }: {
   lang: string;
   open: boolean;
+  /** Off for Brazilian menus: vegetarian/vegan only. */
+  showAllergens?: boolean;
   avoid: Set<AllergenKey>;
   only: Set<DietaryKey>;
   visibleCount: number;
@@ -106,6 +109,7 @@ export function FilterSheet({
         </div>
 
         <div className="overflow-y-auto px-5 py-4">
+          {showAllergens && (<>
           <p className="mb-2.5 text-sm text-ink-soft">{menuString("avoidPrompt", lang)}</p>
           <div className="grid grid-cols-2 gap-2">
             {ALLERGEN_KEYS.map((key) => {
@@ -128,8 +132,9 @@ export function FilterSheet({
               );
             })}
           </div>
+          </>)}
 
-          <p className="mb-2.5 mt-5 text-sm text-ink-soft">{menuString("onlyPrompt", lang)}</p>
+          <p className={`mb-2.5 text-sm text-ink-soft ${showAllergens ? "mt-5" : ""}`}>{menuString("onlyPrompt", lang)}</p>
           <div className="grid grid-cols-2 gap-2">
             {DIET_TAGS.map(({ key, icon: Icon }) => {
               const active = only.has(key);

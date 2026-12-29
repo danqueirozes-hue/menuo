@@ -57,6 +57,7 @@ export default async function MenuImportPage({
           currency={restaurant.currency}
           allergenNames={allergenLabels(menu.defaultLanguage)}
           resumeJobId={menu.pendingImportJobId}
+          hideAllergens={plan.market === "br"}
         />
       </div>
     </div>

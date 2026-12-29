@@ -18,6 +18,7 @@ import { SortableSection } from "./SortableSection";
 import { ItemEditor } from "./ItemEditor";
 import { AiPhotosPanel, useAiPhotos } from "./AiPhotos";
 import { PlanLock, type PlanLockInfo } from "./PlanLock";
+import { AllergensHiddenContext } from "./allergens-visibility";
 import { ClientSection, ClientItem } from "./types";
 import { DietaryFlags } from "@/lib/dietary-tags";
 import type { BuilderDict } from "@/lib/builder-content";
@@ -38,6 +39,7 @@ export function MenuBuilder({
   dict,
   aiPhotosEnabled = false,
   locks = {},
+  hideAllergens = false,
 }: {
   menuId: string;
   initialSections: ClientSection[];
@@ -47,6 +49,8 @@ export function MenuBuilder({
   aiPhotosEnabled?: boolean;
   /** Features the plan doesn't include (padlock + "Fazer upgrade"). */
   locks?: { aiPhotos?: PlanLockInfo; allergens?: PlanLockInfo };
+  /** Brazilian accounts: no allergen list, only vegetarian/vegan. */
+  hideAllergens?: boolean;
 }) {
   const [sections, setSections] = useState<ClientSection[]>(initialSections);
   const [newSectionName, setNewSectionName] = useState("");
@@ -176,6 +180,7 @@ export function MenuBuilder({
   }
 
   return (
+    <AllergensHiddenContext.Provider value={hideAllergens}>
     <div className="space-y-8">
       {aiPhotosEnabled &&
         (locks.aiPhotos ? (
@@ -244,5 +249,6 @@ export function MenuBuilder({
         />
       )}
     </div>
+    </AllergensHiddenContext.Provider>
   );
 }

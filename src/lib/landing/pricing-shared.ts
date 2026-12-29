@@ -344,4 +344,57 @@ export const PRICING_SHARED: Record<SiteLocale, PricingShared> = {
       },
     },
   },
+  // Brazilian market (/br): prices in reais, no allergens.
+  br: {
+    monthly: "Mensal",
+    annual: "Anual",
+    annualNote: "2 meses grátis",
+    trialNote: "Teste grátis de 14 dias",
+    mostPopular: "Mais popular",
+    soonBadge: "em breve",
+    price: { locale: "pt-BR", currency: "BRL", from: "A partir de", perMonth: "/mês", perYear: "/ano", perLocation: " por local" },
+    free: {
+      name: "Grátis",
+      price: "R$ 0",
+      tagline: "1 menu, no idioma original",
+      features: [
+        "1 menu digital com QR code (PNG e SVG)",
+        "Publicado só no idioma original",
+        "Importação do menu por PDF ou foto",
+      ],
+      soon: [],
+      cta: "Começar grátis",
+    },
+    plans: {
+      essential: {
+        name: "Essential",
+        tagline: "Até 3 menus · 1 estabelecimento",
+        features: [
+          "Até 3 menus digitais",
+          "Tradução do menu para 22 idiomas",
+          "Fotos dos pratos com IA",
+          "Exportação do menu em PDF",
+        ],
+        soon: [],
+      },
+      service: {
+        name: "Service",
+        tagline: "Menus ilimitados · 1 estabelecimento",
+        features: ["Menus ilimitados", "Tudo o que o Essential inclui", "O cliente faz o pedido pelo celular na mesa, no idioma dele", "Os pedidos chegam à cozinha no seu idioma: tela da cozinha e 1 impressora", "Um toque no menu chama o garçom ou pede a conta", "Relatório de idiomas e pedido de avaliações no Google", "Glossário com os seus termos"],
+        soon: [],
+      },
+      "hospitality-v2": {
+        name: "Hospitality",
+        tagline: "Hotéis e grandes espaços",
+        features: ["Menus ilimitados", "Tudo o que o Service inclui", "Estações e espaços (bar, área externa, room service)", "Impressoras ilimitadas"],
+        soon: [],
+      },
+      groups: {
+        name: "Grupos",
+        tagline: "A partir de 3 estabelecimentos",
+        features: ["Tudo o que o Service inclui, em cada local", "A partir de 3 estabelecimentos", "Glossário compartilhado pelo grupo", "Menu mestre copiado para todos os locais", "Preços e esgotados de todos os locais de uma vez", "Um painel com todos os locais"],
+        soon: [],
+      },
+    },
+  },
 };
