@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { DEMO_ACCOUNT_EMAIL } from "@/lib/demo";
 
 /**
  * Plans and limits (E1). One place decides, for every account, which
@@ -266,8 +267,14 @@ export async function planForSubscription(sub: SubscriptionLike): Promise<Accoun
 export async function planForUser(userId: string): Promise<AccountPlan> {
   const [sub, user] = await Promise.all([
     prisma.subscription.findUnique({ where: { userId } }),
-    prisma.user.findUnique({ where: { id: userId }, select: { market: true } }),
+    prisma.user.findUnique({ where: { id: userId }, select: { market: true, email: true } }),
   ]);
+  // The landing page demo has no subscription but must show everything
+  // (translations included), like a Hospitality customer.
+  if (user?.email === DEMO_ACCOUNT_EMAIL) {
+    const demo = (await getPlanCatalogue()).hospitality;
+    return { code: "hospitality", name: demo.name, legacyPlan: null, quantity: 1, entitlements: demo.entitlements, market: "eu" };
+  }
   const plan = await planForSubscription(sub);
   if (user?.market !== "br") return { ...plan, market: "eu" };
   // Brazil: allergens aren't part of the offer; vegetarian/vegan stay.
