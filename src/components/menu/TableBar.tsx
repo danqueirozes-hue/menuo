@@ -18,7 +18,13 @@ export type CartLine = {
   notes: string;
 };
 
-type TrackedOrder = { id: string; g: string; status: string };
+type TrackedOrder = { id: string; g: string; status: string; /** Demo orders: when it was "sent". */ at?: number };
+
+/** Demo: the order walks through the real statuses on a timer. */
+function demoStatus(at: number): string {
+  const s = (Date.now() - at) / 1000;
+  return s < 4 ? "pending" : s < 10 ? "accepted" : s < 20 ? "preparing" : s < 32 ? "ready" : "delivered";
+}
 const FINAL = ["delivered", "rejected"];
 const POLL_MS = 4000;
 
@@ -47,6 +53,7 @@ export function TableBar({
   currency,
   ordering,
   reviewUrl,
+  demo = false,
   cart,
   setCart,
 }: {
@@ -56,6 +63,8 @@ export function TableBar({
   currency: string;
   ordering: boolean;
   reviewUrl: string | null;
+  /** Landing demo: orders and calls are simulated, never sent. */
+  demo?: boolean;
   cart: CartLine[];
   setCart: (fn: (prev: CartLine[]) => CartLine[]) => void;
 }) {
@@ -86,6 +95,7 @@ export function TableBar({
       const next = await Promise.all(
         orders.map(async (o) => {
           if (FINAL.includes(o.status)) return o;
+          if (demo) return { ...o, status: demoStatus(o.at ?? 0) };
           const res = await fetch(`/api/orders/${o.id}?g=${encodeURIComponent(o.g)}`, { cache: "no-store" }).catch(() => null);
           const data = res?.ok ? ((await res.json().catch(() => ({}))) as { status?: string }) : {};
           return data.status ? { ...o, status: data.status } : o;
@@ -108,6 +118,18 @@ export function TableBar({
   async function send() {
     setSending(true);
     setError(null);
+    if (demo) {
+      // Simulated: nothing reaches the API or the database.
+      await new Promise((r) => setTimeout(r, 600));
+      const next = [...orders, { id: `demo-${Date.now()}`, g: "", status: "pending", at: Date.now() }].slice(-10);
+      setOrders(next);
+      writeSession(ordersKey, next);
+      setCart(() => []);
+      setNotes("");
+      setOpen(false);
+      setSending(false);
+      return;
+    }
     const res = await fetch("/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -154,7 +176,7 @@ export function TableBar({
               <span>{formatPrice(total, currency, lang)}</span>
             </button>
           )}
-          <StaffCallButtons token={token} lang={lang} onSent={(type) => type === "bill" && maybeInvite()} />
+          <StaffCallButtons token={token} lang={lang} demo={demo} onSent={(type) => type === "bill" && maybeInvite()} />
         </div>
       </div>
 

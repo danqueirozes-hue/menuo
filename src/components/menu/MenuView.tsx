@@ -127,7 +127,7 @@ export function MenuView({
   /** What the owner's plan shows guests (Free: one language, no allergens, MENUO branding). */
   features?: MenuFeatures;
   /** Guest scanned a table QR (E4): shows the call buttons. */
-  table?: { token: string; label: string; ordering: boolean; reviewUrl: string | null } | null;
+  table?: { token: string; label: string; ordering: boolean; reviewUrl: string | null; /** Landing demo: simulated, nothing is recorded. */ demo?: boolean } | null;
   /** E7: count opens and dish views (anonymous) for the language report. */
   stats?: boolean;
 }) {
@@ -487,6 +487,7 @@ export function MenuView({
           currency={restaurant.currency}
           ordering={table.ordering}
           reviewUrl={table.reviewUrl}
+          demo={table.demo}
           cart={cart}
           setCart={setCart}
         />

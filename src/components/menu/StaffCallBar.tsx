@@ -11,7 +11,18 @@ const POLL_MS = 3000;
 const MAX_WAIT_MS = 15 * 60 * 1000;
 
 /** E4: "Call waiter" / "Ask for the bill" (inside the table bar). */
-export function StaffCallButtons({ token, lang, onSent }: { token: string; lang: string; onSent?: (type: CallType) => void }) {
+export function StaffCallButtons({
+  token,
+  lang,
+  demo = false,
+  onSent,
+}: {
+  token: string;
+  lang: string;
+  /** Landing demo: simulated, nothing is sent. */
+  demo?: boolean;
+  onSent?: (type: CallType) => void;
+}) {
   const [state, setState] = useState<State>({ kind: "idle" });
   const [sending, setSending] = useState<CallType | null>(null);
   const t = (k: Parameters<typeof staffCallString>[0]) => staffCallString(k, lang);
@@ -22,13 +33,17 @@ export function StaffCallButtons({ token, lang, onSent }: { token: string; lang:
     startedAt.current = Date.now();
     const timer = setInterval(async () => {
       if (Date.now() - startedAt.current > MAX_WAIT_MS) return setState({ kind: "idle" });
+      if (demo) {
+        if (Date.now() - startedAt.current > 6000) setState({ kind: "answered" });
+        return;
+      }
       const res = await fetch(`/api/staff-calls/${state.id}?token=${encodeURIComponent(token)}`, { cache: "no-store" }).catch(() => null);
       if (!res?.ok) return;
       const data = (await res.json().catch(() => ({}))) as { status?: string };
       if (data.status === "answered") setState({ kind: "answered" });
     }, POLL_MS);
     return () => clearInterval(timer);
-  }, [state, token]);
+  }, [state, token, demo]);
 
   useEffect(() => {
     if (state.kind !== "answered" && state.kind !== "error") return;
@@ -37,6 +52,11 @@ export function StaffCallButtons({ token, lang, onSent }: { token: string; lang:
   }, [state]);
 
   async function send(type: CallType) {
+    if (demo) {
+      setState({ kind: "waiting", type, id: "demo", already: false });
+      onSent?.(type);
+      return;
+    }
     setSending(type);
     const res = await fetch("/api/staff-calls", {
       method: "POST",

@@ -6,6 +6,7 @@ import { isValidLanguage } from "@/lib/languages";
 import { LanguagePicker } from "@/components/menu/LanguagePicker";
 import { MenuView } from "@/components/menu/MenuView";
 import { isMenuWithinPlan, planForUser } from "@/lib/entitlements";
+import { DEMO_MENU_SLUG } from "@/lib/demo";
 
 export default async function PublicMenuPage({
   params,
@@ -95,15 +96,18 @@ export default async function PublicMenuPage({
   const diningTable = tableToken
     ? await prisma.diningTable.findUnique({ where: { qrToken: tableToken }, select: { label: true, active: true, restaurantId: true } })
     : null;
-  const table =
-    tableToken && diningTable?.active && diningTable.restaurantId === menu.restaurantId
+  // The landing page demo: ordering and staff calls work in simulation
+  // (nothing is sent to the API, so no order or call is ever recorded).
+  const demoTable = slug === DEMO_MENU_SLUG && !print ? { token: "demo", label: "12", ordering: true, reviewUrl: null, demo: true } : null;
+  const table = demoTable ??
+    (tableToken && diningTable?.active && diningTable.restaurantId === menu.restaurantId
       ? {
           token: tableToken,
           label: diningTable.label,
           ordering: ent.ordering,
           reviewUrl: ent.review_request ? menu.restaurant.googleReviewUrl : null,
         }
-      : null;
+      : null);
 
   const restaurant = {
     name: menu.restaurant.name,
