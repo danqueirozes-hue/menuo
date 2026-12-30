@@ -149,7 +149,7 @@ export const br: LandingDict = {
     ...PRICING_SHARED.br,
     title: "Escolha o plano certo para o seu restaurante",
     subtitle:
-      "Comece grátis, sem cartão: traduza, adicione fotos com IA e publique no idioma do seu menu. Os planos pagos publicam nos 22 idiomas; o teste grátis de 14 dias pede cartão.",
+      "Comece grátis, sem cartão: traduza, adicione fotos com IA e publique no idioma do seu menu. Os planos pagos publicam nos 22 idiomas; o teste grátis de 14 dias pede cartão (ou Pix, no plano anual).",
     planDesc: {
       essential: "Ex.: almoço, jantar e carta de vinhos",
       service: "Restaurantes com atendimento na mesa",
@@ -157,7 +157,7 @@ export const br: LandingDict = {
       groups: "Para grupos com 3 ou mais estabelecimentos",
     },
     anchor: "Menos de R$ 1,70 por dia",
-    fiscal: "Pagamento em reais com cartão · Fatura em nome da sua empresa (CNPJ)",
+    fiscal: "Pagamento em reais com cartão, ou Pix no plano anual · Fatura em nome da sua empresa (CNPJ)",
     noCommitment: "Sem fidelidade: cancele quando quiser",
     securePayment: "Pagamento seguro com Stripe",
     noChargeTrial: "Nada é cobrado durante 14 dias",
@@ -167,7 +167,7 @@ export const br: LandingDict = {
     items: [
       {
         q: "Preciso de cartão de crédito?",
-        a: "Não no plano Grátis: você pode enviar, traduzir, adicionar fotos com IA e publicar o menu no idioma original sem cartão. Para publicar nos 22 idiomas, comece o teste grátis de 14 dias de um plano pago: ele pede cartão e não cobramos nada até o fim. Se cancelar antes, você não paga nada.",
+        a: "Não no plano Grátis: você pode enviar, traduzir, adicionar fotos com IA e publicar o menu no idioma original sem cartão. Para publicar nos 22 idiomas, comece o teste grátis de 14 dias de um plano pago: ele pede cartão (no plano anual, também pode ser Pix) e não cobramos nada até o fim. Se cancelar antes, você não paga nada.",
       },
       {
         q: "Recebo fatura?",

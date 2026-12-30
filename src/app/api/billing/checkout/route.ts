@@ -93,13 +93,35 @@ export async function POST(req: Request) {
 
   const locale = await getAccountLocale(market);
   const isFirstTimeCustomer = !existing?.stripeCustomerId;
+  // Pix (Pix Automático) is offered only to Brazilian accounts on annual
+  // plans; everyone else never sees it. The mandate covers the yearly charge.
+  const pixAnnual = market === "br" && interval === "annual";
+  const pixParams: Partial<Stripe.Checkout.SessionCreateParams> = pixAnnual
+    ? {
+        // Listed explicitly: Stripe's dynamic payment methods don't offer
+        // Pix on subscriptions. In subscription mode the mandate only takes
+        // the maximum amount and the schedule (amount_type/reference are
+        // rejected), tested against the live account on 2026-12-30.
+        payment_method_types: ["card", "pix"],
+        payment_method_options: {
+          pix: {
+            mandate_options: {
+              amount: priceCentsFor(plan, interval, quantity, currency),
+              payment_schedule: "yearly",
+            },
+          },
+        },
+      }
+    : { excluded_payment_method_types: ["pix"] };
 
   const params: Stripe.Checkout.SessionCreateParams = {
     mode: "subscription",
     customer: existing?.stripeCustomerId ?? undefined,
     customer_email: existing?.stripeCustomerId ? undefined : session.user.email,
     line_items: [{ price: priceId, quantity }],
-    adaptive_pricing: { enabled: true },
+    // Brazilian prices are already in BRL (and Pix requires BRL).
+    adaptive_pricing: { enabled: market !== "br" },
+    ...pixParams,
     // Dedicated confirmation page so Google Ads can count a conversion by URL.
     success_url: `${siteUrl}/dashboard/billing/confirmado${next ? `?next=${encodeURIComponent(next)}` : ""}`,
     cancel_url: `${siteUrl}/dashboard/billing?canceled=1`,
