@@ -150,7 +150,7 @@ export const it: LandingDict = {
       }
     ],
     "imageAlt": "Ospite dell'hotel che consulta il menu a bordo piscina",
-    "stationsAlt": "Bar e cucina di un hotel, ognuno con il suo schermo degli ordini"
+    "stationsAlt": "Colazione servita in camera d'albergo, con il QR code del menu sul comodino"
   },
   pricing: {
     ...PRICING_SHARED.it,

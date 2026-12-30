@@ -154,7 +154,7 @@ export const de: LandingDict = {
       }
     ],
     "imageAlt": "Hotelgast liest die Karte am Pool",
-    "stationsAlt": "Hotelbar und -küche, jeweils mit eigenem Bestellbildschirm"
+    "stationsAlt": "Frühstück im Hotelzimmer, mit dem QR-Code der Speisekarte auf dem Nachttisch"
   },
   pricing: {
     ...PRICING_SHARED.de,

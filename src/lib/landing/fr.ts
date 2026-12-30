@@ -157,7 +157,7 @@ export const fr: LandingDict = {
       }
     ],
     "imageAlt": "Client de l'hôtel qui consulte le menu au bord de la piscine",
-    "stationsAlt": "Bar et cuisine d'un hôtel, chacun avec son écran de commandes"
+    "stationsAlt": "Petit-déjeuner servi en chambre d'hôtel, avec le QR code du menu sur la table de chevet"
   },
   pricing: {
     ...PRICING_SHARED.fr,

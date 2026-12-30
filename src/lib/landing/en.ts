@@ -149,7 +149,7 @@ export const en: LandingDict = {
       }
     ],
     "imageAlt": "Hotel guest browsing the menu by the pool",
-    "stationsAlt": "Hotel bar and kitchen, each with its own order screen"
+    "stationsAlt": "Breakfast served in a hotel room, with the menu QR code on the bedside table"
   },
   pricing: {
     ...PRICING_SHARED.en,

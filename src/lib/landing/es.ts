@@ -150,7 +150,7 @@ export const es: LandingDict = {
       }
     ],
     "imageAlt": "Huésped de hotel consultando la carta junto a la piscina",
-    "stationsAlt": "Bar y cocina de un hotel, cada uno con su pantalla de pedidos"
+    "stationsAlt": "Desayuno servido en la habitación del hotel, con el código QR del menú en la mesilla"
   },
   pricing: {
     ...PRICING_SHARED.es,

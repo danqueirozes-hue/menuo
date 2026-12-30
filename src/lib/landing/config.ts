@@ -30,8 +30,8 @@ export const LANDING_CONFIG = {
     glossary: "/images/landing/features/glossary.jpg",
     report: "/images/landing/features/report.jpg",
     reviews: "/images/landing/features/reviews.jpg",
-    hospitality: null,
-    stations: null,
+    hospitality: "/images/landing/features/hospitality.jpg",
+    stations: "/images/landing/features/stations.jpg",
   } as Record<FeatureImageKey, string | null>,
 };
 

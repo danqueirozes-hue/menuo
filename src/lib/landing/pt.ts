@@ -150,7 +150,7 @@ export const pt: LandingDict = {
       }
     ],
     "imageAlt": "Hóspede de hotel a consultar o menu à beira da piscina",
-    "stationsAlt": "Bar e cozinha de hotel, cada um com o seu ecrã de pedidos"
+    "stationsAlt": "Pequeno-almoço servido no quarto do hotel, com o código QR do menu na mesa de cabeceira"
   },
   pricing: {
     ...PRICING_SHARED.pt,

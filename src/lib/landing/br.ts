@@ -143,7 +143,7 @@ export const br: LandingDict = {
       { title: "Menus ilimitados", description: "Café da manhã, almoço, jantar, bar e room service, todos nos 22 idiomas." },
     ],
     imageAlt: "Hóspede de hotel consultando o menu à beira da piscina",
-    stationsAlt: "Bar e cozinha de hotel, cada um com a sua tela de pedidos",
+    stationsAlt: "Café da manhã servido no quarto do hotel, com o QR code do menu na mesa de cabeceira",
   },
   pricing: {
     ...PRICING_SHARED.br,
